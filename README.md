@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://deepdive-olive.vercel.app"><img src="https://img.shields.io/badge/open_the-app-ec6a5c?style=for-the-badge&labelColor=0f3f4c" alt="Open the app"></a>
-  <a href="docs/Using-the-app.md"><img src="https://img.shields.io/badge/read_the-guide-ec6a5c?style=for-the-badge&labelColor=0f3f4c" alt="Read the guide"></a>
+  <a href="https://github.com/HoltropAF/deepdive/wiki"><img src="https://img.shields.io/badge/read_the-guide-ec6a5c?style=for-the-badge&labelColor=0f3f4c" alt="Read the guide"></a>
   <a href="https://buymeacoffee.com/annuhfloor"><img src="https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
@@ -48,9 +48,9 @@ There are three ways to use deepdive.
 
 **The first two** are at **[deepdive-olive.vercel.app](https://deepdive-olive.vercel.app)**: tap **look around with example dives** or **Log a dive**. That site takes no new accounts, so nobody else's dives end up with me.
 
-**Your own copy** is made with the [Setup guide](docs/Setup-guide.md). Did you start on one device? A backup brings your dives along.
+**Your own copy** is made with the [Setup guide](https://github.com/HoltropAF/deepdive/wiki/Setup-guide). Did you start on one device? A backup brings your dives along.
 
-New here? [Using the app](docs/Using-the-app.md) goes from your first dive to a whole log.
+New here? [Using the app](https://github.com/HoltropAF/deepdive/wiki/Using-the-app) goes from your first dive to a whole log. The rest is in the [wiki](https://github.com/HoltropAF/deepdive/wiki).
 
 ## Work on the code
 
@@ -70,7 +70,7 @@ Without settings the app has no sync and connects to nothing, which is fine for 
 | [`src/scenes`](src/scenes) | The places behind a dive, one file each. [`places.tsx`](src/scenes/places.tsx) chooses which one a dive gets |
 | [`src/styles`](src/styles) | The colours and the look, one file for each part |
 | [`src/assets`](src/assets) | The animals and the letters |
-| [`docs`](docs) | The guides, their pictures, and [`database.sql`](docs/database.sql) for a database of your own |
+| [`docs`](docs) | The [wiki](https://github.com/HoltropAF/deepdive/wiki) and its pictures, and [`database.sql`](docs/database.sql) for a database of your own |
 | [`src`](src) | What the app knows: dives, animals, badges, settings, saving, the backup and the sync |
 
 Every push is checked: `pnpm test` for the counting and the drawings, `pnpm build`, and `pnpm e2e`, which uses the app in a browser as a person would.

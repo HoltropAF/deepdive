@@ -1,0 +1,190 @@
+# Features
+
+<p align="center"><img src="images/header-features.png" width="100%" alt="Features: everything it can do, page by page"></p>
+
+This page goes through deepdive the way you do: from Home, past your log and the reef, to your stats and the settings. If you haven't used it yet, [Using the app](Using-the-app.md) is a nicer place to start.
+
+[Home](#home-a-dive-to-remember) · [Logging](#logging-a-dive) · [Logs](#logs-every-dive-you-made) · [Wildlife](#wildlife-the-field-guide) · [Stats](#stats-what-it-adds-up-to) · [Badges](#badges-and-secrets) · [Settings](#settings-making-it-yours) · [Sync](#sync) · [Privacy](#privacy)
+
+## Home: a dive to remember
+
+<p align="center">
+  <img src="images/home.png" align="top" width="32%" alt="Home: 1 the dive, 2 an animal that swims by, 3 the line of the dive, 4 Another dive, 5 Log a dive, 6 the compass">
+  <img src="images/party.png" align="top" width="32%" alt="A new animal swims in and gets its stamp">
+  <br><i>Home, and a new animal that comes to say hello</i>
+</p>
+
+Home is one of your dives, as big as the screen. The title **(1)** opens it. The animals of that dive swim past one by one **(2)**, and they also hang on the line **(3)**: tap one to call it over.
+
+Which dive is it? One of the last two weeks comes first, then one from this day or this week in an earlier year, and otherwise it's a surprise. **Another dive** **(4)** picks the next.
+
+The first time you meet an animal, it swims in and gets its stamp. A new level, badge or medal gets a moment too. You can tap right through it, and it leaves by itself.
+
+<details>
+<summary><b>How deepdive chooses the picture</b></summary>
+<br>
+
+It looks at what you wrote. A dive site with "wreck", "wall", "sand", "cave" or "pier" in its name gets a place like that, and so do night dives and lessons. The animals help as well: garden eels bring sand, for example. Nothing is random, so a dive always looks the same.
+
+</details>
+
+## Logging a dive
+
+<p align="center">
+  <img src="images/log-start.png" align="top" width="32%" alt="At the surface: 1 the group, 2 the same as last time, 3 the dive site">
+  <img src="images/log-reef.png" align="top" width="32%" alt="On the reef: 1 depth and time, 2 the diver, 3 the animals">
+  <img src="images/log-end.png" align="top" width="32%" alt="The safety stop: 1 how it was, 2 your story, 3 photos">
+  <br><i>Three stops on the way down and up</i>
+</p>
+
+The page gets darker as you go down, and lighter on the way back up. These are all the things you can write down:
+
+| Where | What |
+| --- | --- |
+| **At the surface** | Trip or course, dive site, school, country or area, date, start time, how you went in, night dive, weather, waves, swell |
+| **Going down** | Depth, time under water, current, water temperature |
+| **On the reef** | Animals, visibility, and for a course what you learned |
+| **Safety stop** | Safety stop, how it was, your story, photos |
+| **Back up** | Buddy, with or without a guide, suit, tank and weights, pressure in the tank |
+
+It doesn't ask everything at first. In **Settings**, **Logs** you choose what the form asks. Turning something off never deletes what you wrote before.
+
+**Photos.** At most three per dive. They are made smaller, so they fit on your phone.
+
+## Logs: every dive you made
+
+<p align="center">
+  <img src="images/logs.png" align="top" width="32%" alt="Logs: 1 search, 2 the views, 3 a trip, 4 log a dive">
+  <img src="images/logs-all.png" align="top" width="32%" alt="All dives: 1 quick filters, 2 the columns to sort by">
+  <img src="images/logs-calendar.png" align="top" width="32%" alt="The calendar with a year of dives">
+  <br><i>By trip, in a table, and over the year</i>
+</p>
+
+There are three ways to look at the same dives **(2)**.
+
+**Trips and courses** shows every group as a poster with its stamp, and how deep each dive went. **All dives** is a numbered table. Tap a column **(2)** to sort by date, depth or time, and tap it again to turn it round. The quick filters **(1)** narrow it down: at night, with or without a guide, and how you went in. They only show up when your dives differ. **Calendar** shows a year at a glance. It's off at first; switch it on in **Settings**, **Logs**.
+
+Search **(1)** looks through places, buddies, animals and your stories.
+
+Did you dive before you had this app? Fill in how often under **Settings**, **Profile**, and new dives are numbered on from there.
+
+## Wildlife: the field guide
+
+<p align="center">
+  <img src="images/wildlife.png" align="top" width="32%" alt="Wildlife: 1 search, 2 filter and sort, 3 Met or Not yet, 4 day or night, 5 Who else?">
+  <img src="images/wildlife-night.png" align="top" width="32%" alt="The reef at night: the night animals light up">
+  <img src="images/wildlife-filter.png" align="top" width="32%" alt="Filter and sort: where it lives, when it is active, the Red List and its group">
+  <br><i>By day, by night, and the filters</i>
+</p>
+
+There are 73 animals in it, each with its own drawing, from the sea bunny to the whale shark. Together they make one long reef to scroll down: open water, reef and sand.
+
+The search bar **(1)** knows more names than the one on the card: "whitetip" finds the reef shark, and scientific names work too. With the sun and the moon **(4)** you switch between day and night. At night the animals that are active then light up, and the sleepers fade.
+
+Animals that belong together, like the seven sea turtles, share one spot. Tap it to see them all.
+
+### The card of an animal
+
+<p align="center">
+  <img src="images/card-more.png" align="top" width="32%" alt="The rest of Recognise: 1 how deep it lives, 2 where, 3 its Red List status">
+  <img src="images/card-biology.png" align="top" width="32%" alt="Biology: the classification, the size next to a diver, and its habits">
+  <img src="images/card-records.png" align="top" width="32%" alt="My records: every dive you met it on">
+  <br><i>Recognise, Biology and My records</i>
+</p>
+
+**Recognise** has the plate with numbers, the kind it is easy to mix up with, and where to spot it. Below that are its depth **(1)** and range **(2)**, with your own dives in them, and its place on the Red List **(3)**. **Biology** has the classification down to the species, its size next to a diver, what it eats and when it is active. **My records** lists your dives with it.
+
+A name like "Butterflyfish" covers many kinds. Each card is about one that divers often meet, and says which.
+
+<details>
+<summary><b>Your own animals</b></summary>
+<br>
+
+Type any name when you log a dive, or tap **Who else?** in Wildlife. An animal the app does not know gets its first letter instead of a drawing.<br><br>On its card, under **Edit name or group**, you can give it another name, put it in a group, or say where it lives. If the new name already exists, the two become one. That helps when a guide in one country calls it something else than a guide in another.
+
+</details>
+
+<details>
+<summary><b>What happens when you touch an animal</b></summary>
+<br>
+
+It does what the real one might do. The pufferfish puffs up, the octopus leaves a cloud of ink, the flounder digs itself in and the manta rolls over. Every animal does something. On its card you can tap it again.<br><br>And try touching the water at night.
+
+</details>
+
+## Stats: what it adds up to
+
+<p align="center">
+  <img src="images/stats.png" align="top" width="32%" alt="Diving: 1 the five tabs, 2 the dive watch">
+  <img src="images/stats-places.png" align="top" width="32%" alt="Places: the world map and the countries">
+  <img src="images/stats-animals.png" align="top" width="32%" alt="Animals: who you met most">
+  <br><i>Diving, Places and Animals</i>
+</p>
+
+The tabs **(1)** each answer one question.
+
+**Diving**: the watch **(2)** counts how long you've been on the surface, and turns to your last dive, your total and your animals. Below it are the depth of your last dives and the ones that stand out. **Places**: a world map with a bubble for each country. Tap one to come closer. **Animals**: who you met most, how your list grew, and which of them are threatened. **Gear**: what was left in your tank, how you went in, and what you wore.
+
+It's all worked out from your dives, so there's nothing to keep up.
+
+## Badges and secrets
+
+<p align="center">
+  <img src="images/stats-badges.png" align="top" width="32%" alt="Badges: your level and the medals">
+  <img src="images/medal.png" align="top" width="32%" alt="A medal and its five metals">
+  <img src="images/secrets.png" align="top" width="32%" alt="The secrets, still hidden">
+  <br><i>Your level, one medal, and the secrets</i>
+</p>
+
+Every dive counts for one, and so does every kind of animal. That makes your level, which starts as a sea bunny and ends as a whale shark.
+
+There are eleven **medals**, from bronze to diamond, for things like countries, seas, sea turtles and safety stops. There are twelve **badges** for special moments. And there are nine **secrets**. Those only give you a hint.
+
+None of them asks you to go deeper or stay longer. That's on purpose.
+
+## Settings: making it yours
+
+<p align="center">
+  <img src="images/colour-ocean.png" align="top" width="32%" alt="Logs in the colour Ocean">
+  <img src="images/colour-coral.png" align="top" width="32%" alt="Stats in the colour Coral">
+  <img src="images/colour-kelp.png" align="top" width="32%" alt="Settings in the colour Kelp">
+  <br><i>Three of the six colours, in light</i>
+</p>
+
+Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. Does all the movement bother you? Switch **Movement** off, and everything is calm. deepdive also listens to the setting of your phone.
+
+**Profile** holds your name, your certificate, your birthday and the dives you made before. **General** has a search bar for all settings. **What's new**, at the top, tells what changed.
+
+<details>
+<summary><b>Special days</b></summary>
+<br>
+
+On some days something small changes: a hat for the puffer, lights above the water, a pumpkin on the reef or fireworks. It happens around Christmas, New Year, Valentine, Easter, King's Day, Halloween and Sinterklaas, and on your own birthday if you fill it in.<br><br>Can't wait? Add `?season=halloween` to the web address, or `christmas`, `newyear`, `valentine`, `easter`, `kingsday`, `sinterklaas` or `birthday`. Don't like it? Switch **Seasons** off under **Look**.
+
+</details>
+
+<details>
+<summary><b>Small things to try</b></summary>
+<br>
+
+Tap the puffer at the bottom of **Settings** three times, and then three times more. Hold the compass for a second. Swipe sideways over the tabs in Settings or on the card of an animal.
+
+</details>
+
+## Sync
+
+<p align="center">
+  <img src="images/sync.png" align="top" width="32%" alt="Sync: your email with a password, or a link">
+  <img src="images/settings-data.png" align="top" width="32%" alt="Settings, Data: sync, backup and the example dives">
+  <br><i>Signing in on your own copy</i>
+</p>
+
+Sync is for [your own copy](Setup-guide.md). In **Settings**, **Data**, tap **Sync** and sign in. The first time you get a link by email. After that you can choose a password in the same place.
+
+Your dives stay on your device as well. A change is sent after a moment, and other devices get it when you open the app there. If you changed the same dive on two devices, the last change wins. If you deleted a dive on one and changed it on the other, it stays.
+
+## Privacy
+
+Without an account nothing leaves your device. The app has no adverts, no counters and no outside services, and its letters and pictures come along with it.
+
+In your own copy, your dives, groups, animals, profile and photos are in your own database, behind your own account. A shared picture is made on your device, and only goes where you send it.
