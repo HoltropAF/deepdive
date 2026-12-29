@@ -75,6 +75,8 @@ Without settings the app has no sync and connects to nothing, which is fine for 
 
 Every push is checked: `pnpm test` for the counting and the drawings, `pnpm build`, and `pnpm e2e`, which uses the app in a browser as a person would.
 
+deepdive is open source under the [MIT licence](LICENSE), so you are free to use and change it. The letters of the titles, Gelasio, have a licence of their own: the [SIL Open Font License](https://openfontlicense.org).
+
 ---
 
 <p align="center">

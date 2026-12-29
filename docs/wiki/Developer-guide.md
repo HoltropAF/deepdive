@@ -94,7 +94,7 @@ Photos travel apart from the log, one by one, because they are large and never c
 
 ## Contributing
 
-Corrections to the animals are the most welcome of all, with a source. For anything big, start with an [issue](https://github.com/HoltropAF/deepdive/issues), so that you don't build something that doesn't fit. Keep changes small, and add a line to `NEWS` in `src/screens/Settings.tsx` when people will notice them.
+Corrections to the animals are the most welcome of all, with a source. For anything big, start with an [issue](https://github.com/HoltropAF/deepdive/issues), so that you don't build something that doesn't fit. Keep changes small, and add a line to `NEWS` in `src/screens/Settings.tsx` when people will notice them. deepdive is released under the [MIT licence](../../LICENSE), so you are also free to take your copy in your own direction.
 
 One rule stays: nothing in the app may tempt a diver to go deeper or stay longer.
 

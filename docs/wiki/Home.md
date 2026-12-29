@@ -41,6 +41,8 @@ deepdive keeps the rest. You log a dive the way you made it, from the surface do
 
 **Can I trust the animal facts?** They were looked up in 2026, mostly at FishBase, SeaLifeBase and museums, and the maps are rough sketches. It's a guide for on the boat, not a scientific source. Found a mistake? [Tell me](https://github.com/HoltropAF/deepdive/issues/new).
 
+**Can I change it?** Please do. The code is open, under the [MIT licence](../../LICENSE).
+
 **Is it a dive computer or a planner?** No. It remembers dives, and never tells you how deep or how long you can go. Always follow your training, your computer and your guide.
 
 ---
