@@ -1,0 +1,58 @@
+/* Wildlife */
+.animal{display:grid;place-items:center;width:58px;height:58px;font:700 1.5rem Gelasio,Georgia,serif;color:var(--on-pale)}
+.animal img{width:100%;height:100%;object-fit:contain;display:block}
+.line-tabs{display:flex;gap:min(22px,5vw);white-space:nowrap;margin:10px 0 14px}
+.line-tabs button{min-height:40px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.line-tabs [aria-selected=true]{color:var(--strong);border-color:var(--brand)}
+.often b{font-size:.76rem;overflow-wrap:break-word;max-width:100%}
+.often .animal:not(:has(img)){border-radius:50%;background:var(--pale)}
+.often{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px;margin-top:10px}
+.often>*{display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;line-height:1.25}
+.often .animal{width:58px;height:54px}.often .animal:not(:has(img)){width:46px;height:46px;font-size:1.2rem}
+
+/* The reef of the Wildlife tabs */
+.wildlife{--air0:hsl(var(--h) 46% 38%);--air1:hsl(var(--h) 46% 60%);--glass:hsl(var(--h) 62% 17%/.52);--s1:hsl(var(--h) 60% 33%);--s2:hsl(var(--h) 68% 18%);--s3:hsl(var(--h) 72% 10%);position:relative;isolation:isolate;min-height:100dvh;padding-top:calc(22px + env(safe-area-inset-top));color:#fff;background:var(--s1)}
+.wildlife.at-night{--air0:#0b1a30;--air1:#3a6288;--glass:#0a1930a6;--s1:#143a5c;--s2:#0a1f38;--s3:#050f1f}.wildlife:has(.long-reef){padding-bottom:0}
+.long-reef{position:relative;margin:0 -22px;color:#fff}
+.long-reef>svg{position:absolute;inset:0;width:100%;height:100%}
+.long-reef h2{position:absolute;left:22px;margin:0;font:700 1.2rem Gelasio,Georgia,serif;color:#fff;text-shadow:0 1px 6px #02141a}
+.long-reef button{position:absolute;width:32%;translate:-50% 0;display:grid;justify-items:center;gap:1px;text-align:center;color:#fff}
+.long-reef button span{display:grid;place-items:center;width:80px;height:76px}.long-reef span[data-size=big]{width:106px}.long-reef span[data-size=small]{width:62px}
+.long-reef img{max-width:100%;max-height:74px;filter:drop-shadow(0 4px 6px #02141a90)}
+.long-reef [data-size=big] img{max-height:92px;margin:-14px 0 -4px}
+.long-reef b{max-width:100%;font-size:.8rem;line-height:1.15;overflow-wrap:break-word;text-shadow:0 0 3px #02141a,0 0 6px #02141a,0 1px 8px #02141a}
+.long-reef i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1.5px solid #dff8ffb0;background:hsl(var(--h) 62% 17%);font:700 1.5rem Gelasio,Georgia,serif}
+.unmet img{filter:brightness(0) opacity(.74) drop-shadow(0 0 1px #c9f3ff) drop-shadow(0 0 2px #c9f3ffa0)}
+.ripples{fill:none;stroke:#fff;stroke-opacity:.1;stroke-width:2.5;stroke-linecap:round}
+/* A family that shares a spot, and its card */
+.long-reef .family span{position:relative;display:block;width:104px;height:76px}.long-reef .family :is(img,i){position:absolute;max-width:62px;max-height:50px}.long-reef .family i{width:42px;height:42px}
+.long-reef .family :is(img,i):nth-child(1){left:0;top:0}.long-reef .family :is(img,i):nth-child(2){right:0;bottom:0}.long-reef .family [data-many="3"] :is(img,i){max-width:54px;max-height:42px}.long-reef .family [data-many="3"] :nth-child(2){top:14px;bottom:auto}.long-reef .family [data-many="3"] :nth-child(3){left:16px;bottom:2px}.long-reef .family [data-many="3"] i{width:34px;height:34px;font-size:1.1rem}
+.long-reef b small{display:block;font-weight:400;font-size:.74rem;color:#d9f2f6}
+.family-card section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:7px}.family-card h3{margin-top:4px;font-size:1rem}.family-card section button{display:grid;justify-items:center;align-content:start;gap:1px;padding:9px 3px 10px;border-radius:16px;background:linear-gradient(var(--w2),var(--w3));color:#fff;text-align:center}
+.family-card span{display:grid;place-items:center;width:100%;height:58px}.family-card img{max-width:92%;max-height:56px;filter:drop-shadow(0 3px 5px #02141a90)}.family-card section i{display:grid;place-items:center;width:46px;height:46px;border:1.5px solid #dff8ffb0;border-radius:50%;font:700 1.3rem Gelasio,Georgia,serif}.family-card section b{max-width:100%;font-size:.76rem;line-height:1.2;overflow-wrap:break-word}.family-card section small{font-size:.76rem;color:#c3dfe5}
+.family-card .yet img{filter:brightness(0) opacity(.74) drop-shadow(0 0 1px #c9f3ff) drop-shadow(0 0 2px #c9f3ffa0)}
+.wild-filter .chip small{font-weight:400;opacity:.8}.wild-filter .chip:disabled{opacity:.4}.pop-card.wild-filter{display:flex;flex-direction:column;gap:0;max-height:86dvh;overflow:hidden}.questions{flex:1;min-height:0;overflow-y:auto;margin-inline:-22px;padding-inline:22px}.wild-filter h3{margin:15px 0 7px;font-size:1rem}.wild-filter .chips{margin:0}.wild-filter .chips.scroll{margin-inline:-22px;padding-inline:22px}.wild-filter .chip{min-height:38px;padding:4px 12px}.wild-filter .actions{margin-top:16px}
+.search .tune{position:relative;border-left:1px solid #ffffff38;color:#fff}.tune i{position:absolute;top:1px;right:1px;display:grid;place-items:center;min-width:18px;height:18px;border-radius:99px;background:#e9f8fb;color:#0a3440;font:700 .72rem Inter,"Segoe UI",Roboto,system-ui,sans-serif}
+.chosen .chip{min-height:36px;padding:3px 12px}
+/* The reef at night */
+.sparks{fill:#8fe3ff;opacity:.5}
+.at-night .long-reef>svg g:not(.sparks){filter:brightness(.8)}
+.at-night button.awake span{border-radius:50%;background:radial-gradient(closest-side,#bfeaff4d,#bfeaff1f 60%,transparent)}.at-night :is(.awake img,img.awake){filter:drop-shadow(0 0 5px #bfeaffc0) brightness(1.12)}.at-night .unmet :is(.awake img,img.awake){filter:brightness(0) opacity(.8) drop-shadow(0 0 1px #e6fbff) drop-shadow(0 0 5px #8fe3ff)}
+.at-night :is(.asleep :is(img,i),img.asleep){opacity:.42}
+.wildlife .filters~.sub{margin-top:10px}.animal-form form{display:block;min-width:0}.animal-form .form{grid-template-columns:minmax(0,1fr)}.animal-form fieldset{min-width:0}.animal-form .chips.scroll{margin-inline:0;padding-inline:0}.animal-form .actions{margin-top:14px}.spot .plain{margin-top:5px}
+/* Above the water: the sky, one search bar and two toggles of the same make */
+.sunlight{position:absolute;z-index:1;inset:env(safe-area-inset-top) 0 auto;height:700px;overflow:hidden;pointer-events:none}.sunlight svg{position:absolute;right:0;top:0;overflow:visible}.at-night .sunlight{opacity:.6}
+.up-here{position:relative;z-index:3;margin:calc(-22px - env(safe-area-inset-top)) -22px 0;padding:calc(22px + env(safe-area-inset-top)) 22px 56px;background:linear-gradient(var(--air0),var(--air1))}.up-here>:not(.sky){position:relative}
+.up-here h1{color:#fff;font-size:2.3rem;line-height:1.2;margin:0 0 12px;text-shadow:0 1px 10px #02141a50}
+.sky{position:absolute;inset:0;pointer-events:none}.orb{position:absolute;right:-34px;top:calc(env(safe-area-inset-top) - 34px);width:160px}.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}.clouds{position:absolute;left:0;right:0;bottom:4px;width:100%;fill:#fff;opacity:.2}
+.waterline{position:absolute;inset:auto 0 -13px;width:100%;height:14px}.waterline .above{fill:var(--air1)}.waterline .edge{fill:none;stroke:#effcff;stroke-opacity:.8;stroke-width:2.500;vector-effect:non-scaling-stroke}
+.boat{position:absolute;bottom:-8px;left:58%;width:70px}
+.wildlife>:is(.elsewhere,.empty,.who-else){position:relative;z-index:2}.long-reef :is(h2,button){z-index:2}
+.wildlife .search,.up-here .segmented{height:46px;margin:0;border:1px solid #ffffff38;border-radius:99px;background:var(--glass);color:#fff}.wildlife .search input{color:#fff}.wildlife .search input::placeholder{color:#fff;opacity:.86}.wildlife .search{padding-right:3px}
+.toggles{display:flex;gap:8px;margin-top:8px}.toggles .segmented{padding:3px}.toggles .segmented:first-child{flex:1}.up-here .toggles button{min-height:0;height:38px;gap:7px;border-radius:99px;border:0;color:#fff;font-size:.92rem}.up-here .toggles small{font-weight:400;color:inherit}.up-here .toggles .moment button{flex:none;width:44px}.toggles .moment span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.up-here .toggles :is([aria-selected=true],[aria-checked=true]){background:#e9f8fb;color:#0a3440;font-weight:700}
+.up-here .chosen{margin:9px 0 -4px}
+.elsewhere{display:block;margin:18px 2px -14px;min-height:34px;font-weight:700}.wildlife .empty{color:#fff;padding-top:40px}.wildlife .empty .plain{display:block;margin:12px auto 0}
+/* A fish still to fill in: the animal you want to add */
+.who-else button{position:absolute;top:30px;right:-8px;width:112px;display:grid;justify-items:center;gap:1px;color:#fff;font-size:.8rem;font-weight:600;text-shadow:0 0 3px #02141a,0 0 6px #02141a}.who-else svg{width:80px;fill:#ffffff12;stroke:#e6fbff;stroke-opacity:.8;stroke-width:1.800;stroke-linecap:round;stroke-dasharray:4.500 5}.who-else path+path{stroke-dasharray:none;stroke-width:2.400}
+.who-else .alone{position:static;margin:20px auto}

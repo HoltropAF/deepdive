@@ -1,0 +1,23 @@
+/* Every colour of the app is worked out from the hue of the accent (--h), once for light and once for dark. */
+@font-face{font-family:Gelasio;src:url(../assets/fonts/gelasio-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--h:191;--s:67%;
+  --brand:hsl(var(--h) var(--s) 18%);--on-brand:#fff;--mid:hsl(var(--h) 45% 38%);--pale:hsl(var(--h) 55% 86%);--on-pale:hsl(var(--h) 60% 15%);
+  --page:hsl(var(--h) 45% 98%);--card:#fff;--panel:hsl(var(--h) 50% 97%);--ink:hsl(var(--h) 40% 12%);--strong:hsl(var(--h) 60% 18%);--muted:hsl(var(--h) 16% 31%);
+  --line:hsl(var(--h) 22% 86%);--edge:hsl(var(--h) 22% 50%);--tab:hsl(var(--h) 20% 76%);--bar:hsl(var(--h) 50% 99%);--danger:#9a3418;--band:var(--mid);
+  --trail-1:#f0745f;--trail-3:#6fc6c4;
+  --trail-2:hsl(var(--h) 62% 84%);--glow:hsl(var(--h) 60% 64%);--on-glow:hsl(var(--h) 70% 9%);--spark:#ff9b80;
+  --top:hsl(var(--h) 48% 76%);--deep:hsl(var(--h) 45% 97%);--ray:#fffc;
+  --w1:hsl(var(--h) 60% 91%);--w1b:hsl(var(--h) 45% 79%);--w2:hsl(var(--h) 56% 27%);--w2b:hsl(var(--h) 60% 20%);--w3:hsl(var(--h) 64% 13%)}
+:root[data-accent=ocean]{--h:212;--s:62%;--trail-1:#ff8a5c;--trail-3:#7fb8ea}
+:root[data-accent=coral]{--h:8;--s:50%;--trail-1:#ffa07a;--trail-3:#7cc4bd}
+:root[data-accent=kelp]{--h:152;--s:47%;--trail-1:#e8683c;--trail-3:#8cc09a}
+:root[data-accent=dusk]{--h:256;--s:42%;--trail-1:#ff8fa3;--trail-3:#a9a6fa}
+:root[data-theme=dark]{color-scheme:dark;
+  --top:hsl(var(--h) 58% 21%);--deep:hsl(var(--h) 50% 5%);--ray:hsl(var(--h) 90% 88%/.42);
+  --brand:hsl(var(--h) 58% 64%);--on-brand:hsl(var(--h) 60% 10%);--mid:hsl(var(--h) 40% 55%);--pale:hsl(var(--h) 35% 24%);--on-pale:hsl(var(--h) 50% 90%);
+  --page:hsl(var(--h) 50% 7%);--card:hsl(var(--h) 50% 11%);--panel:hsl(var(--h) 48% 9%);--ink:hsl(var(--h) 20% 93%);--strong:hsl(var(--h) 45% 82%);--muted:hsl(var(--h) 18% 80%);
+  --line:hsl(var(--h) 40% 23%);--edge:hsl(var(--h) 20% 42%);--tab:hsl(var(--h) 24% 20%);--bar:hsl(var(--h) 32% 9%);--danger:#ff9d85;
+  --w1:hsl(var(--h) 38% 17%);--w1b:hsl(var(--h) 40% 20%);--w2:hsl(var(--h) 50% 22%);--w2b:hsl(var(--h) 52% 15%);--w3:hsl(var(--h) 55% 9%)}
+/* Solarized, by Ethan Schoonover: its own palette, as in SideQuest. */
+:root[data-accent=solarized]{--h:192;--s:81%;--brand:#073642;--mid:#2aa198;--pale:#eee8d5;--on-pale:#073642;--page:#fdf6e3;--card:#fffcf2;--panel:#fbf4df;--ink:#073642;--strong:#073642;--muted:#42565d;--line:#ddd6c1;--edge:#93a1a1;--tab:#e2dac1;--bar:#fffaea;--danger:#a33a0c;--band:#b8a468;--trail-1:#cb4b16;--trail-3:#eee8d5}
+:root[data-accent=solarized][data-theme=dark]{--brand:#2aa198;--on-brand:#00212a;--mid:#2aa198;--pale:#0d4452;--on-pale:#eee8d5;--page:#002b36;--top:#0b4250;--deep:#00212a;--card:#073642;--panel:#05313c;--ink:#eee8d5;--strong:#eee8d5;--muted:#a9b6b4;--line:#1f4f5b;--edge:#586e75;--tab:#0d4452;--bar:#073642;--danger:#ff9468;--band:#1f86a3;--trail-3:#268bd2}

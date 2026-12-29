@@ -1,0 +1,264 @@
+// The one place where the log is read and changed.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { animalOf, earned, levelOf } from "./badges";
+import { byDate, cleanDive, cleanGroup, fill, merge, met, numbered, strip, type Dive, type Group } from "./dives";
+import { exampleDives, exampleGroups } from "./examples";
+import { cleanSighting, sighting, tidy, type Sighting } from "./sightings";
+import { cleanProfile, firstFields, moves, type Field, type Profile } from "./settings";
+import { keeps, protect, read, wipe, write } from "./storage";
+import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kinds";
+import type { Item, Of } from "./sync";
+import { dropPhotos, keepPhotos, photoNames, photoOf, wipePhotos } from "./photos";
+import { secrets } from "./secrets";
+import { makeBackup, nameTurtles, saveFile, type Backup } from "./backup";
+
+// Something to celebrate: animals you never met before, and a level or a badge.
+export type Party = { id: number; animals: string[]; prize?: { animal: string; title: string; text: string } };
+export type Toast = { text: string; undo?: () => void };
+export type Log = ReturnType<typeof useLog>;
+
+const list = <T,>(key: string, clean: (raw: unknown) => T | null) => read<unknown[]>(key, []).map(clean).filter((one) => one !== null);
+const load = {
+  kinds: () => list("dd-animals", cleanKind),
+  sightings: () => list("dd-sightings", cleanSighting),
+  dives: () => {
+    const dives = list("dd-dives", cleanDive).map((dive) => ({ ...dive, animals: realNames(dive.animals) }));
+    if (read("dd-turtles", false)) return dives;
+    const named = dives.map(nameTurtles);
+    if (write("dd-dives", named)) write("dd-turtles", true);
+    return named;
+  },
+  groups: () => list("dd-groups", cleanGroup),
+  profile: () => cleanProfile(read("dd-profile", {})),
+};
+
+export function useLog() {
+  const [kinds, setKindsState] = useState(() => { const own = load.kinds(); setKinds(own); return own; });
+  const [sightings, setSightings] = useState(load.sightings);
+  const [all, setAll] = useState(load.dives);
+  const [groups, setGroups] = useState(load.groups);
+  const [profile, setProfileState] = useState(load.profile);
+  const [shown, setShownState] = useState<Field[]>(() => read("dd-asks", firstFields));
+  const [backedUp, setBackedUp] = useState(() => read("dd-backup", ""));
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [party, setParty] = useState<Party | null>(null);
+  // Counts the restored backups, so the fields under Profile show what came back.
+  const [restored, setRestored] = useState(0);
+  const timer = useRef(0);
+  const latest = useRef(all);
+  const latestGroups = useRef(groups);
+  const latestKinds = useRef(kinds);
+  const latestSightings = useRef(sightings);
+  const latestProfile = useRef(profile);
+
+  const say = useCallback((text: string, undo?: () => void) => {
+    window.clearTimeout(timer.current);
+    setToast({ text, undo });
+    timer.current = window.setTimeout(() => setToast(null), undo ? 6000 : 2600);
+  }, []);
+  const hush = () => setToast(null);
+
+  // False when the browser had no room; the log on screen then stays what is really saved.
+  const keep = (next: Dive[], nextGroups = latestGroups.current) => {
+    const full = () => { say("Not saved: the storage of this browser is full."); return false; };
+    if (nextGroups !== latestGroups.current && !write("dd-groups", nextGroups)) return full();
+    if (!write("dd-dives", next)) { write("dd-groups", latestGroups.current); return full(); }
+    latest.current = next;
+    latestGroups.current = nextGroups;
+    setAll(next);
+    setGroups(nextGroups);
+    return true;
+  };
+  const keepKinds = (next: Kind[]) => {
+    if (!write("dd-animals", next)) { say("Not saved: the storage of this browser is full."); return false; }
+    latestKinds.current = next;
+    setKinds(next);
+    setKindsState(next);
+    return true;
+  };
+  const keepSightings = (next: Sighting[]) => {
+    if (!write("dd-sightings", next)) { say("Not saved: the storage of this browser is full."); return false; }
+    latestSightings.current = next;
+    setSightings(next);
+    return true;
+  };
+  // Everything together, or nothing.
+  const keepAll = (next: { dives?: Dive[]; kinds?: Kind[]; groups?: Group[]; sightings?: Sighting[] }) => {
+    const [kindsBefore, seenBefore] = [latestKinds.current, latestSightings.current];
+    if (next.kinds && !keepKinds(next.kinds)) return false;
+    if (next.sightings && !keepSightings(next.sightings)) { keepKinds(kindsBefore); return false; }
+    if (keep(next.dives || latest.current, next.groups)) return true;
+    keepKinds(kindsBefore);
+    keepSightings(seenBefore);
+    return false;
+  };
+  const groupOf = (id: string) => latestGroups.current.find((group) => group.id === id);
+
+  const filled = (list: Dive[]) => list.map((dive) => fill(dive, groupOf(dive.group)));
+  const pointsOf = (list: Dive[]) => list.length + profile.before + met(list, latestSightings.current).length;
+
+  const firstTimes = (before: Dive[], seen: Sighting[]) => { const had = new Set(met(before, seen).map((one) => one.name.toLowerCase())); return met(latest.current, latestSightings.current).map((one) => one.name).filter((name) => !had.has(name.toLowerCase())); };
+
+  const save = (dive: Dive) => {
+    const [before, seenBefore] = [latest.current, latestSightings.current];
+    const had = earned(filled(latest.current), latestSightings.current, new Map(latestGroups.current.map((one) => [one.id, one.name])));
+    const levelBefore = levelOf(pointsOf(latest.current)).at;
+    const isNew = !latest.current.some((one) => one.id === dive.id);
+    const group = groupOf(dive.group);
+    // What is the same as in the group follows the group.
+    const next = { ...strip(dive, group), group: group?.id || "", changed: Date.now() };
+    // An example you change becomes a dive of your own.
+    delete next.example;
+    // So does its group, which otherwise would leave with the other examples.
+    const nextGroups = group?.example ? latestGroups.current.map((one) => { if (one !== group) return one; const own = { ...one }; delete own.example; return own; }) : undefined;
+    if (!keep([...latest.current.filter((one) => one.id !== dive.id), next], nextGroups)) return false;
+    // A name you write down again on purpose is no longer another name for something else.
+    if (next.animals.some((name) => kindOf(name)?.is)) keepKinds(latestKinds.current.map((one) => (one.is && next.animals.some((name) => name.toLowerCase() === one.id) ? { id: one.id, changed: Date.now() } : one)));
+    protect();
+    // A new badge or level is worth telling.
+    const fresh = earned(filled(latest.current), latestSightings.current, new Map(latestGroups.current.map((one) => [one.id, one.name]))).filter((name) => !had.includes(name));
+    const level = levelOf(pointsOf(latest.current));
+    const newcomers = firstTimes(before, seenBefore);
+    const up = level.at > levelBefore;
+    const celebrate = moves() && Boolean(newcomers.length || fresh.length || up);
+    if (celebrate) setParty({ id: Date.now(), animals: newcomers, ...(up ? { prize: { animal: level.name, title: level.name, text: `Level ${level.at + 1}` } } : fresh.length ? { prize: { animal: animalOf(fresh[0]), title: fresh[0], text: fresh.length > 1 ? `A new badge, and ${fresh.length - 1} more` : "A new badge" } } : {}) });
+    if (keeps && !celebrate && (fresh.length || up)) { say(level.at > levelBefore ? `Level ${level.at + 1}: ${level.name}!${fresh.length ? ` And a new badge: ${fresh[0]}` : ""}` : `New ${fresh.length === 1 ? "badge" : "badges"}: ${fresh.slice(0, 2).join(" and ")}${fresh.length > 2 ? `, and ${fresh.length - 2} more` : ""}`); return true; }
+    say(keeps ? (isNew ? "Dive logged" : "Changes saved") : "Logged, but this preview forgets it when you close it");
+    return true;
+  };
+  const remove = ({ id }: Dive) => {
+    const dive = latest.current.find((one) => one.id === id);
+    if (dive && keep(latest.current.filter((one) => one.id !== dive.id))) say("Dive deleted", () => { if (keep([...latest.current, dive])) say("The dive is back"); });
+  };
+  const saveGroup = (group: Group) => {
+    const next = { ...group, changed: Date.now() };
+    delete next.example;
+    return keep(latest.current, [...latestGroups.current.filter((one) => one.id !== group.id), next]);
+  };
+  // Puts dives in a group. What they say themselves stays theirs.
+  const gather = (ids: string[], id: string) => {
+    const group = groupOf(id);
+    if (group && keep(latest.current.map((dive) => (ids.includes(dive.id) ? { ...strip(fill(dive, groupOf(dive.group)), group), group: id, changed: Date.now() } : dive)))) say(`${ids.length} ${ids.length === 1 ? "dive" : "dives"} added to ${group.name}`);
+  };
+  // The dives of a group you delete stay, with everything they had from it.
+  const removeGroup = (group: Group) => {
+    const [dives, before, seen] = [latest.current, latestGroups.current, latestSightings.current];
+    if (keepAll({ sightings: tidy(seen.map((one) => (one.group === group.id ? sighting(one.name, "", Date.now()) : one))), dives: dives.map((dive) => (dive.group === group.id ? { ...fill(dive, group), group: "", changed: Date.now() } : dive)), groups: before.filter((one) => one.id !== group.id) })) say("Group deleted, your dives are still here", () => { if (keepAll({ dives, groups: before, sightings: seen })) say("The group is back"); });
+  };
+  // Another name, group or home for an animal you typed yourself. When `there`, the new name already exists and the two become one.
+  const saveAnimal = (name: string, to: string, settings: Pick<Kind, "group" | "zone">, there: boolean) => {
+    const [dives, before, seen] = [latest.current, latestKinds.current, latestSightings.current];
+    const now = Date.now();
+    const same = (one: string) => one.toLowerCase() === name.toLowerCase();
+    const next = change(before, name, to, settings, there, now);
+    const renamed = to === name ? dives : dives.map((dive) => (dive.animals.some(same) ? { ...dive, animals: dive.animals.map((one) => (same(one) ? to : one)).filter((one, index, list) => list.findIndex((other) => other.toLowerCase() === one.toLowerCase()) === index), changed: now } : dive));
+    if (!keepAll({ dives: renamed, kinds: next, sightings: tidy(seen.map((one) => (same(one.name) ? sighting(to, one.group, now) : one))) })) return false;
+    say(to === name ? `${name} saved` : `${name} is now ${to}`, () => { if (keepAll({ dives, kinds: before, sightings: seen })) say("As it was before"); });
+    return true;
+  };
+  // You saw them, on a dive you know or somewhere. `from` is a sighting you now know more about.
+  const saw = (names: string[], where: { group: string; dive?: string }, from?: Sighting) => {
+    const [dives, seen] = [latest.current, latestSightings.current];
+    const now = Date.now();
+    const rest = seen.filter((one) => one.id !== from?.id);
+    const next = where.dive
+      ? { sightings: rest, dives: dives.map((dive) => (dive.id === where.dive ? { ...dive, changed: now, animals: [...dive.animals, ...names.filter((name) => !dive.animals.some((one) => one.toLowerCase() === name.toLowerCase()))] } : dive)) }
+      : { sightings: tidy([...rest, ...names.map((name) => sighting(name, where.group, now))]) };
+    if (!keepAll(next)) return false;
+    protect();
+    const newcomers = firstTimes(dives, seen);
+    if (moves() && newcomers.length) setParty({ id: Date.now(), animals: newcomers });
+    say(where.dive ? "Added to that dive" : names.length === 1 ? `${names[0]} counts as met` : `${names.length} animals count as met`, () => { if (keepAll({ dives, sightings: seen })) say("As it was before"); });
+    return true;
+  };
+  const unsee = (one: Sighting) => {
+    const seen = latestSightings.current;
+    if (keepSightings(seen.filter((other) => other.id !== one.id))) say(`${one.name} removed here`, () => { if (keepSightings(seen)) say("It is back"); });
+  };
+  // Several dives at once, with the trips and courses they belong to.
+  const addAll = (more: Dive[], moreGroups: Group[]) => {
+    const [dives, before] = [latest.current, latestGroups.current];
+    if (!keepAll({ dives: [...dives, ...more], groups: [...before, ...moreGroups] })) return false;
+    protect();
+    say(`${more.length} ${more.length === 1 ? "dive" : "dives"} added`, () => { if (keepAll({ dives, groups: before })) say("As it was before"); });
+    return true;
+  };
+  const setProfile = (next: Profile) => { const tidy = cleanProfile(next); if (!write("dd-profile", tidy)) return false; latestProfile.current = tidy; setProfileState(tidy); return true; };
+
+  // A secret badge, the first time you find it.
+  const find = useCallback((id: string) => {
+    const now = latestProfile.current;
+    if (now.secrets?.includes(id) || !setProfile({ ...now, secrets: [...(now.secrets || []), id] })) return;
+    say(`Secret badge: ${secrets.find((one) => one.id === id)?.name}!`);
+    // eslint-disable-next-line
+  }, [say]);
+
+  // Another open tab may have saved something: what is stored counts, not what this one remembers.
+  const reread = useCallback(() => {
+    if (!keeps) return;
+    const newer = <T,>(ref: { current: T }, found: T, show: (next: T) => void) => { if (JSON.stringify(found) !== JSON.stringify(ref.current)) { ref.current = found; show(found); } };
+    newer(latestKinds, load.kinds(), (next) => { setKinds(next); setKindsState(next); });
+    newer(latestSightings, load.sightings(), setSightings);
+    newer(latestGroups, load.groups(), setGroups);
+    newer(latest, load.dives(), setAll);
+    newer(latestProfile, load.profile(), setProfileState);
+  }, []);
+  useEffect(() => { window.addEventListener("storage", reread); return () => window.removeEventListener("storage", reread); }, [reread]);
+
+  // For the sync: the whole log as one list, without the examples, and what comes back from it.
+  const snapshot = (): Item[] => {
+    reread();
+    const me = latestProfile.current;
+    const items = (kind: Of, from: Array<{ id: string; example?: true }>) => from.flatMap((one) => (one.example ? [] : [{ kind, id: one.id, data: { ...one } }]));
+    return [...items("dive", latest.current), ...items("group", latestGroups.current), ...items("animal", latestKinds.current), ...items("sighting", latestSightings.current), ...(me.name || me.level || me.before || me.birthday || me.secrets ? [{ kind: "profile" as const, id: "me", data: { ...me } }] : [])];
+  };
+  const accept = (take: Item[], drop: Item[]) => {
+    const mix = <T extends { id: string }>(kind: Of, mine: T[]) => {
+      const fresh = take.filter((one) => one.kind === kind);
+      const out = new Set([...fresh, ...drop.filter((one) => one.kind === kind)].map((one) => one.id));
+      return out.size ? [...mine.filter((one) => !out.has(one.id)), ...fresh.map((one) => one.data as unknown as T)] : undefined;
+    };
+    if (!keepAll({ dives: mix("dive", latest.current), groups: mix("group", latestGroups.current), kinds: mix("animal", latestKinds.current), sightings: mix("sighting", latestSightings.current) })) return false;
+    const mine = take.find((one) => one.kind === "profile");
+    if (!mine && !drop.some((one) => one.kind === "profile")) return true;
+    setRestored((count) => count + 1);
+    return setProfile(cleanProfile(mine?.data));
+  };
+  const setShown = (next: Field[]) => { if (write("dd-asks", next)) setShownState(next); };
+
+  const examples = all.some((dive) => dive.example);
+  const showExamples = () => keep([...latest.current.filter((dive) => !dive.example), ...exampleDives().filter((one) => !latest.current.some((dive) => dive.id === one.id && !dive.example))], [...latestGroups.current.filter((group) => !group.example && !exampleGroups.some((one) => one.id === group.id)), ...exampleGroups.map((group) => latestGroups.current.find((one) => one.id === group.id) || group)]);
+  const dropExamples = () => { if (keep(latest.current.filter((dive) => !dive.example), latestGroups.current.filter((group) => !group.example))) say("The examples are gone"); };
+
+  const photosOf = (list: Dive[]) => [...new Set(list.flatMap((dive) => (dive.example ? [] : dive.photos || [])))];
+  const backup = async () => {
+    const photos = (await Promise.all(photosOf(latest.current).map(async (name) => ({ name, data: (await photoOf(name)) || "" })))).filter((one) => one.data);
+    saveFile(makeBackup(latest.current, latestGroups.current, latestKinds.current, latestSightings.current, latestProfile.current, photos));
+    const now = new Date().toISOString().slice(0, 10);
+    write("dd-backup", now);
+    setBackedUp(now);
+  };
+  const restore = async (found: Backup) => {
+    try { await keepPhotos(found.photos); } catch { say("The photos did not fit on this device"); return; }
+    const before = latest.current.length;
+    const names = merge(latestKinds.current, found.animals);
+    const other = new Map(names.flatMap((one) => (one.is ? [[one.id, one.is] as const] : [])));
+    const next = merge(latest.current, found.dives).map((dive) => (dive.animals.some((name) => other.has(name.toLowerCase())) ? { ...dive, animals: [...new Set(dive.animals.map((name) => other.get(name.toLowerCase()) || name))] } : dive));
+    if (!keepAll({ dives: next, kinds: names, groups: merge(latestGroups.current, found.groups), sightings: tidy(merge(latestSightings.current, found.sightings).map((one) => sighting(other.get(one.name.toLowerCase()) || one.name, one.group, one.changed))) })) return;
+    protect();
+    if (!profile.name && !profile.level && !profile.before) { setProfile({ ...found.profile, birthday: profile.birthday || found.profile.birthday, secrets: [...(profile.secrets || []), ...(found.profile.secrets || [])] }); setRestored(restored + 1); }
+    const added = next.length - before;
+    say(`${added} ${added === 1 ? "dive" : "dives"} added${found.skipped ? `, ${found.skipped} could not be read` : ""}`);
+  };
+  const deleteAll = () => { wipe(); void wipePhotos().finally(() => window.location.reload()); };
+
+  // Photos nobody needs any more leave when the app opens, so that Undo still finds them.
+  useEffect(() => { void photoNames().then((names) => { const used = new Set(photosOf(latest.current)); return dropPhotos(names.filter((name) => !used.has(name))); }).catch(() => undefined); }, []);
+
+  // Every screen sees dives with what they follow from their group filled in.
+  const dives = useMemo(() => all.map((dive) => fill(dive, groups.find((group) => group.id === dive.group))).sort(byDate).reverse(), [all, groups]);
+  const numbers = useMemo(() => numbered(all, profile.before), [all, profile.before]);
+  const animals = useMemo(() => met(dives, sightings), [dives, sightings]);
+  const everything = [all, groups, kinds, sightings, profile] as const;
+  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf: () => photosOf(latest.current), saveAnimal, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
+}

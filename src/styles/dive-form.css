@@ -1,0 +1,26 @@
+/* The form you dive down in */
+.kinds{margin-top:14px}
+.form-bar{position:sticky;z-index:3;top:0;height:0;display:flex;justify-content:flex-end;gap:8px;padding:0 14px}.form-bar>*{position:static;margin-top:14px;flex:none}.form-bar .primary{height:44px;min-height:44px}
+.dive-down{padding:0;background:var(--w1)}
+.dive-down section+section{margin-top:-1px}.dive-down section{position:relative;padding:18px 20px 18px 66px}.dive-down section::before{content:"";position:absolute;left:32px;top:0;bottom:0;width:3px;background:var(--glow)}
+.dive-down h1{margin-left:-46px;padding-top:8px}.dive-down h1+.sub{margin:2px 0 20px -46px}.dive-down section h2{position:relative;margin:0 0 4px;font-size:1.25rem}
+.dive-down h2 em{position:absolute;right:calc(100% + 8px);top:-1px;min-width:46px;height:27px;padding:0 6px;border-radius:99px;background:var(--glow);color:var(--on-glow);font:700 .75rem/27px Inter,"Segoe UI",Roboto,system-ui,sans-serif;text-align:center;white-space:nowrap}
+.dive-down .setting b{color:var(--strong)}
+.surface{background:linear-gradient(var(--w1),var(--w1b) calc(100% - 70px),var(--w2));padding-bottom:78px!important}.surface::before{top:98px!important}
+.going-down{background:linear-gradient(var(--w2),var(--w2b))}.reef{background:linear-gradient(var(--w2b),var(--w3))}.coming-up{background:linear-gradient(var(--w3),var(--w2))}
+.back-up{background:linear-gradient(var(--w2),var(--w1b) 74px,var(--w1));padding-top:84px!important;padding-bottom:calc(26px + env(safe-area-inset-bottom))!important}.back-up::before{bottom:auto!important;height:92px}
+.dive-down :is(.going-down,.reef,.coming-up) :is(h2,label,legend,.setting b,.stepper label){color:#fff}
+.dive-down label{display:grid;gap:5px;margin-top:14px;font-size:.86rem;font-weight:600;color:var(--strong)}
+.dive-down .setting{padding:0;border:0;min-height:46px}.dive-down .switch i{background:var(--edge)}.dive-down .switch[aria-checked=true] i{background:var(--glow)}.dive-down .switch[aria-checked=true] i::after{background:var(--on-glow)}
+.same{margin-top:12px;text-align:left}
+.tiles-field>div{display:flex;gap:5px}.tiles-field button{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:2px;padding:8px 0 7px;border-radius:13px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 62%,transparent);font-size:.75rem;color:var(--ink)}
+.tiles-field [aria-pressed=true]{background:var(--card);border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);color:var(--strong);font-weight:800}
+:is(.going-down,.reef,.coming-up,.night) .tiles-field button:not([aria-pressed=true]){background:#ffffff1f;border-color:transparent;color:#fff}
+.stepper{padding:10px 8px 11px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:center;margin-top:10px}.stepper label{margin:0!important;justify-items:center;gap:0!important;font-weight:400!important;color:var(--muted)!important}
+.stepper label span{display:flex;align-items:baseline;justify-content:center;gap:4px}.stepper i{font-style:normal;color:var(--strong)}
+.form .stepper input{min-height:42px;max-width:100px;padding:0;border:0;border-radius:6px;background:none;font:700 1.75rem Gelasio,Georgia,serif;color:var(--strong);text-align:center}
+.stepper div{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stepper button{height:42px;border-radius:12px;background:var(--pale);color:var(--on-pale);font-size:1.3rem;line-height:1}
+.reef .chips.scroll{margin:8px -20px 0 -26px;padding:0 20px 4px 26px}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.faces button{display:grid;justify-items:center;gap:1px;padding:7px 0 8px;border-radius:16px;font-size:.78rem;color:#fff}.faces [aria-pressed=true]{box-shadow:0 0 0 2px var(--mid);background:var(--card);color:var(--strong);font-weight:800}
+.gear{margin-top:14px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.gear summary{display:flex;align-items:center;gap:9px;min-height:50px;list-style:none;cursor:pointer;color:var(--strong)}.gear summary::-webkit-details-marker{display:none}.gear summary svg{flex:none}.gear summary em{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:.84rem;color:var(--muted)}.gear summary::after{content:"›";font-size:1.2rem}.gear[open] summary::after{rotate:90deg}.gear[open]{padding-bottom:14px}.gear input{background:var(--page)}
+.dive-down .tip{color:var(--ink)}.night:is(.dive-down) :is(.surface,.back-up) :is(h1,h2,.sub,.tip,label,legend,.setting b){color:#fff}.dive-down .problem{background:var(--card)}

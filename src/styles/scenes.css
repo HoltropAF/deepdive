@@ -1,0 +1,21 @@
+/* Posters and stamps */
+.scene{position:relative;overflow:hidden;height:190px;color:#fff;--s1:hsl(var(--h) 52% 46%);--s2:hsl(var(--h) 68% 22%);--s3:hsl(var(--h) 72% 10%)}.scene>svg:first-child{display:block;width:100%;height:100%}
+.scene::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#021117e6);pointer-events:none}
+.s1{stop-color:var(--s1)}.s2{stop-color:var(--s2)}.s3{stop-color:var(--s3)}.scene.night{--s1:#1a2a5e;--s2:#0c1536;--s3:#040817}
+.far{fill:hsl(var(--h) 72% 22%)}.mid{fill:hsl(var(--h) 74% 17%)}.near{fill:hsl(var(--h) 76% 10%)}.beams{fill:#dffcff;opacity:.16}.posts{stroke:hsl(var(--h) 60% 18%)}.edges{stroke:hsl(var(--h) 46% 34%)}.night .posts{stroke:#223163}.night .edges{stroke:#2f4384}.night .near{fill:#03060f}.scene{--rock:hsl(var(--h) 76% 10%)}.scene.pier{--rock:hsl(var(--h) 60% 18%)}.scene.night{--rock:#223163}
+.scene>img{position:absolute;height:auto;filter:drop-shadow(0 4px 7px #02141a80)}
+.stamp{position:absolute;z-index:1;right:10px;top:9px;width:80px;rotate:-10deg;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;filter:drop-shadow(0 0 4px #02141a)}
+.poster{position:relative;display:block;width:100%;text-align:left}.caption{position:absolute;z-index:1;inset:auto 16px 11px;display:grid;text-shadow:0 1px 5px #02141a}.caption b{font:700 1.45rem/1.2 Gelasio,Georgia,serif;overflow-wrap:anywhere}.caption small{color:#fff;font-size:.84rem}
+.water.with-scene{padding-top:166px}.with-scene .scene{position:absolute;inset:0 0 auto;height:232px;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}.with-scene .scene::after{display:none}.with-scene .stamp{right:auto;left:16px;top:16px;width:92px}.with-scene>:not(.scene,.close){position:relative}.with-scene .close{z-index:2}.with-scene :is(h1,.over,.sub){text-shadow:0 1px 6px #02141a}
+
+/* The tall places on Home and in a dive: --tone is the colour of a layer of rock, --near how strong the corals on it are */
+.scene.tall::after{inset:62% 0 0!important}
+.layer{color:var(--tone)}
+.d1{--tone:hsl(var(--h) 54% 34%);--near:34%}.d2{--tone:hsl(var(--h) 62% 25%);--near:60%}.d3{--tone:hsl(var(--h) 66% 18.5%);--near:80%}.d4{--tone:hsl(var(--h) 70% 13%);--near:90%}.d5{--tone:hsl(var(--h) 74% 9%);--near:82%}
+.sand1{--tone:hsl(var(--h) 24% 36%);--near:60%}.sand2{--tone:hsl(var(--h) 24% 24%);--near:80%}
+.night .beams{display:none}
+.night .d1{--tone:#1c2a60;--near:30%}
+.night .d2{--tone:#141e4a;--near:62%}
+.night .d4{--tone:#070c22;--near:66%}
+.masts{stroke:hsl(var(--h) 62% 25%);stroke-width:7}.holes{fill:hsl(var(--h) 50% 32%)}
+.lit{fill:none;stroke:#dff8ff;stroke-opacity:.09;stroke-width:3}

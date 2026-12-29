@@ -1,0 +1,18 @@
+/* Rows with something on the right */
+.rows{display:grid}
+.row,.setting{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);text-align:left}
+.row:last-child{border-bottom:0}
+.row b,.setting b{font-weight:600}.row b small,.setting small{display:block;font-weight:400}
+.row em,.setting em{flex:none;font-style:normal;font-weight:600;font-size:.88rem;color:var(--strong)}
+
+/* Sheets and small cards */
+.backdrop{position:fixed;z-index:30;inset:0;display:flex;justify-content:center;align-items:flex-end;background:#04141a99}
+.sheet{position:relative;width:min(100%,480px);max-height:92dvh;overflow:auto;padding:26px 22px calc(26px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--page)}
+.sheet h1{font-size:1.7rem;padding-right:44px}.sheet h2{margin:20px 0 6px}
+.over{color:var(--muted);font-size:.84rem;font-weight:600;margin-bottom:4px;padding-right:50px}
+.close{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.news{margin:12px 0 0;padding-left:20px;display:grid;gap:7px}
+.pop-backdrop{z-index:40;align-items:center;padding:20px}
+.pop-card,.animal-card{width:min(100%,380px);max-height:86dvh;overflow:auto;padding:22px;border-radius:24px;background:var(--page);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.pop-card{border:1px solid var(--line)}.pop-card h2{font-size:1.3rem}.pop-card .actions{margin-top:6px}
+.sign-in{display:grid;gap:12px}.sign-in input{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit}
