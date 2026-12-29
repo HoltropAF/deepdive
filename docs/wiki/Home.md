@@ -4,7 +4,7 @@
 
 You come up, take off your mask, and everyone talks at once. Did you see that turtle? What was the fish with the white mask called? How deep were we, really? A week later you know half of it, and a year later only that it was beautiful.
 
-deepdive keeps the rest. You log a dive the way you made it, from the surface down to the reef and back up again, with the animals you met on the way. It turns each dive into a picture, and it's a field guide too: what to recognise an animal by, where it lives, and who you still have to meet.
+deepdive keeps the rest. You log a dive the way you made it, from the dive shop down to the reef and back up again, with the animals you met on the way. It turns each dive into a picture, and it's a field guide too: what to recognise an animal by, where it lives, and who you still have to meet.
 
 <p align="center">
   <img src="../readme/night.png" align="top" hspace="2" width="22%" alt="Home: a night dive, with the blue lights of ostracods and an octopus">
@@ -47,4 +47,4 @@ deepdive keeps the rest. You log a dive the way you made it, from the surface do
 
 ---
 
-The screenshots show invented example dives, in version 0.26. Built by [@annuhfloor](https://instagram.com/AnnuhFloor). 🐡
+The screenshots show invented example dives, in version 0.27. Built by [@annuhfloor](https://instagram.com/AnnuhFloor). 🐡

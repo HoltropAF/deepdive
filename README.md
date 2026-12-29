@@ -23,7 +23,7 @@
 
 ## What it does
 
-- 🐠 **Logging is a dive itself**: from the surface to the reef, and back up past the safety stop. Fill in what you like, leave out the rest.
+- 🐠 **Logging is a dive itself**: from the dive shop to the reef, screen by screen, and back up past the safety stop. The weather and the water change with what you fill in. Leave out what you like.
 - 🌊 **A dive to remember** on the home screen: one of your dives as a picture, with the animals you met swimming past. A wreck, a wall, a pier, a night dive or a lesson each have their own place.
 - 🎓 **Dives that belong together**, like a course or a trip, share the school and the gear. You fill those in once, and every trip gets its own poster and stamp.
 - 🐙 **A field guide for 73 animals**: a plate with what to recognise each one by, its classification, range, depth and Red List status, and where to spot it. Any other animal can be added by name, joined with one you already have, or put in a group.

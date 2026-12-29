@@ -24,19 +24,24 @@ To give it an icon of its own, open **Settings**, **Data** and tap **Install the
 ## Log your first dive
 
 <p align="center">
-  <img src="images/log-start.png" align="top" width="32%" alt="The start of a new dive: 1 the trip or course it belongs to, 2 the same as last time, 3 the dive site">
-  <img src="images/log-reef.png" align="top" width="32%" alt="Further down: 1 depth and time, 2 a diver goes down with you, 3 the animals">
-  <img src="images/log-end.png" align="top" width="32%" alt="The safety stop: 1 how it was, 2 your story, 3 photos">
-  <br><i>At the surface, on the reef, and at the safety stop</i>
+  <img src="images/log-shop.png" align="top" width="32%" alt="In the dive shop: 1 the dive site, 2 the list, 3 on to the water">
+  <img src="images/log-surface.png" align="top" width="32%" alt="At the surface, in the rain: 1 the boat you went in from, 2 a menu">
+  <img src="images/log-reef.png" align="top" width="32%" alt="On the reef: 1 search, 2 animals to pick, 3 the ones you met">
+  <br><i>In the dive shop, at the surface and on the reef</i>
 </p>
 
-Tap **Log a dive**. You go down the page the way you went down the dive: at the surface, going down, on the reef, the safety stop, and back up. A small diver **(2)** goes with you.
+Tap **Log a dive**. You start in the dive shop and dive down from there, one screen at a time. Swipe up, or tap the arrow at the bottom **(3)**.
 
-Fill in what you like. Only the date is needed, and that's already there. Everything else can wait, and you can always add it later with **Edit**.
+Fill in what you like. Only the day is needed, and that's already there. Tap a line and its menu opens **(2)**; choose something and it closes again. Did you dive with the same people as last time? One tap fills in the same place and buddy.
 
-- **At the surface:** the dive site **(3)**, the date and how you went in. Next time, one tap **(2)** fills in the same place and buddy as your last dive.
-- **On the reef:** the animals **(3)** you met. Tap one from the row, search, or type any name.
-- **At the safety stop:** three minutes to think back. How was it **(1)**, what do you want to remember **(2)**, and up to three photos **(3)**.
+1. **In the dive shop:** the dive site **(1)**, and where and with whom.
+2. **At the surface:** how you went in, and the weather. If you came by boat, there it is **(1)**. Say that it rained, and it rains.
+3. **The dive:** how deep and how long. Tap a big number to type it.
+4. **On the reef:** the animals you met. Pick one from the row **(2)**, search, or type any name **(1)**. They swim over the reef **(3)**; tap one to take it away.
+5. **At the safety stop:** three minutes to think back. How was it, what do you want to remember, and up to three photos.
+6. **Back up:** your gear and your air.
+
+Had enough halfway? As soon as you've filled something in, **Save** is at the top of every screen. The rest can wait: you can always add it later with **Edit**.
 
 Tap **Log this dive**. If you met someone for the first time, you'll notice.
 

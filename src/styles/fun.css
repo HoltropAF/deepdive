@@ -15,9 +15,9 @@
 i.animal{font-style:normal}
 
 /* The diver who goes down with you while you log */
-.descent{position:sticky;z-index:2;top:40%;height:0;pointer-events:none}
-.dive-down .dark{position:absolute;inset:-60dvh 0 auto;height:140dvh;opacity:calc(var(--down,0)*.55);background:radial-gradient(90% 34% at 50% 50%,transparent 30%,#010a10 100%)}
-.diver{position:absolute;left:14px;top:var(--off,0);width:38px;margin-top:-28px;transition:rotate .5s ease}.diver svg{display:block;width:100%;filter:drop-shadow(0 2px 5px #02141aa0)}[data-rising] .diver{rotate:180deg}
+.descent{position:sticky;z-index:2;top:66%;height:0;pointer-events:none}
+.dive-down .dark{position:absolute;inset:-70dvh 0 auto;height:110dvh;opacity:calc(var(--down,0)*.36);background:radial-gradient(90% 34% at 50% 50%,transparent 30%,#010a10 100%)}
+.diver{position:absolute;left:17px;top:var(--off,100dvh);width:38px;margin-top:-28px;transition:rotate .5s ease}.diver svg{display:block;width:100%;filter:drop-shadow(0 2px 5px #02141aa0)}[data-rising] .diver{rotate:180deg}
 .diver b{position:absolute;left:24px;top:24px;width:7px;height:7px;border:1.4px solid #dff8ff;border-radius:50%;opacity:0}.diver b:nth-of-type(2){left:28px;width:5px;height:5px}.diver b:nth-of-type(3){left:21px;width:9px;height:9px}
 /* Sections keep their questions above the dark */
 .dive-down section>*{position:relative;z-index:1}.dive-down section h2{z-index:3}

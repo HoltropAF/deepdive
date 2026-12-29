@@ -18,21 +18,6 @@ export function SuitChips({ value, onChange }: { value: string; onChange: (value
   return <fieldset><legend>Suit</legend><div className="chips">{suits.map((suit) => <button type="button" className={`chip ${suit === value ? "on" : ""}`} aria-pressed={suit === value} key={suit} onClick={() => onChange(suit === value ? "" : suit)}>{suit}</button>)}</div></fieldset>;
 }
 
-// Typing works too. The first tap on + starts at a likely number.
-export function Stepper({ label, unit, value, first, onChange }: { label: string; unit: string; value: string; first: number; onChange: (value: string) => void }) {
-  const now = Number(value.replace(",", "."));
-  const step = (by: number) => {
-    if (!value.trim() || !Number.isFinite(now)) return onChange(String(first));
-    onChange(String(Math.max(0, by > 0 ? Math.floor(now + 1) : Math.ceil(now - 1))));
-  };
-  return (
-    <div className="stepper">
-      <label>{label}<span><input aria-label={`${label}, ${unit}`} inputMode="decimal" value={value} placeholder="–" onChange={(event) => onChange(event.target.value)} style={{ width: `${Math.max(1, value.length) * 0.62 + 0.3}em` }} /><i>{unit}</i></span></label>
-      <div><button type="button" aria-label={`${label}, one less`} onClick={() => step(-1)}>−</button><button type="button" aria-label={`${label}, one more`} onClick={() => step(1)}>+</button></div>
-    </div>
-  );
-}
-
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export const has = (list: string[], name: string) => list.some((one) => same(one, name));
 

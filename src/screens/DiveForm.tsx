@@ -1,24 +1,27 @@
-// Logging a dive is a dive itself: from the surface down to the reef, and back up past the safety stop.
-import { useEffect, useRef, useState, type FormEvent } from "react";
+// Logging a dive is a dive itself: every depth is a screen of its own, from the dive shop and the surface down to the reef, and back up past the safety stop.
+// What you fill in changes the weather, the waves and the water around it.
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Animal } from "../components/Bits";
 import { Switch } from "../components/Choice";
 import { Dialog } from "../components/Dialog";
 import { Face } from "../components/Face";
-import { GearFields, Pick, Stepper, Tiles, withTyped } from "../components/Fields";
-import { Descent, useDescent } from "../components/Descent";
-import { Icon } from "../components/Icon";
+import { Air, Seabed, Shoal, Shop, View } from "../components/Deep";
+import { Pick, withTyped } from "../components/Fields";
+import { Descent, stops, useDescent } from "../components/Descent";
+import { Icon, type IconName } from "../components/Icon";
 import { PhotoPick } from "../components/Photos";
 import { Popup } from "../components/Popup";
-import { choices, cleanDive, fill, shared, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
+import { Line, NumberLine, Options, Typed } from "../components/Lines";
+import { choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
-import type { Field } from "../settings";
+import { moves, type Field } from "../settings";
 import { knownAnimals } from "../wildlife";
 import type { Log } from "../useLog";
 import { GroupForm, newId } from "./GroupForm";
-import { feelings, gearOf, knownSkills, type Drawn } from "./words";
+import { feelings, gearOf, knownSkills, lookOf, optionsOf, suits, type Drawn } from "./words";
 
 type NumberField = "depth" | "minutes" | "temp" | "vis" | "airIn" | "airOut";
-const units: Record<NumberField, [string, string]> = { depth: ["Deepest", "m"], minutes: ["Under water", "min"], temp: ["Water", "°C"], vis: ["You could see", "m"], airIn: ["Tank at the start", "bar"], airOut: ["Tank at the end", "bar"] };
+const units: Record<NumberField, [string, string]> = { depth: ["Deepest", "m"], minutes: ["Under water", "min"], temp: ["Water temperature", "°C"], vis: ["You could see", "m"], airIn: ["Air at the start", "bar"], airOut: ["Air at the end", "bar"] };
 const words = ["time", "place", "group", "note", ...shared, ...(Object.keys(choices) as Choice[]), ...(Object.keys(units) as NumberField[])] as const;
 type Key = (typeof words)[number] | "date";
 const once = (list: string[]) => [...new Set(list.filter(Boolean))];
@@ -45,6 +48,7 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
   const [problem, setProblem] = useState("");
   const [asking, setAsking] = useState<"" | "leave" | "group">("");
   const [fresh, setFresh] = useState("");
+  const [open, setOpen] = useState("");
   const last = log.dives.find((one) => !one.example) || log.dives[0];
   const group = groupOf(text.group);
 
@@ -73,58 +77,84 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
     saving.current = false;
   };
 
-  const tiles = (field: Drawn) => has(field) && <Tiles field={field} value={text[field]} onChange={(value) => put(field, value)} />;
-  const number = (field: NumberField) => <label key={field}>{units[field][0]}<span className="unit"><input inputMode="decimal" value={text[field]} onChange={(event) => put(field, event.target.value)} /><i>{units[field][1]}</i></span></label>;
-  const list = (id: string, key: "place" | "area" | "buddy" | "school") => <datalist id={id}>{once(log.dives.map((one) => one[key])).map((name) => <option value={name} key={name} />)}</datalist>;
+  const shut = () => setOpen("");
+  const line = (id: string, icon: IconName, name: string, value: string, menu: ReactNode) => <Line id={id} icon={icon} name={name} value={value} open={open} setOpen={setOpen}>{menu}</Line>;
+  const before = (key: "place" | "area" | "buddy" | "school" | "tank" | "weight" | "gear") => once(log.dives.map((one) => one[key]));
+  const typing = (key: "area" | "buddy" | "school" | "tank" | "weight" | "gear", icon: IconName, name: string, hint?: string) => line(key, icon, name, text[key], <Typed name={name} hint={hint} value={text[key]} before={before(key)} onChange={(value) => put(key, value)} close={shut} />);
+  const choosing = (field: Drawn, icon: IconName, name: string) => has(field) && line(field, lookOf(field, text[field])?.icon || icon, name, lookOf(field, text[field])?.label || "", <Options list={optionsOf(field)} value={text[field]} onPick={(value) => { put(field, value); shut(); }} />);
+  const number = (field: NumberField, icon: IconName) => <NumberLine icon={icon} name={units[field][0]} unit={units[field][1]} value={text[field]} onChange={(value) => put(field, value)} />;
+  const big = (field: "depth" | "minutes") => has(field) && <label className="number"><span><input aria-label={units[field].join(", ")} inputMode="decimal" value={text[field]} placeholder="–" onChange={(event) => put(field, event.target.value)} style={{ width: `${Math.max(1, text[field].length) * 0.54 + 0.06}em` }} /><i>{units[field][1]}</i></span>{units[field][0]}</label>;
   const depth = toNumber(text.depth, "depth");
   const learning = group?.kind === "course" || Boolean(dive?.skills.length);
-  const alert = problem && <p className="problem" role="alert">{problem}</p>;
+  const groups = log.groups.filter((one) => one.id === text.group || !one.example || log.examples).sort((a, b) => Number(b.id === text.group) - Number(a.id === text.group) || b.changed - a.changed);
+  const deeper = (label: string) => <button type="button" className="deeper" onClick={(event) => event.currentTarget.closest("section")?.nextElementSibling?.scrollIntoView({ behavior: moves() ? "smooth" : "auto" })}>{label}<i aria-hidden="true" /></button>;
+  const surface = (["entry", "night", "weather", "waves", "swell", "time"] as const).some(has);
+  const goingDown = (["depth", "minutes", "current", "sight", "vis", "temp"] as const).some(has);
+  const onReef = has("animals") || learning;
   return (
     <div className="backdrop">
-      <Dialog as="form" className={`sheet form dive-down ${night ? "night" : ""}`} onClose={leave} onScroll={scroll} onSubmit={(event) => void submit(event)} aria-label={dive ? "Edit dive" : "Log a dive"}>
+      <Dialog as="form" className={`sheet form dive-down ${night ? "night" : ""}`} onClose={leave} data-weather={text.weather} data-waves={text.waves} data-current={text.current} data-sight={text.sight} onScroll={scroll} {...stops} onSubmit={(event) => void submit(event)} aria-label={dive ? "Edit dive" : "Log a dive"}>
         <Descent />
-        <div className="form-bar">{dive && <button type="submit" className="primary">Save</button>}<button type="button" className="close" onClick={leave} aria-label="Close"><Icon name="close" size={18} /></button></div>
-        <section className="surface">
+        <div className="form-bar">{(dive || changed) && <button type="submit" className="primary">Save</button>}<button type="button" className="close" onClick={leave} aria-label="Close"><Icon name="close" size={18} /></button>{problem && <p className="problem" role="alert">{problem}</p>}</div>
+        <section className="start">
+          <Shop />
           <h1>{dive ? "Edit dive" : "Dive in"}</h1>
-          <p className="sub">Fill in what you like. You can leave out the rest.</p>
-          <h2><em>0 m</em>At the surface</h2>
-          <fieldset><legend>Part of</legend><div className="chips">
-            {log.groups.filter((one) => one.id === text.group || !one.example || log.examples).sort((a, b) => Number(b.id === text.group) - Number(a.id === text.group) || b.changed - a.changed).slice(0, 4).map((one) => <button type="button" key={one.id} className={`chip ${one.id === text.group ? "on" : ""}`} aria-pressed={one.id === text.group} onClick={() => join(one.id === text.group ? "" : one.id)}><Icon name={one.kind} size={17} />{one.name}</button>)}
-            <button type="button" className="chip" onClick={() => setAsking("group")}><Icon name="plus" size={16} />New group</button>
-          </div></fieldset>
-          {!dive && !group && last && <button type="button" className="chip same" onClick={() => setText((now) => ({ ...now, ...Object.fromEntries(["place", ...shared].map((key) => [key, last[key as "place"]])) }))}>Same place and buddy as {titleOf(last)}</button>}
-          <label>Dive site<input value={text.place} onChange={(event) => put("place", event.target.value)} list="places" placeholder="Where did you go down?" /></label>{list("places", "place")}
-          {!group && <div className="pair"><label>School<input value={text.school} onChange={(event) => put("school", event.target.value)} list="schools" /></label><label>Country or area<input value={text.area} onChange={(event) => put("area", event.target.value)} list="areas" /></label></div>}{list("schools", "school")}{list("areas", "area")}
-          <label>Date<input type="date" value={text.date} max={today()} onChange={(event) => put("date", event.target.value)} required /></label>{has("time") && <label>Start time<input type="time" value={text.time} onChange={(event) => put("time", event.target.value)} /></label>}
-          {tiles("entry")}{has("night") && <div className="setting"><b>Night dive</b><Switch label="Night dive" checked={night} onChange={setNight} /></div>}{tiles("weather")}{tiles("waves")}{tiles("swell")}
+          <input className="site" aria-label="Dive site" value={text.place} onChange={(event) => put("place", event.target.value)} list="places" placeholder="Where was it?" /><datalist id="places">{before("place").map((name) => <option value={name} key={name} />)}</datalist>
+          {!dive && !group && last && !text.place && <button type="button" className="same" onClick={() => setText((now) => ({ ...now, ...Object.fromEntries(["place", ...shared].map((key) => [key, last[key as "place"]])) }))}>Same place and buddy as {titleOf(last)}</button>}
+          <div className="lines-list">
+            {line("date", "day", "Day", text.date === today() ? "Today" : text.date ? spellDate(text.date) : "", <input type="date" aria-label="Date" value={text.date} max={today()} onChange={(event) => { if (event.target.value) put("date", event.target.value); }} />)}
+            {typing("area", "globe", "Country or area", "Bali, Indonesia")}
+            {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
+            {typing("school", "school", "School")}
+            {has("buddy") && typing("buddy", "buddy", "Buddy")}
+            {group?.kind !== "course" && choosing("led", "guide", "Guide")}
+          </div>
+          {deeper(surface ? "To the water" : "Dive deeper")}
         </section>
-        {(["depth", "minutes", "current", "temp"] as const).some(has) && <section className="going-down">
-          <h2><em aria-hidden="true">↓</em>Going down</h2>
-          <div className="pair">{has("depth") && <Stepper label={units.depth[0]} unit="m" value={text.depth} first={log.dives.find((one) => one.depth)?.depth || 10} onChange={(value) => put("depth", value)} />}{has("minutes") && <Stepper label={units.minutes[0]} unit="min" value={text.minutes} first={log.dives.find((one) => one.minutes)?.minutes || 40} onChange={(value) => put("minutes", value)} />}</div>
-          {tiles("current")}{has("temp") && <div className="pair">{number("temp")}</div>}
+        {surface && <section className="surface">
+          <Air night={night} entry={text.entry} />
+          <h2><em>0 m</em>At the surface</h2>
+          <div className="lines-list">
+            {has("time") && line("time", "clock", "Start time", text.time, <input type="time" aria-label="Start time" value={text.time} onChange={(event) => put("time", event.target.value)} />)}
+            {choosing("entry", "boat", "Went in from")}
+            {has("night") && line("night", night ? "moon" : "sun", "Day or night", night ? "night" : "day", <Options list={[{ value: "day", label: "day", icon: "sun" }, { value: "night", label: "night", icon: "moon" }]} value={night ? "night" : "day"} onPick={(value) => { setNight(value === "night"); shut(); }} />)}
+            {choosing("weather", "partly", "Weather")}{choosing("waves", "water2", "Waves")}{choosing("swell", "water3", "Swell")}
+          </div>
+          {deeper("Dive deeper")}
         </section>}
-        {((["animals", "sight", "vis"] as const).some(has) || learning) && <section className="reef">
-          <h2><em>{depth ? `${depth} m` : "↓"}</em>On the reef</h2>
-          {has("animals") && <Pick label="Who did you meet?" hint="Search, or type any animal" chosen={animals} all={allAnimals} typed={typed} setTyped={setTyped} onChange={setAnimals} mark={(name) => <Animal name={name} />} />}
-          {tiles("sight")}{has("vis") && <div className="pair">{number("vis")}</div>}
+        {goingDown && <section className="going-down">
+          <View />
+          <h2><em aria-hidden="true">↓</em>The dive</h2>
+          <div className="numbers">{big("depth")}{big("minutes")}</div>
+          <div className="lines-list">{choosing("current", "wave", "Current")}{choosing("sight", "high", "Visibility")}{has("vis") && number("vis", "search")}{has("temp") && number("temp", "warm")}</div>
+          {deeper(onReef ? "To the reef" : "Back up")}
+        </section>}
+        {onReef && <section className="reef">
+          <h2><em>{depth ? `${depth} m` : "↓"}</em>{has("animals") ? "Who did you meet?" : "On the reef"}</h2>
+          {has("animals") && <div className="who"><Pick label="Who did you meet?" hint="Search, or type any animal" chosen={animals} all={allAnimals} typed={typed} setTyped={setTyped} onChange={setAnimals} mark={(name) => <Animal name={name} />} /></div>}
           {learning && <Pick label="What did you learn?" hint="Search, or type a skill" chosen={skills} all={allSkills} typed={typedSkill} setTyped={setTypedSkill} onChange={setSkills} />}
+          <Seabed />
+          {deeper("Back up")}
         </section>}
         <section className="coming-up">
-          <h2><em>5 m</em>Safety stop</h2>
+          <h2><em>5 m</em>{has("feel") ? "How was it?" : "Safety stop"}</h2>
+          {has("feel") && <div className="faces" role="group" aria-label="How was it?">{choices.feel.map((feel) => <button type="button" key={feel} aria-pressed={text.feel === feel} onClick={() => put("feel", text.feel === feel ? "" : feel)}><Face feel={feel} size={50} quiet />{feelings[feel]}</button>)}</div>}
           {has("stop") && <div className="setting"><b>I made a safety stop</b><Switch label="I made a safety stop" checked={stop} onChange={setStop} /></div>}
-          {has("feel") && <fieldset><legend>Three minutes to think back. How was it?</legend><div className="faces">{choices.feel.map((feel) => <button type="button" key={feel} aria-pressed={text.feel === feel} onClick={() => put("feel", text.feel === feel ? "" : feel)}><Face feel={feel} size={50} quiet />{feelings[feel]}</button>)}</div></fieldset>}
-          {has("note") && <label>Your story<textarea value={text.note} onChange={(event) => put("note", event.target.value)} placeholder="What do you want to remember?" /></label>}
+          {has("note") && <label className="note">Your story<textarea value={text.note} onChange={(event) => put("note", event.target.value)} placeholder="What do you want to remember?" /></label>}
           <PhotoPick photos={photos} onChange={setPicked} />
+          <Shoal className="low" />
+          {deeper("To the surface")}
         </section>
         <section className="back-up">
+          <Air night={night} entry={text.entry} />
           <h2><em>0 m</em>Back up</h2>
-          {has("buddy") && <label>Buddy<input value={text.buddy} onChange={(event) => put("buddy", event.target.value)} list="buddies" /></label>}{list("buddies", "buddy")}
-          {group?.kind !== "course" && tiles("led")}
-          {has("gear") && <details className="gear"><summary><Icon name="tank" /><b>Gear</b><em>{gearOf(text) || "suit, tank, weights"}</em></summary><GearFields value={text} put={put} /></details>}
-          {has("air") && <div className="pair">{number("airIn")}{number("airOut")}</div>}
-          <p className="tip">{group ? `The school, gear and buddy come from ${group.name}. What you change here is only for this dive.` : "You choose what this form asks in Settings, under Logs."}</p>
-          {alert}
+          {(has("gear") || has("air")) && <p className="sub">Your gear and your air</p>}
+          <div className="lines-list">
+            {has("gear") && <>{line("suit", "suit", "Suit", text.suit, <Options list={suits.map((suit) => ({ value: suit, label: suit }))} value={text.suit} onPick={(value) => { put("suit", value); shut(); }} />)}{typing("tank", "tank", "Tank", "Aluminium, 11 l")}{typing("weight", "weight", "Weights", "6 kg, just right")}{typing("gear", "plus", "Other gear", "Hood, gloves, a torch")}</>}
+            {has("air") && <>{number("airIn", "gauge")}{number("airOut", "gauge")}</>}
+          </div>
           <button type="submit" className="primary big">{dive ? "Save" : "Log this dive"}</button>
+          <p className="tip">{group ? `The school, gear and buddy come from ${group.name}. What you change here is only for this dive.` : "You choose what this form asks in Settings, under Logs."}</p>
         </section>
       </Dialog>
       {asking === "leave" && <Popup title="Leave without saving?" onClose={() => setAsking("")}><p>What you filled in will be gone.</p><div className="actions"><button type="button" className="plain danger" onClick={close}>Leave</button><button type="button" className="primary" onClick={() => setAsking("")}>Keep writing</button></div></Popup>}

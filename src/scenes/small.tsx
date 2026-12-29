@@ -7,8 +7,8 @@ const Grown = ({ x, y, c, k = 1, turn = 0, d, width }: Growing & { d: string; wi
   const id = useId();
   return <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${k})`}><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="2"><stop style={{ stopColor: `color-mix(in srgb,${c} 82%,var(--rock))` }} /><stop offset=".55" style={{ stopColor: `color-mix(in srgb,${c} 58%,var(--rock))` }} /><stop offset="1" style={{ stopColor: "var(--rock)" }} /></linearGradient><path d={d} stroke={`url(#${id})`} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" fill="none" /></g>;
 };
-const Coral = (props: Growing) => <Grown {...props} width={5} d="M0 10V-15M0 -4C-3 -13 -12 -13 -14 -24V-33M0 -10C2 -19 12 -18 14 -29V-39M-14 -23C-16 -27 -21 -27 -22 -34M0 -15C0 -24 -3 -28 -3 -42" />;
-const Fan = (props: Growing) => <Grown {...props} width={2.2} d="M0 10V-46M0 -4C-9 -12 -19 -20 -22 -37M0 -4C9 -12 19 -20 22 -37M0 -12C-6 -20 -11 -29 -12 -45M0 -12C6 -20 11 -29 12 -45M-14 -20C-19 -23 -26 -24 -29 -30M14 -20C19 -23 26 -24 29 -30" />;
+export const Coral = (props: Growing) => <Grown {...props} width={5} d="M0 10V-15M0 -4C-3 -13 -12 -13 -14 -24V-33M0 -10C2 -19 12 -18 14 -29V-39M-14 -23C-16 -27 -21 -27 -22 -34M0 -15C0 -24 -3 -28 -3 -42" />;
+export const Fan = (props: Growing) => <Grown {...props} width={2.2} d="M0 10V-46M0 -4C-9 -12 -19 -20 -22 -37M0 -4C9 -12 19 -20 22 -37M0 -12C-6 -20 -11 -29 -12 -45M0 -12C6 -20 11 -29 12 -45M-14 -20C-19 -23 -26 -24 -29 -30M14 -20C19 -23 26 -24 29 -30" />;
 const red = "#f0745f", pink = "#ff9aa8", lilac = "#c77bd0";
 
 export const Wreck = () => <>

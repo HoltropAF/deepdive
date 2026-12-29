@@ -6,16 +6,24 @@ export const useDescent = () => useCallback((event: React.UIEvent<HTMLElement>) 
   const sheet = event.currentTarget;
   if (event.target !== sheet) return;
   const top = (name: string) => sheet.querySelector<HTMLElement>(name)?.offsetTop;
-  // The diver is at two fifths of the page, and stays on the line.
-  const spot = sheet.scrollTop + sheet.clientHeight * 0.4;
+  // The diver is at two thirds of the page, and comes up where the last water ends.
+  const spot = sheet.scrollTop + sheet.clientHeight * 0.66;
   const [reef, end] = [top(".reef") ?? top(".coming-up")!, top(".back-up")!];
+  // Above the water there is no diver yet.
+  const surface = sheet.querySelector<HTMLElement>(".surface"), water = surface ? surface.offsetTop + sheet.clientHeight * 0.4 : 0;
   const down = top(".going-down") ?? reef;
-  const bottom = (reef + (top(".coming-up") ?? end)) / 2;
+  const bottom = reef + ((top(".coming-up") ?? end) - reef) * 0.85;
   const deep = spot < bottom ? ease((spot - down + 120) / (bottom - down + 120)) : 1 - ease((spot - bottom) / (end - bottom));
   sheet.style.setProperty("--down", deep.toFixed(3));
-  sheet.style.setProperty("--off", `${Math.min(0, end + 60 - spot).toFixed(0)}px`);
+  sheet.style.setProperty("--off", `${Math.max(water - spot, Math.min(0, end + 150 - spot)).toFixed(0)}px`);
   sheet.toggleAttribute("data-rising", spot > bottom);
 }, []);
+
+// The page stops at every depth. Not while you type, because it has to move above the keyboard, and not right after
+// either: it would jump away under the word you tap. It starts again when you scroll by hand.
+const isTyping = (target: EventTarget | null) => target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== "file");
+const again = (event: React.UIEvent<HTMLElement>) => { if (!isTyping(document.activeElement)) event.currentTarget.removeAttribute("data-typing"); };
+export const stops = { onFocus: (event: React.FocusEvent<HTMLElement>) => { if (event.currentTarget.contains(event.target) && isTyping(event.target)) event.currentTarget.setAttribute("data-typing", ""); }, onTouchMove: again, onWheel: again };
 
 export const Descent = () => (
   <div className="descent" aria-hidden="true">

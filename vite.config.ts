@@ -43,6 +43,6 @@ const oneFile = (): Plugin => ({
 
 export default defineConfig(({ mode }) => ({
   plugins: [react(), mode === "onefile" ? oneFile() : offline()],
-  build: mode === "onefile" ? { outDir: "onefile", assetsInlineLimit: 10_000_000, copyPublicDir: false } : { assetsInlineLimit: 0 },
+  build: mode === "onefile" ? { outDir: "onefile", assetsInlineLimit: 10_000_000, copyPublicDir: false, rolldownOptions: { output: { codeSplitting: false } } } : { assetsInlineLimit: 0 },
   define: { __APP_VERSION__: JSON.stringify(version), __OWNER_BUILD__: JSON.stringify(ownerBuild && mode !== "onefile") },
 }));

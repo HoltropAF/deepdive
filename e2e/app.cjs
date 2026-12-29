@@ -97,14 +97,25 @@ async function run(address) {
   ok("logged dive joins", (await p.locator(".sheet .in-group").count()) == 1);
   await p.getByText("Add a dive to this group").click();
   ok("course asks skills", await p.getByText("What did you learn?").isVisible());
-  ok("gear is there", (await p.locator(".gear summary em").innerText()).includes("5 mm, 6 kg"));
-  await p.getByRole("button", { name: "Deepest, one more" }).click();
-  ok("step starts at last depth", (await p.getByLabel("Deepest, m", { exact: true }).inputValue()) == "12.5");
-  await p.getByRole("button", { name: "Deepest, one more" }).click();
-  ok("then whole metres", (await p.getByLabel("Deepest, m", { exact: true }).inputValue()) == "13");
-  await p.locator(".gear summary").click();
-  await p.locator(".gear").getByText("7 mm").click();
-  await p.getByRole("switch", { name: "Night dive" }).click();
+  ok("gear is there", (await p.locator("[data-line=suit]").innerText()).includes("5 mm") && (await p.locator("[data-line=weight]").innerText()).includes("6 kg"));
+  await p.getByLabel("Deepest, m", { exact: true }).fill("13");
+  // Right after typing, the page stays where it is: the line you tap is the line you get.
+  await p.locator("[data-line=suit] > button").click();
+  await p.locator(".menu").getByText("7 mm").click();
+  ok("choosing closes the menu", (await p.locator(".menu").count()) === 0 && (await p.getByRole("button", { name: "Suit: 7 mm" }).isVisible()));
+  await p.locator("[data-line=area] > button").click();
+  await p.getByLabel("Country or area", { exact: true }).fill("Bali");
+  await p.getByLabel("Country or area", { exact: true }).press("Enter");
+  ok("Enter closes a menu, and does not log the dive", await p.getByRole("button", { name: "Country or area: Bali" }).isVisible());
+  await p.getByRole("button", { name: "Country or area: Bali" }).click();
+  await p.getByLabel("Country or area", { exact: true }).fill("");
+  await p.getByLabel("Country or area", { exact: true }).press("Enter");
+  const choose = async (line, answer) => { await p.locator(`[data-line=${line}] > button`).click(); await p.locator(".menu").getByText(answer, { exact: true }).click(); };
+  await choose("night", "night");
+  await choose("weather", "rain");
+  ok("it rains when you say so", (await p.locator(".surface .rain").evaluate((rain) => { rain.style.transition = "none"; return Number(getComputedStyle(rain).opacity); })) > 0.5);
+  await choose("weather", "rain");
+  ok("a second tap empties it", await p.getByRole("button", { name: "Weather: not filled in" }).isVisible());
   await p.getByRole("switch", { name: "I made a safety stop" }).click();
   await p.locator(".faces").getByText("great").click();
   await p.getByText("Log this dive").click();
@@ -120,13 +131,14 @@ async function run(address) {
   await p.locator(".sheet .in-group").first().click();
   ok("group change reaches its dives", await p.locator(".lines").getByText("Kim").isVisible());
   await p.locator(".sheet").last().getByText("Edit", { exact: true }).click();
+  await p.locator("[data-line=group] > button").click();
   await p.getByText("New group").click();
   await p.getByLabel("Name").fill("Other");
   await p.getByText("Make this group").click();
   ok(
     "new group chosen in the form",
     await p
-      .locator(".chip.on")
+      .locator("[data-line=group]")
       .getByText("Other")
       .waitFor({ timeout: 1500 })
       .then(

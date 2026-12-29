@@ -34,21 +34,26 @@ It looks at what you wrote. A dive site with "wreck", "wall", "sand", "cave" or 
 ## Logging a dive
 
 <p align="center">
-  <img src="images/log-start.png" align="top" width="32%" alt="At the surface: 1 the group, 2 the same as last time, 3 the dive site">
-  <img src="images/log-reef.png" align="top" width="32%" alt="On the reef: 1 depth and time, 2 the diver, 3 the animals">
+  <img src="images/log-dive.png" align="top" width="32%" alt="The dive: 1 depth and time under water, 2 the current and how far you could see">
   <img src="images/log-end.png" align="top" width="32%" alt="The safety stop: 1 how it was, 2 your story, 3 photos">
-  <br><i>Three stops on the way down and up</i>
+  <img src="images/log-back.png" align="top" width="32%" alt="Back up: 1 your gear, 2 the air in your tank">
+  <br><i>The dive itself, the safety stop, and back up</i>
 </p>
 
-The page gets darker as you go down, and lighter on the way back up. These are all the things you can write down:
+The form is a dive of six screens, from the dive shop down to the reef and back up. The first ones are in [Using the app](Using-the-app.md#log-your-first-dive).
+
+What you fill in, you see around you. It rains, the clouds come in or the wind blows. The waves get higher. You see the boat, the jetty or the beach you went in from. With low visibility the water is murky, and with a current it moves. A night dive is dark, with the moon above it and the lamp on in the shop.
+
+These are all the things you can write down:
 
 | Where | What |
 | --- | --- |
-| **At the surface** | Trip or course, dive site, school, country or area, date, start time, how you went in, night dive, weather, waves, swell |
-| **Going down** | Depth, time under water, current, water temperature |
-| **On the reef** | Animals, visibility, and for a course what you learned |
-| **Safety stop** | Safety stop, how it was, your story, photos |
-| **Back up** | Buddy, with or without a guide, suit, tank and weights, pressure in the tank |
+| **In the dive shop** | Dive site, day, country or area, trip or course, school, buddy, with or without a guide |
+| **At the surface** | Start time, how you went in, day or night, weather, waves, swell |
+| **The dive** | Depth, time under water, current, visibility, water temperature |
+| **On the reef** | Animals, and for a course what you learned |
+| **Safety stop** | How it was, safety stop, your story, photos |
+| **Back up** | Suit, tank, weights, other gear, air at the start and at the end |
 
 It doesn't ask everything at first. In **Settings**, **Logs** you choose what the form asks. Turning something off never deletes what you wrote before.
 
