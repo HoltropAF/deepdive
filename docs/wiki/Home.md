@@ -7,7 +7,7 @@ You come up, take off your mask, and everyone talks at once. Did you see that tu
 deepdive keeps the rest. You log a dive the way you made it, from the surface down to the reef and back up again, with the animals you met on the way. It turns each dive into a picture, and it's a field guide too: what to recognise an animal by, where it lives, and who you still have to meet.
 
 <p align="center">
-  <img src="../readme/home.png" align="top" hspace="2" width="22%" alt="Home: a dive as an underwater picture">
+  <img src="../readme/night.png" align="top" hspace="2" width="22%" alt="Home: a night dive, with the blue lights of ostracods and an octopus">
   <img src="../readme/logs.png" align="top" hspace="2" width="22%" alt="Logs: a trip with its stamp and its dives">
   <img src="../readme/wildlife.png" align="top" hspace="2" width="22%" alt="Wildlife: the reef with the animals you met">
   <img src="../readme/stats.png" align="top" hspace="2" width="22%" alt="Stats: the dive watch">

@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="docs/readme/home.png" alt="Home: one dive as an underwater picture, with its animals on the line of the dive" width="18%">
-  <img src="docs/readme/dive.png" alt="A dive: the reef, the line down to 15 metres and the note" width="18%">
+  <img src="docs/readme/night.png" alt="A night dive: strings of blue light from ostracods rise through the dark, behind an octopus" width="18%">
   <img src="docs/readme/logs.png" alt="Logs: a trip with its stamp and how deep each dive went" width="18%">
   <img src="docs/readme/wildlife.png" alt="Wildlife: a long reef with the animals met so far" width="18%">
   <img src="docs/readme/stats.png" alt="Stats: the dive watch and the depth of every dive" width="18%">

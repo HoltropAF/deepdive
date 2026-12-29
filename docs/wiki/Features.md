@@ -10,13 +10,16 @@ This page goes through deepdive the way you do: from Home, past your log and the
 
 <p align="center">
   <img src="images/home.png" align="top" width="32%" alt="Home: 1 the dive, 2 an animal that swims by, 3 the line of the dive, 4 Another dive, 5 Log a dive, 6 the compass">
+  <img src="images/home-night.png" align="top" width="32%" alt="Home with a night dive: strings of blue light from ostracods, and an octopus">
   <img src="images/party.png" align="top" width="32%" alt="A new animal swims in and gets its stamp">
-  <br><i>Home, and a new animal that comes to say hello</i>
+  <br><i>Home by day, the night of the ostracods, and a new animal that comes to say hello</i>
 </p>
 
 Home is one of your dives, as big as the screen. The title **(1)** opens it. The animals of that dive swim past one by one **(2)**, and they also hang on the line **(3)**: tap one to call it over.
 
 Which dive is it? One of the last two weeks comes first, then one from this day or this week in an earlier year, and otherwise it's a surprise. **Another dive** **(4)** picks the next.
+
+A night dive is dark. But if you met ostracods, tiny crustaceans that make their own light, strings of blue dots rise through the water, just like down there.
 
 The first time you meet an animal, it swims in and gets its stamp. A new level, badge or medal gets a moment too. You can tap right through it, and it leaves by itself.
 
