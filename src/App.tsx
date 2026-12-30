@@ -22,7 +22,7 @@ import { useLog } from "./useLog";
 import { useSync } from "./useSync";
 
 export type Tab = "logs" | "wildlife" | "home" | "stats" | "settings";
-const tabs: Array<[Tab, IconName | null, string]> = [["logs", "logs", "Logs"], ["wildlife", "wildlife", "Library"], ["home", null, "Home"], ["stats", "stats", "Stats"], ["settings", "settings", "Settings"]];
+const tabs: Array<[Tab, IconName | null, string]> = [["logs", "watch", "Logs"], ["wildlife", "mask", "Library"], ["home", null, "Home"], ["stats", "dive", "Stats"], ["settings", "sliders", "Settings"]];
 
 export function App() {
   const log = useLog();

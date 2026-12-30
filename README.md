@@ -17,7 +17,7 @@
   <img src="docs/readme/home.png" alt="Home: one dive as an underwater picture, with its animals on the line of the dive" width="18%">
   <img src="docs/readme/night.png" alt="A night dive: strings of blue light from ostracods rise through the dark, behind an octopus" width="18%">
   <img src="docs/readme/logs.png" alt="Logs: a trip with its stamp and how deep each dive went" width="18%">
-  <img src="docs/readme/wildlife.png" alt="Wildlife: a long reef with the animals met so far" width="18%">
+  <img src="docs/readme/wildlife.png" alt="The Library, with Wildlife first: a long reef with the animals met so far" width="18%">
   <img src="docs/readme/stats.png" alt="Stats: the dive watch and the depth of every dive" width="18%">
 </p>
 
@@ -28,7 +28,8 @@
 - 🎓 **Dives that belong together**, like a course or a trip, share the school and the gear. You fill those in once, and every trip gets its own poster and stamp.
 - 🐙 **A field guide for 73 animals**: a plate with what to recognise each one by, its classification, range, depth and Red List status, and where to spot it. Any other animal can be added by name, joined with one you already have, or put in a group.
 - 🌙 **The reef by day and by night**, with a search bar and filters for where animals live, their family, when they are active and their place on the Red List.
-- ⌚ **Stats** with a dive watch that counts how long you have been on the surface, a world map of where you dived, and your gear.
+- 📚 **A library that fills itself**: your dive schools, buddies, places and gear, each with its own page, your own notes, and a world map of where you dived.
+- ⌚ **Stats** with a dive watch that counts how long you have been on the surface.
 - 📸 **Photos and sharing**: up to three photos with a dive, and any dive as a picture to share.
 - 📓 **Your old logbook, filled in by an AI**: it reads your screenshots or paper pages, and you check the result before it is added.
 - 🏅 **Medals, badges and levels**, from bronze to diamond, and a few secrets to find. The page of a dive in your logbook shows which ones you earned on it.

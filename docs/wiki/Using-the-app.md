@@ -88,11 +88,13 @@ What was the same for every dive **(2)**, like the school, the suit, the tank an
   <br><i>The reef you filled, the ones you still have to meet, and an animal up close</i>
 </p>
 
-**Wildlife** is one long reef, from the open water down to the sand, with everyone you've met. Under **Not yet** **(3)** the others wait as silhouettes.
+Open the **Library**. **Wildlife** is one long reef, from the open water down to the sand, with everyone you've met. Under **Not yet** **(3)** the others wait as silhouettes.
 
 Tap an animal. It does something first, and then its card opens: a plate with numbers **(1)** shows what to recognise it by. That's handy on the boat, when nobody agrees on what that fish was.
 
 Saw something, but no idea on which dive? Tap **Who else?** **(5)** and choose **I don't remember**. It counts, and you can link it to a dive later.
+
+Next to Wildlife are your dive schools, buddies, places and gear. More about those in [Features](Features.md#library-everything-you-collect).
 
 ## Bring in an old logbook
 

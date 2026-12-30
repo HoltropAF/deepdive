@@ -4,7 +4,7 @@
 
 This page goes through deepdive the way you do: from Home, past your log and the reef, to your stats and the settings. If you haven't used it yet, [Using the app](Using-the-app.md) is a nicer place to start.
 
-[Home](#home-a-dive-to-remember) · [Logging](#logging-a-dive) · [Logs](#logs-every-dive-you-made) · [Wildlife](#wildlife-the-field-guide) · [Stats](#stats-what-it-adds-up-to) · [Badges](#badges-and-secrets) · [Settings](#settings-making-it-yours) · [Sync](#sync) · [Privacy](#privacy)
+[Home](#home-a-dive-to-remember) · [Logging](#logging-a-dive) · [Logs](#logs-every-dive-you-made) · [Library](#library-everything-you-collect) · [Stats](#stats-what-it-adds-up-to) · [Badges](#badges-and-secrets) · [Settings](#settings-making-it-yours) · [Sync](#sync) · [Privacy](#privacy)
 
 ## Home: a dive to remember
 
@@ -87,7 +87,11 @@ A dive opens [screen by screen](Using-the-app.md#look-back), and leaves out the 
 
 Did you dive before you had this app? Fill in how often under **Settings**, **Profile**, and new dives are numbered on from there.
 
-## Wildlife: the field guide
+## Library: everything you collect
+
+The **Library** has five shelves next to each other: Wildlife, Schools, Buddies, Places and Gear. It fills itself from your dives.
+
+### Wildlife, the field guide
 
 <p align="center">
   <img src="images/wildlife.png" align="top" width="32%" alt="Wildlife: 1 search, 2 filter and sort, 3 Met or Not yet, 4 day or night, 5 Who else?">
@@ -131,25 +135,50 @@ It does what the real one might do. The pufferfish puffs up, the octopus leaves 
 
 </details>
 
+### Schools and buddies
+
+<p align="center">
+  <img src="images/library-schools.png" align="top" width="32%" alt="Schools: 1 search, 2 filter and sort, 3 add one">
+  <img src="images/library-school.png" align="top" width="32%" alt="A dive school: 1 what your dives say, 2 your own notes">
+  <img src="images/library-buddies.png" align="top" width="32%" alt="Buddies: 1 your buddies, 2 who you met along the way">
+  <br><i>Your dive schools, one of them up close, and your buddies</i>
+</p>
+
+Every dive school and every buddy has a page: how many dives, when, where, and who you met there. The rest is yours to fill in, such as a website, a contact, and what you want to remember. Tap the drawing of a buddy for another look.
+
+You don't always know who you dive with. When you log a dive, choose **Someone I don't know** or **A group**. They come under **Met along the way** **(2)**, below your own buddies, and with a switch on their page you can put anyone there you only dived with once.
+
+With the **+** **(3)** you add a school or a buddy before your first dive together.
+
+### Places and gear
+
+<p align="center">
+  <img src="images/library-places.png" align="top" width="32%" alt="Places: the world map, your stamps and your dive sites">
+  <img src="images/library-gear.png" align="top" width="32%" alt="Gear: what you wore and what was left in your tank">
+  <img src="images/library-filter.png" align="top" width="32%" alt="Filter and sort: 1 the order, 2 where, 3 your own notes">
+  <br><i>The map, your gear, and the filters every shelf has</i>
+</p>
+
+**Places** has a world map with a bubble for each country, your stamps, and every dive site. **Gear** has what you wore, what was left in your tank, and every piece you used. Each has a page with room for notes, like where to park, or when your regulator needs its service.
+
+You can search, filter and sort every shelf. Was a name wrong? **Change the name** at the bottom of a page changes it in all your dives. If the new name is already there, the two become one.
+
 ## Stats: what it adds up to
 
 <p align="center">
-  <img src="images/stats.png" align="top" width="32%" alt="Diving: 1 the five tabs, 2 the dive watch">
-  <img src="images/stats-places.png" align="top" width="32%" alt="Places: the world map and the countries">
+  <img src="images/stats.png" align="top" width="32%" alt="Diving: 1 the three tabs, 2 the dive watch">
   <img src="images/stats-animals.png" align="top" width="32%" alt="Animals: who you met most">
-  <br><i>Diving, Places and Animals</i>
+  <img src="images/stats-badges.png" align="top" width="32%" alt="Badges: your level and the medals">
+  <br><i>Diving, Animals and Badges</i>
 </p>
 
-The tabs **(1)** each answer one question.
-
-**Diving**: the watch **(2)** counts how long you've been on the surface, and turns to your last dive, your total and your animals. Below it are the depth of your last dives and the ones that stand out. **Places**: a world map with a bubble for each country. Tap one to come closer. **Animals**: who you met most, how your list grew, and which of them are threatened. **Gear**: what was left in your tank, how you went in, and what you wore.
+**Diving**: the watch **(2)** counts how long you've been on the surface, and turns to your last dive, your total and your animals. Below it are the depth of your last dives, the ones that stand out, and how you went in. **Animals**: who you met most, how your list grew, and which of them are threatened. **Badges** is about the next part.
 
 It's all worked out from your dives, so there's nothing to keep up.
 
 ## Badges and secrets
 
 <p align="center">
-  <img src="images/stats-badges.png" align="top" width="32%" alt="Badges: your level and the medals">
   <img src="images/medal.png" align="top" width="32%" alt="A medal and its five metals">
   <img src="images/secrets.png" align="top" width="32%" alt="The secrets, still hidden">
   <br><i>Your level, one medal, and the secrets</i>

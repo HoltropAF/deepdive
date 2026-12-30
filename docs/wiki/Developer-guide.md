@@ -56,6 +56,7 @@ pnpm e2e
 | `src/backup.ts`, `src/aiDives.ts` | The backup file, and the prompt and reader for dives from an AI |
 | `src/wildlife.ts`, `facts.ts`, `spots.ts`, `plates.json` | The animals: which there are, their facts, where to spot them, and the plates |
 | `src/families.ts`, `kinds.ts`, `sightings.ts` | Groups of animals, what you decide about your own ones, and sightings without a dive |
+| `src/cards.ts`, `src/library.ts`, `src/names.ts` | Your notes about schools, buddies, places and gear (kept with the profile), the shelves of the Library, and names: spelling, typos, and dives of the same week |
 | `src/atlas.ts` | Dive areas and countries, found by the words in a place name |
 | `src/badges.ts`, `secrets.ts`, `seasons.ts`, `tricks.ts` | Levels, medals and badges, the secrets, special days, and what an animal does when you touch it |
 | `src/shareCard.ts` | The picture you share, drawn on a canvas |
