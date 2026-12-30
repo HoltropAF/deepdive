@@ -9,6 +9,7 @@ import { keeps, protect, read, wipe, write } from "./storage";
 import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kinds";
 import type { Item, Of } from "./sync";
 import { dropPhotos, keepPhotos, photoNames, photoOf, wipePhotos } from "./photos";
+import { knownNames, settle, type Named } from "./names";
 import { secrets } from "./secrets";
 import { makeBackup, nameTurtles, saveFile, type Backup } from "./backup";
 
@@ -99,14 +100,18 @@ export function useLog() {
 
   const firstTimes = (before: Dive[], seen: Sighting[]) => { const had = new Set(met(before, seen).map((one) => one.name.toLowerCase())); return met(latest.current, latestSightings.current).map((one) => one.name).filter((name) => !had.has(name.toLowerCase())); };
 
+  const spelled = <T extends Partial<Record<Named, string>>>(from: T, id: string): T => {
+    const [dives, all] = [filled(latest.current).filter((one) => one.id !== id), latestGroups.current.filter((one) => one.id !== id)];
+    return { ...from, ...Object.fromEntries((["place", "area", "school", "buddy"] as const).filter((key) => from[key]).map((key) => [key, settle(from[key]!, knownNames(dives, all, key))])) };
+  };
   const save = (dive: Dive) => {
     const [before, seenBefore] = [latest.current, latestSightings.current];
     const had = earned(filled(latest.current), latestSightings.current, new Map(latestGroups.current.map((one) => [one.id, one.name])));
     const levelBefore = levelOf(pointsOf(latest.current)).at;
     const isNew = !latest.current.some((one) => one.id === dive.id);
     const group = groupOf(dive.group);
-    // What is the same as in the group follows the group.
-    const next = { ...strip(dive, group), group: group?.id || "", changed: Date.now() };
+    // A name you used before keeps its spelling. What is the same as in the group follows the group.
+    const next = { ...strip(spelled(dive, dive.id), group), group: group?.id || "", changed: Date.now() };
     // An example you change becomes a dive of your own.
     delete next.example;
     // So does its group, which otherwise would leave with the other examples.
@@ -128,10 +133,20 @@ export function useLog() {
   };
   const remove = ({ id }: Dive) => {
     const dive = latest.current.find((one) => one.id === id);
-    if (dive && keep(latest.current.filter((one) => one.id !== dive.id))) say("Dive deleted", () => { if (keep([...latest.current, dive])) say("The dive is back"); });
+    // Badges and medals are counted from the dives, so what only this dive earned goes with it.
+    const all = () => earned(filled(latest.current), latestSightings.current, new Map(latestGroups.current.map((one) => [one.id, one.name])));
+    const had = all();
+    if (!dive || !keep(latest.current.filter((one) => one.id !== dive.id))) return;
+    const now = all(), gone = had.filter((name) => !now.includes(name));
+    // Losing one is worth a secret badge of its own. Not for an example, and not when you take it back.
+    const counts = gone.length > 0 && !dive.example;
+    const count = (by: number) => setProfile({ ...latestProfile.current, tries: (latestProfile.current.tries || 0) + by });
+    const first = counts && !latestProfile.current.tries;
+    if (counts) count(1);
+    say(`Dive deleted${gone.length ? `, and ${gone.length === 1 ? `the badge ${gone[0]}` : `${gone.length} badges`} with it` : ""}${first ? ". But you found a secret one: Trial and error!" : ""}`, () => { if (keep([...latest.current, dive])) { if (counts) count(-1); say("The dive is back"); } });
   };
   const saveGroup = (group: Group) => {
-    const next = { ...group, changed: Date.now() };
+    const next = { ...spelled(group, group.id), changed: Date.now() };
     delete next.example;
     return keep(latest.current, [...latestGroups.current.filter((one) => one.id !== group.id), next]);
   };
@@ -210,7 +225,7 @@ export function useLog() {
     reread();
     const me = latestProfile.current;
     const items = (kind: Of, from: Array<{ id: string; example?: true }>) => from.flatMap((one) => (one.example ? [] : [{ kind, id: one.id, data: { ...one } }]));
-    return [...items("dive", latest.current), ...items("group", latestGroups.current), ...items("animal", latestKinds.current), ...items("sighting", latestSightings.current), ...(me.name || me.level || me.before || me.birthday || me.secrets ? [{ kind: "profile" as const, id: "me", data: { ...me } }] : [])];
+    return [...items("dive", latest.current), ...items("group", latestGroups.current), ...items("animal", latestKinds.current), ...items("sighting", latestSightings.current), ...(me.name || me.level || me.before || me.birthday || me.secrets || me.tries ? [{ kind: "profile" as const, id: "me", data: { ...me } }] : [])];
   };
   const accept = (take: Item[], drop: Item[]) => {
     const mix = <T extends { id: string }>(kind: Of, mine: T[]) => {
@@ -246,7 +261,7 @@ export function useLog() {
     const next = merge(latest.current, found.dives).map((dive) => (dive.animals.some((name) => other.has(name.toLowerCase())) ? { ...dive, animals: [...new Set(dive.animals.map((name) => other.get(name.toLowerCase()) || name))] } : dive));
     if (!keepAll({ dives: next, kinds: names, groups: merge(latestGroups.current, found.groups), sightings: tidy(merge(latestSightings.current, found.sightings).map((one) => sighting(other.get(one.name.toLowerCase()) || one.name, one.group, one.changed))) })) return;
     protect();
-    if (!profile.name && !profile.level && !profile.before) { setProfile({ ...found.profile, birthday: profile.birthday || found.profile.birthday, secrets: [...(profile.secrets || []), ...(found.profile.secrets || [])] }); setRestored(restored + 1); }
+    if (!profile.name && !profile.level && !profile.before) { setProfile({ ...found.profile, birthday: profile.birthday || found.profile.birthday, secrets: [...(profile.secrets || []), ...(found.profile.secrets || [])], tries: Math.max(profile.tries || 0, found.profile.tries || 0) }); setRestored(restored + 1); }
     const added = next.length - before;
     say(`${added} ${added === 1 ? "dive" : "dives"} added${found.skipped ? `, ${found.skipped} could not be read` : ""}`);
   };

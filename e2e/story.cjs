@@ -1,0 +1,80 @@
+// Looking back at a dive, screen by screen, and the switch to the short version. Used by app.cjs.
+module.exports = async function story(browser, address, ok, errors) {
+  const c = await browser.newContext({ viewport: { width: 384, height: 780 } });
+  const p = await c.newPage();
+  p.setDefaultTimeout(5000);
+  p.on("pageerror", (error) => errors.push(`story: ${error.message}`));
+  p.on("console", (message) => message.type() === "error" && errors.push(`story: ${message.text()}`));
+  const nav = (name) => p.locator(".bottom-nav").getByText(name).click();
+  const choose = async (line, answer) => { await p.locator(`[data-line=${line}] > button`).click(); await p.locator(".menu").getByText(answer, { exact: true }).click(); };
+  const screens = () => p.locator(".recap > section").evaluateAll((all) => all.map((one) => one.className).join(" "));
+
+  await p.goto(address);
+  await p.getByText("Log a dive").click();
+  await p.getByLabel("Dive site").fill("Coral garden");
+  await choose("weather", "rain");
+  await p.getByLabel("Deepest, m", { exact: true }).fill("14");
+  await p.getByLabel("Search, or type any animal").fill("Clownfish");
+  await p.locator("textarea").fill("Nemo said hello.");
+  await p.getByText("Log this dive").click();
+  await p.locator(".party").waitFor();
+  // An animal, a badge, a medal: tap through all of them.
+  while (await p.locator(".party").count()) { await p.locator(".party").click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(80); }
+  ok("a dive opens as a dive, with all its screens", (await screens()) === "start surface going-down reef coming-up back-up");
+  ok("with the weather of that day", (await p.locator(".recap").getAttribute("data-weather")) === "rain" && (await p.locator(".recap .surface").getByText("rain").isVisible()));
+  ok("your story is in it", await p.locator(".recap .told").getByText("Nemo said hello.").isVisible());
+  ok("the page of the logbook has the badges of this dive", (await p.locator(".log-page .patches").innerText()).includes("Found Nemo") && (await p.locator(".log-page .patches").innerText()).includes("First bubbles"));
+  await p.locator(".log-page").getByText("Found Nemo").click();
+  ok("a badge tells how you got it", await p.locator(".badge-card").getByText("Meet a clownfish").isVisible());
+  await p.keyboard.press("Escape");
+  ok("and nothing to fill in", (await p.locator(".recap :is(input,textarea)").count()) === 0);
+  await p.locator(".recap .start .deeper").click();
+  await p.waitForFunction(() => { const sheet = document.querySelector(".recap"); return Math.abs(sheet.scrollTop - sheet.querySelector(".surface").offsetTop) < 3; });
+  ok("the arrow goes one screen down", true);
+  await p.locator(".met-there").getByText("Clownfish").click();
+  ok("an animal opens its card", await p.locator(".animal-card").isVisible());
+  await p.keyboard.press("Escape");
+  await p.getByText("Edit this dive").click();
+  await p.getByLabel("Dive site").fill("Coral corner");
+  await p.locator(".form-bar").getByText("Save").click();
+  ok("edit works from here", (await p.locator(".recap h1").innerText()) === "Coral corner");
+  await p.keyboard.press("Escape");
+  ok("Escape closes it", (await p.locator(".recap").count()) === 0);
+
+  // A dive with only a date has nothing to say about the weather or the reef.
+  await p.locator(".home-button").click();
+  await p.getByText("Log a dive").click();
+  await p.getByText("Log this dive").click();
+  ok("empty screens are left out", (await screens()) === "start back-up");
+  await p.locator(".recap").getByText("Delete").click();
+  await p.locator(".recap").waitFor({ state: "detached" });
+
+  await nav("Settings");
+  await p.getByRole("tab", { name: "Logs" }).click();
+  await p.getByRole("switch", { name: "Dive again" }).click();
+  await nav("Logs");
+  await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
+  ok("switched off, a dive opens short", (await p.locator(".recap").count()) === 0 && (await p.locator(".sheet .profile").isVisible()));
+  await p.locator(".sheet").getByText("Delete", { exact: true }).click();
+  ok("deleting tells that badges go with it", await p.getByText(/Dive deleted, and \d+ badges with it/).waitFor().then(() => true));
+  const secret = () => p.locator(".badge-grid button:not(.later)").filter({ hasText: "Trial and error" });
+  await nav("Stats");
+  await p.getByRole("button", { name: "Undo" }).click();
+  await p.getByRole("tab", { name: "Badges" }).click();
+  ok("undo brings them back, and does not count", (await p.locator(".badge-grid button:not(.later)").filter({ hasText: "Found Nemo" }).count()) === 1 && (await secret().count()) === 0);
+  await nav("Logs");
+  await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
+  await p.locator(".sheet").getByText("Delete", { exact: true }).click();
+  await p.getByText("Dive deleted").waitFor();
+  await p.getByText("Dive deleted").waitFor({ state: "detached", timeout: 9000 });
+  await p.locator(".home-button").click();
+  await p.getByText("Log a dive").click();
+  await p.getByText("Log this dive").click();
+  await p.locator(".party").waitFor();
+  while (await p.locator(".party").count()) { await p.locator(".party").click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(80); }
+  await p.keyboard.press("Escape");
+  await nav("Stats");
+  await p.getByRole("tab", { name: "Badges" }).click();
+  ok("a badge you lost for good is trial and error", (await secret().innerText()).includes("1×") && (await p.locator(".badge-grid button.later").filter({ hasText: "Found Nemo" }).count()) === 1);
+  await c.close();
+};

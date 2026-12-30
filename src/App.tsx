@@ -5,7 +5,9 @@ import { Party } from "./components/Party";
 import { Visitor } from "./components/Visitor";
 import { listenForBack, pushScreen } from "./components/layers";
 import { DiveForm } from "./screens/DiveForm";
+import { read } from "./storage";
 import { DiveSheet } from "./screens/DiveSheet";
+import { DiveStory } from "./screens/DiveStory";
 import { GroupForm } from "./screens/GroupForm";
 import { GroupSheet } from "./screens/GroupSheet";
 import { Home } from "./screens/Home";
@@ -64,6 +66,8 @@ export function App() {
 
   const openDive = (dive: Dive) => setOpenId(dive.id);
   const add = () => setForm({});
+  // Settings has the choice: the whole dive again, or one short page.
+  const OneDive = read("dd-story", true) ? DiveStory : DiveSheet;
   return (
     <main className="shell">
       <div className="sea" aria-hidden="true"><i className="rays" /><i className="rays two" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
@@ -85,7 +89,7 @@ export function App() {
 
       {group && <GroupSheet log={log} group={group} close={() => setGroupId("")} open={openDive} add={() => setForm({ group: group.id })} edit={() => setGroupForm({ group })} />}
       {groupForm && <GroupForm log={log} group={groupForm.group} close={() => setGroupForm(null)} saved={(id) => { setGroupForm(null); setGroupId(id); }} />}
-      {open && <DiveSheet log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} remove={() => { setOpenId(""); log.remove(open); }} />}
+      {open && <OneDive key={open.id} log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} remove={() => { setOpenId(""); log.remove(open); }} />}
       {form && <DiveForm log={log} dive={form.dive} group={form.group} close={() => setForm(null)} saved={(id) => { setForm(null); setOpenId(id); }} />}
       {log.party && <Party key={log.party.id} party={log.party} done={log.endParty} />}
       {log.toast && <div className="toast" role="status"><p>{log.toast.text}</p>{log.toast.undo && <button type="button" onClick={() => { const { undo } = log.toast!; log.hush(); undo!(); }}>Undo</button>}</div>}

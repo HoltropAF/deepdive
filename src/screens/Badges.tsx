@@ -13,7 +13,7 @@ export function Badges({ log, open }: { log: Log; open: (dive: Dive) => void }) 
   const medals = medalsOf(log.dives, log.sightings, new Map(log.groups.map((group) => [group.id, group.name])));
   const medal = medals.find((other) => other.name === chosen);
   const left = medal && medal.steps[medal.at + 1] - medal.count;
-  const hidden = secretsOf(log.dives, log.profile.secrets || [], log.profile.birthday || "");
+  const hidden = secretsOf(log.dives, log.profile.secrets || [], log.profile.birthday || "", log.profile.tries);
   const secret = hidden.find((other) => other.id === chosen);
   const one = badges.find((badge) => badge.name === chosen);
   return <>
@@ -43,7 +43,7 @@ export function Badges({ log, open }: { log: Log; open: (dive: Dive) => void }) 
       <button type="button" className="plain" onClick={() => setChosen("")}>Close</button>
     </Popup>}
     <h2 className="next-head">Secrets<small>{hidden.filter((other) => other.got).length} of {hidden.length}</small></h2>
-    <div className="badge-grid">{hidden.map((other) => <button type="button" key={other.id} className={other.got ? "" : "later"} onClick={() => setChosen(other.id)}><span>{other.got ? <Animal name={other.animal} /> : <i className="animal" aria-hidden="true">?</i>}</span><b>{other.got ? other.name : "???"}</b></button>)}</div>
+    <div className="badge-grid">{hidden.map((other) => <button type="button" key={other.id} className={other.got ? "" : "later"} onClick={() => setChosen(other.id)}><span>{other.got ? <Animal name={other.animal} /> : <i className="animal" aria-hidden="true">?</i>}</span><b>{other.got ? other.name : "???"}</b>{Boolean(other.times) && <small>{other.times}×</small>}</button>)}</div>
     {secret && <Popup title={secret.got ? secret.name : "Still a secret"} onClose={() => setChosen("")} className="badge-card">
       <span className={secret.got ? "" : "later"}>{secret.got ? <Animal name={secret.animal} /> : <i className="animal" aria-hidden="true">?</i>}</span>
       <p>{secret.got ? secret.how : secret.hint}.</p>

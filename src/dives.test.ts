@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { buddiesOf, cleanDive, cleanGroup, fill, merge, met, numbered, spellSpan, strip, times, type Dive } from "./dives";
 import { readBackup } from "./backup";
 import { allSpots, spotOf as whereOf } from "./atlas";
-import { badgesOf, earned, levelOf, levels, medalsOf } from "./badges";
+import { badgesOf, earned, earnedOn, levelOf, levels, medalsOf } from "./badges";
 import { factsOf, isSpecies, taxonOf } from "./facts";
 import { familyOf } from "./families";
 import { change, realName, realNames, setKinds } from "./kinds";
@@ -144,4 +144,18 @@ test("every kind of shark counts for the shark badge", () => {
 
 test("counts every buddy once", () => {
   expect(buddiesOf([{ buddy: "" }, { buddy: "Sam and Noor" }, { buddy: "sam, Alex" }, { buddy: "Sandy & Kim" }])).toEqual(["sam", "Noor", "Alex", "Sandy", "Kim"]);
+});
+
+test("a dive shows what it earned, and takes it along when it is deleted", () => {
+  const first = dive("a", "2026-08-01", { area: "Bali, Indonesia" }), wreck = dive("b", "2026-08-02", { area: "Bali, Indonesia", place: "The old shipwreck" }), away = dive("c", "2026-08-03", { area: "Bonaire", animals: ["Octopus"] });
+  const all = [away, wreck, first];
+  const from = (one: Dive) => { const { badges, medals } = earnedOn(all, one, [], new Map()); return [...badges.map(({ name }) => name), ...medals.map(({ name }) => name)]; };
+  expect(from(first)).toEqual(["First bubbles", "Continents", "Countries", "Seas"]);
+  expect(from(wreck)).toEqual(["Wreck diver"]);
+  expect(from(away)).toEqual(["Eight arms", "Continents"]);
+  expect(earned(all, [], new Map())).toContain("Wreck diver");
+  expect(earned([away, first], [], new Map())).not.toContain("Wreck diver");
+  // Someone else on the list earned it too: then it stays, on that dive.
+  const again = dive("d", "2026-08-04", { place: "Another wreck" });
+  expect(badgesOf([again, away, first]).find(({ name }) => name === "Wreck diver")!.got!.id).toBe("d");
 });

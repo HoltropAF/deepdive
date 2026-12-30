@@ -36,6 +36,8 @@ async function run(address) {
   const c = await b.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, acceptDownloads: true });
   // The rare visitor swims where it likes: not through a check.
   await c.addInitScript(() => { const chance = Math.random; Math.random = () => 0.1 + chance() * 0.9; });
+  // These checks read the short version of a dive. The long one has its own: story.cjs.
+  await c.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   const p = await c.newPage();
   p.setDefaultTimeout(5000);
   await p.addInitScript(() => { const { persist } = StorageManager.prototype; StorageManager.prototype.persist = function () { window.asked = true; return persist.call(this); }; });
@@ -45,7 +47,7 @@ async function run(address) {
     if (message.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(message.text())) errors.push(message.text());
   });
   // These have their own pages, so they run next to the rest.
-  const others = Promise.all(["./sync.cjs", "./extras.cjs"].map((name) => require(name)(b, address, ok, errors)));
+  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs"].map((name) => require(name)(b, address, ok, errors)));
   others.catch(() => undefined);
   const nav = (name) => p.locator(".bottom-nav").getByText(name).click();
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "deepdive-")), "backup.json");
@@ -233,6 +235,7 @@ async function run(address) {
   await p.keyboard.press("Escape");
   // The dives above have no area, so the stamps of places are tried with the examples.
   const fresh = await (await p.context().browser().newContext({ viewport: { width: 384, height: 832 } })).newPage();
+  await fresh.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   await fresh.goto(p.url());
   await fresh.getByText(/example/i).first().click();
   await fresh.locator("nav").getByText("Stats").click();

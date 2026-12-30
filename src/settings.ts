@@ -1,13 +1,15 @@
 import { cleanBirthday } from "./seasons";
 import { read } from "./storage";
 
-export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[] };
+export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number };
 export const cleanProfile = (raw: unknown): Profile => {
   const from = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const words = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 60) : "");
   const birthday = cleanBirthday(from.birthday);
   const secrets = [...new Set((Array.isArray(from.secrets) ? from.secrets : []).filter((one) => typeof one === "string" && /^[a-z]{2,20}$/.test(one)))].sort().slice(0, 40) as string[];
-  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }) };
+  // How often a badge went away with a dive you deleted.
+  const tries = Math.min(999, Math.max(0, Math.round(Number(from.tries)) || 0));
+  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }) };
 };
 
 // What the log form asks for. The place and the date are always there; the rest is up to you.

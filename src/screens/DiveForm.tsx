@@ -11,8 +11,9 @@ import { Descent, stops, useDescent } from "../components/Descent";
 import { Icon, type IconName } from "../components/Icon";
 import { PhotoPick } from "../components/Photos";
 import { Popup } from "../components/Popup";
-import { Line, NumberLine, Options, Typed } from "../components/Lines";
+import { Hint, Line, Names, NumberLine, Options, Typed } from "../components/Lines";
 import { choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
+import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
 import { moves, type Field } from "../settings";
 import { knownAnimals } from "../wildlife";
@@ -49,6 +50,10 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
   const [asking, setAsking] = useState<"" | "leave" | "group">("");
   const [fresh, setFresh] = useState("");
   const [open, setOpen] = useState("");
+  // Names you said are right as they are, and trips this dive does not belong to.
+  const [sure, setSure] = useState<string[]>([]);
+  // The dives that become a trip together with this one.
+  const [mates, setMates] = useState<string[]>([]);
   const last = log.dives.find((one) => !one.example) || log.dives[0];
   const group = groupOf(text.group);
 
@@ -79,14 +84,26 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
 
   const shut = () => setOpen("");
   const line = (id: string, icon: IconName, name: string, value: string, menu: ReactNode) => <Line id={id} icon={icon} name={name} value={value} open={open} setOpen={setOpen}>{menu}</Line>;
-  const before = (key: "place" | "area" | "buddy" | "school" | "tank" | "weight" | "gear") => once(log.dives.map((one) => one[key]));
-  const typing = (key: "area" | "buddy" | "school" | "tank" | "weight" | "gear", icon: IconName, name: string, hint?: string) => line(key, icon, name, text[key], <Typed name={name} hint={hint} value={text[key]} before={before(key)} onChange={(value) => put(key, value)} close={shut} />);
+  const known = (key: Named) => knownNames(log.dives.filter((one) => one.id !== dive?.id), log.groups, key);
+  const agree = (id: string) => setSure((now) => [...now, id]);
+  // A likely typo is asked about, once you are done typing. The app does not change it by itself.
+  const doubt = (key: Named) => {
+    const right = open === key || sure.includes(`${key} ${plain(text[key])}`) ? undefined : meant(text[key], known(key)) || (key === "area" ? meant(text.area, world) : undefined);
+    return right && <Hint yes="Yes" onYes={() => put(key, right)} onNo={() => agree(`${key} ${plain(text[key])}`)}>Did you mean <b>{right}</b>?</Hint>;
+  };
+  const typing = (key: Exclude<Named, "place">, icon: IconName, name: string, hint?: string) => <>{line(key, icon, name, text[key], <Typed name={name} hint={hint} value={text[key]} known={known(key)} more={key === "area" ? world : undefined} onChange={(value) => put(key, value)} close={shut} keep={() => agree(`${key} ${plain(text[key])}`)} />)}{doubt(key)}</>;
   const choosing = (field: Drawn, icon: IconName, name: string) => has(field) && line(field, lookOf(field, text[field])?.icon || icon, name, lookOf(field, text[field])?.label || "", <Options list={optionsOf(field)} value={text[field]} onPick={(value) => { put(field, value); shut(); }} />);
   const number = (field: NumberField, icon: IconName) => <NumberLine icon={icon} name={units[field][0]} unit={units[field][1]} value={text[field]} onChange={(value) => put(field, value)} />;
   const big = (field: "depth" | "minutes") => has(field) && <label className="number"><span><input aria-label={units[field].join(", ")} inputMode="decimal" value={text[field]} placeholder="–" onChange={(event) => put(field, event.target.value)} style={{ width: `${Math.max(1, text[field].length) * 0.54 + 0.06}em` }} /><i>{units[field][1]}</i></span>{units[field][0]}</label>;
   const depth = toNumber(text.depth, "depth");
   const learning = group?.kind === "course" || Boolean(dive?.skills.length);
   const groups = log.groups.filter((one) => one.id === text.group || !one.example || log.examples).sort((a, b) => Number(b.id === text.group) - Number(a.id === text.group) || b.changed - a.changed);
+  // Another dive in the same week, close by or with the same school? Then this one may belong with it.
+  const kin = text.group ? [] : kinOf(log.dives.filter((one) => !one.example || log.examples), { ...text, id: dive?.id });
+  const trip = kin.map((one) => groupOf(one.dive.group)).find((one) => one && !sure.includes(one.id));
+  const loose = kin.filter((one) => !one.dive.group);
+  const near = kin.find((one) => (trip ? one.dive.group === trip.id : !one.dive.group));
+  const belongs = near && (trip || !sure.includes("trip")) && <Hint yes={trip ? "Add it" : "Make a trip"} onYes={() => { if (trip) return join(trip.id); setMates(loose.map((one) => one.dive.id)); setAsking("group"); }} onNo={() => agree(trip ? trip.id : "trip")}>{trip ? <>Does this belong with <b>{trip.name}</b>?</> : <>Together with <b>{titleOf(near.dive)}</b>{loose.length > 1 && ` and ${loose.length - 1} more`}?</>}<small>{near.why[0].toUpperCase() + near.why.slice(1)}, {near.days ? `${near.days} ${near.days === 1 ? "day" : "days"} apart` : "on the same day"}</small></Hint>;
   const deeper = (label: string) => <button type="button" className="deeper" onClick={(event) => event.currentTarget.closest("section")?.nextElementSibling?.scrollIntoView({ behavior: moves() ? "smooth" : "auto" })}>{label}<i aria-hidden="true" /></button>;
   const surface = (["entry", "night", "weather", "waves", "swell", "time"] as const).some(has);
   const goingDown = (["depth", "minutes", "current", "sight", "vis", "temp"] as const).some(has);
@@ -99,12 +116,15 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
         <section className="start">
           <Shop />
           <h1>{dive ? "Edit dive" : "Dive in"}</h1>
-          <input className="site" aria-label="Dive site" value={text.place} onChange={(event) => put("place", event.target.value)} list="places" placeholder="Where was it?" /><datalist id="places">{before("place").map((name) => <option value={name} key={name} />)}</datalist>
+          <input className="site" aria-label="Dive site" value={text.place} onChange={(event) => put("place", event.target.value)} onFocus={() => setOpen("place")} autoComplete="off" placeholder="Where was it?" onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); shut(); } }} />
+          {open === "place" && text.place.trim() && !known("place").some((name) => name === text.place) && <div className="menu sites"><Names value={text.place} known={known("place")} onPick={(name) => { const there = log.dives.find((one) => plain(one.place) === plain(name)); setText((now) => ({ ...now, place: name, area: now.area || there?.area || "" })); shut(); }} keep={() => { agree(`place ${plain(text.place)}`); shut(); }} /></div>}
+          {doubt("place")}
           {!dive && !group && last && !text.place && <button type="button" className="same" onClick={() => setText((now) => ({ ...now, ...Object.fromEntries(["place", ...shared].map((key) => [key, last[key as "place"]])) }))}>Same place and buddy as {titleOf(last)}</button>}
           <div className="lines-list">
             {line("date", "day", "Day", text.date === today() ? "Today" : text.date ? spellDate(text.date) : "", <input type="date" aria-label="Date" value={text.date} max={today()} onChange={(event) => { if (event.target.value) put("date", event.target.value); }} />)}
             {typing("area", "globe", "Country or area", "Bali, Indonesia")}
             {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
+            {belongs}
             {typing("school", "school", "School")}
             {has("buddy") && typing("buddy", "buddy", "Buddy")}
             {group?.kind !== "course" && choosing("led", "guide", "Guide")}
@@ -158,7 +178,7 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
         </section>
       </Dialog>
       {asking === "leave" && <Popup title="Leave without saving?" onClose={() => setAsking("")}><p>What you filled in will be gone.</p><div className="actions"><button type="button" className="plain danger" onClick={close}>Leave</button><button type="button" className="primary" onClick={() => setAsking("")}>Keep writing</button></div></Popup>}
-      {asking === "group" && <GroupForm log={log} from={text} close={() => setAsking("")} saved={(id) => { setAsking(""); setFresh(id); }} />}
+      {asking === "group" && <GroupForm log={log} from={text} name={mates.length ? text.area.split(",")[0] : ""} close={() => { setAsking(""); setMates([]); }} saved={(id) => { setAsking(""); if (mates.length) log.gather(mates, id); setMates([]); setFresh(id); }} />}
     </div>
   );
 }

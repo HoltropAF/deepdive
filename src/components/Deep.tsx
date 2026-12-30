@@ -45,6 +45,9 @@ export const Shop = () => (
   </div>
 );
 
+// Where your logbook lies when the dive is over.
+export const Table = () => <svg className="on-table" viewBox="0 0 384 110" aria-hidden="true"><g transform="translate(96 58) scale(1.9) rotate(-6)"><g transform="translate(-296 -36)"><Mask x={296} /></g></g><g transform="translate(296 52) rotate(62)"><rect x="-7" y="-58" width="14" height="92" rx="7" fill="#e2654f" /><path d="M-7 34h14L0 52z" fill="#fdf3e4" /><path d="M-2.500 45h5L0 52z" fill="#17323b" /></g></svg>;
+
 // The better you could see, the more there is to see in the distance. The current draws lines in the water.
 export const View = () => (
   <div className="view" aria-hidden="true">

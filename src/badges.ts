@@ -73,5 +73,13 @@ export const medalsOf = (dives: Dive[], sightings: Sighting[], trips: Trips): Me
 // Everything you have earned, by name.
 export const earned = (dives: Dive[], sightings: Sighting[], trips: Trips) => [...badgesOf(dives, sightings).filter((badge) => badge.got || badge.loose).map((badge) => badge.name), ...medalsOf(dives, sightings, trips).flatMap((medal) => metals.slice(0, medal.at + 1).map((metal) => `${metal} for ${medal.name.toLowerCase()}`))];
 
+// What one dive brought you: its badges, and the highest metal of every medal that grew with it.
+export function earnedOn(dives: Dive[], dive: Dive, sightings: Sighting[], trips: Trips): { badges: Badge[]; medals: Medal[] } {
+  const list = [...dives].sort(byDate);
+  const index = list.findIndex((one) => one.id === dive.id);
+  const before = medalsOf(list.slice(0, index), sightings, trips);
+  return { badges: badgesOf(dives).filter((badge) => badge.got?.id === dive.id), medals: medalsOf(list.slice(0, index + 1), sightings, trips).filter((medal, one) => medal.at > before[one].at) };
+}
+
 // The animal on a level, badge or medal you just earned.
 export const animalOf = (name: string) => rules.find(([badge]) => badge === name)?.[1] || goals.find(([goal]) => name.endsWith(` for ${goal.toLowerCase()}`))?.[1] || name;

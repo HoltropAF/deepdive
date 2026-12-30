@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon";
 import { Stamp } from "../components/Stamp";
 import { Stairs } from "../components/Water";
 import { spellSpan, type Dive, type Group } from "../dives";
+import { plain } from "../names";
 import type { Log } from "../useLog";
 import { Scene } from "../scenes/Scene";
 import { hasLights, highlight, placeOf } from "../scenes/places";
@@ -46,7 +47,7 @@ export function Logs({ log, add, open, openGroup, newGroup }: { log: Log; add: (
   const groups = log.groups.filter((group) => !group.example || log.examples).map((group) => ({ group, dives: log.dives.filter((dive) => dive.group === group.id).reverse() }));
   const empty = groups.filter((one) => !one.dives.length);
   const newest = log.dives.find((dive) => dive.group)?.group;
-  const areas = new Set(log.dives.map((dive) => dive.area.toLowerCase()).filter(Boolean)).size;
+  const areas = new Set(log.dives.map((dive) => plain(dive.area)).filter(Boolean)).size;
   return (<>
     <section className="page">
       <header className="head"><h1>Logs</h1><button type="button" className="round" aria-label="Search" aria-expanded={searching} onClick={() => { setSearching(!searching); setQuery(""); }}><Icon name="search" /></button></header>

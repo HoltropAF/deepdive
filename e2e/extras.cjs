@@ -4,6 +4,7 @@ const fs = require("node:fs"), os = require("node:os"), path = require("node:pat
 module.exports = async function extras(browser, address, ok, errors) {
   const c = await browser.newContext({ viewport: { width: 384, height: 832 }, acceptDownloads: true });
   await c.addInitScript(() => { const chance = Math.random; Math.random = () => 0.1 + chance() * 0.9; });
+  await c.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   const p = await c.newPage();
   p.setDefaultTimeout(6000);
   p.on("pageerror", (error) => errors.push(`extras: ${error.message}`));
@@ -76,6 +77,7 @@ module.exports = async function extras(browser, address, ok, errors) {
 
   // Another browser, with the backup.
   const fresh = await (await browser.newContext({ viewport: { width: 384, height: 832 } })).newPage();
+  await fresh.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   await fresh.goto(address);
   await fresh.locator(".bottom-nav").getByText("Settings").click();
   await fresh.getByRole("tab", { name: "Data" }).click();

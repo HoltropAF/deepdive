@@ -12,19 +12,19 @@ import { spellDate, spellTime, titleOf, type Dive } from "../dives";
 import type { Log } from "../useLog";
 import { Scene } from "../scenes/Scene";
 import { backdropOf, hasLights, placeOf } from "../scenes/places";
-import { feelings, gearOf, lookOf } from "./words";
+import { feelings, firstAlone, gearOf, lookOf } from "./words";
 import { isLight } from "../wildlife";
 
-export function DiveSheet({ log, dive, close, edit, remove, openGroup, show }: { log: Log; dive: Dive; close: () => void; edit: () => void; remove: () => void; openGroup: (id: string) => void; show: (dive: Dive) => void }) {
+export type DiveView = { log: Log; dive: Dive; close: () => void; edit: () => void; remove: () => void; openGroup: (id: string) => void; show: (dive: Dive) => void };
+// The short version, on one page. DiveStory is the long one.
+export function DiveSheet({ log, dive, close, edit, remove, openGroup, show }: DiveView) {
   const [card, setCard] = useState("");
   const [sharing, setSharing] = useState(false);
   const metOn = (name: string) => log.animals.find((animal) => animal.name.toLowerCase() === name.toLowerCase())?.dives || [];
   const group = log.groups.find((one) => one.id === dive.group);
   const mates = group ? log.dives.filter((one) => one.group === group.id).reverse() : [];
   const number = log.numbers.get(dive.id);
-  // The first time without a guide is worth a mark, when there were dives with one before it.
-  const oldest = [...log.dives].reverse();
-  const alone = dive.led === "own" && oldest.find((one) => one.led === "own")?.id === dive.id && oldest[0].id !== dive.id;
+  const alone = firstAlone(log.dives, dive);
   const three = [[dive.minutes !== undefined && spellTime(dive.minutes), "under water"], [lookOf("sight", dive.sight)?.label || (dive.vis !== undefined && `${dive.vis} m`), "visibility"], [lookOf("current", dive.current)?.label, "current"]].filter(([value]) => value);
   const signs = (["entry", "weather", "waves", "swell"] as const).flatMap((field) => { const look = lookOf(field, dive[field]); return look ? [{ icon: look.icon, label: field === "waves" ? `${look.label === "none" ? "no" : look.label} waves` : field === "swell" ? `${look.label === "none" ? "no" : look.label} swell` : look.label }] : []; });
   const used = dive.airIn !== undefined && dive.airOut !== undefined && dive.airIn > dive.airOut ? `, ${dive.airIn - dive.airOut} used` : "";

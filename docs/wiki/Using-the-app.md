@@ -41,6 +41,8 @@ Fill in what you like. Only the day is needed, and that's already there. Tap a l
 5. **At the safety stop:** three minutes to think back. How was it, what do you want to remember, and up to three photos.
 6. **Back up:** your gear and your air.
 
+Don't worry about spelling. Names you used before are offered while you type, and "curacao" becomes the Curaçao you already had. If something looks like a typo, the app asks **Did you mean…?**
+
 Had enough halfway? As soon as you've filled something in, **Save** is at the top of every screen. The rest can wait: you can always add it later with **Edit**.
 
 Tap **Log this dive**. If you met someone for the first time, you'll notice.
@@ -48,17 +50,21 @@ Tap **Log this dive**. If you met someone for the first time, you'll notice.
 ## Look back
 
 <p align="center">
-  <img src="images/dive.png" align="top" width="32%" alt="A dive: 1 share, 2 the trip it belongs to, 3 the line with the animals, 4 the main numbers">
-  <img src="images/dive-below.png" align="top" width="32%" alt="The rest of the dive: your story, the animals and the details">
-  <img src="images/share.png" align="top" width="32%" alt="Sharing: 1 the picture, 2 story or square, 3 save or share">
-  <br><i>A dive, everything below it, and the picture you can share</i>
+  <img src="images/dive-reef.png" align="top" width="32%" alt="A dive on the reef: 1 share, 2 the animals you met">
+  <img src="images/dive-told.png" align="top" width="32%" alt="The safety stop: 1 how it was, 2 your story">
+  <img src="images/dive-logbook.png" align="top" width="32%" alt="The last page: 1 the stamp of the trip, 2 the badges you earned on this dive, 3 edit this dive">
+  <br><i>On the reef, at the safety stop, and in your logbook</i>
 </p>
 
-Every dive becomes a picture. A wreck, a wall, a pier, a night dive or a lesson each have their own place, and the animals you met swim in it. On the line **(3)** hang the three that made this dive special: the ones you met least often.
+Open a dive and you make it again: from the dive shop to the reef and back up, with the weather and the water of that day. A wreck, a wall, a pier, a night dive or a lesson each have their own place, and the animals you met **(2)** swim in it. Tap one to read more about it.
+
+The last page is the one in your logbook. The stamp of the trip is on it **(1)**, and so are the badges you earned on this dive **(2)**. Something wrong? **Edit this dive** **(3)** is below it.
+
+Would you rather see everything at a glance? Switch off **Dive again** in **Settings**, **Logs**, and a dive opens on one short page.
 
 **Home** shows one dive to remember. Tap **Another dive** for the next one. Were you under water on this day in an earlier year? Then that dive comes first.
 
-With the arrow **(1)** you share a dive as a picture, as a drawing or with your own photo. Your story and your buddy are never on it.
+With the arrow **(1)** at the top you share a dive as a picture, as a drawing or with your own photo. Your story and your buddy are never on it.
 
 ## Dives that belong together
 
@@ -69,7 +75,7 @@ With the arrow **(1)** you share a dive as a picture, as a drawing or with your 
   <br><i>Your trips, one trip, and making a group</i>
 </p>
 
-A course, a week away, or all dives with one school: put them in a group. In **Logs**, tap **Group dives together**.
+A course, a week away, or all dives with one school: put them in a group. In **Logs**, tap **Group dives together**. Or let the app do it: if you log a dive within a week of another one, at the same place, in the same country or with the same school, it asks whether they belong together.
 
 What was the same for every dive **(2)**, like the school, the suit, the tank and your buddy, you fill in once. Was one dive different? Change it there, and only that dive changes. Every group gets its own poster and a stamp.
 

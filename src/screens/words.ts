@@ -23,3 +23,8 @@ export const knownSkills = ["Hand signals", "Setting up your gear", "Buddy check
 
 export const nameInGroup = (dive: Dive, group: Group, index: number) => dive.place || (group.kind === "course" ? `Course dive ${index + 1}` : titleOf(dive));
 export const gearOf = (dive: Pick<Dive, "suit" | "tank" | "weight" | "gear">) => [dive.suit && (dive.suit === "none" ? "no suit" : dive.suit), dive.tank, dive.weight, dive.gear].filter(Boolean).join(", ");
+// The first time without a guide is worth a mark, when there were dives with one before it. The dives come newest first.
+export function firstAlone(dives: Dive[], dive: Dive) {
+  const oldest = [...dives].reverse();
+  return dive.led === "own" && oldest.find((one) => one.led === "own")?.id === dive.id && oldest[0].id !== dive.id;
+}

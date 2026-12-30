@@ -74,6 +74,17 @@ There are three ways to look at the same dives **(2)**.
 
 Search **(1)** looks through places, buddies, animals and your stories.
 
+### A dive, long or short
+
+<p align="center">
+  <img src="images/dive.png" align="top" width="32%" alt="The short version: 1 share, 2 the trip it belongs to, 3 the line with the animals, 4 the main numbers">
+  <img src="images/dive-below.png" align="top" width="32%" alt="The rest of the short version">
+  <img src="images/share.png" align="top" width="32%" alt="Sharing: 1 the picture, 2 story or square, 3 save or share">
+  <br><i>The short version of a dive, and the picture you can share</i>
+</p>
+
+A dive opens [screen by screen](Using-the-app.md#look-back), and leaves out the screens without anything on them. With **Dive again** off, in **Settings**, **Logs**, it opens like this. On the line **(3)** hang the three that made this dive special: the ones you met least often.
+
 Did you dive before you had this app? Fill in how often under **Settings**, **Profile**, and new dives are numbered on from there.
 
 ## Wildlife: the field guide
@@ -146,7 +157,9 @@ It's all worked out from your dives, so there's nothing to keep up.
 
 Every dive counts for one, and so does every kind of animal. That makes your level, which starts as a sea bunny and ends as a whale shark.
 
-There are eleven **medals**, from bronze to diamond, for things like countries, seas, sea turtles and safety stops. There are twelve **badges** for special moments. And there are nine **secrets**. Those only give you a hint.
+There are eleven **medals**, from bronze to diamond, for things like countries, seas, sea turtles and safety stops. There are twelve **badges** for special moments. And there are ten **secrets**. Those only give you a hint.
+
+The page of a dive in your logbook shows what you earned on it. All of it is counted from your dives, so if you delete a dive, the badges that only that dive earned go with it. Undo brings them back.
 
 None of them asks you to go deeper or stay longer. That's on purpose.
 

@@ -47,4 +47,4 @@ deepdive keeps the rest. You log a dive the way you made it, from the dive shop 
 
 ---
 
-The screenshots show invented example dives, in version 0.27. Built by [@annuhfloor](https://instagram.com/AnnuhFloor). 🐡
+The screenshots show invented example dives, in version 0.28. Built by [@annuhfloor](https://instagram.com/AnnuhFloor). 🐡

@@ -8,7 +8,7 @@ export const useDescent = () => useCallback((event: React.UIEvent<HTMLElement>) 
   const top = (name: string) => sheet.querySelector<HTMLElement>(name)?.offsetTop;
   // The diver is at two thirds of the page, and comes up where the last water ends.
   const spot = sheet.scrollTop + sheet.clientHeight * 0.66;
-  const [reef, end] = [top(".reef") ?? top(".coming-up")!, top(".back-up")!];
+  const [reef, end] = [top(".reef") ?? top(".coming-up") ?? top(".back-up")!, top(".back-up")!];
   // Above the water there is no diver yet.
   const surface = sheet.querySelector<HTMLElement>(".surface"), water = surface ? surface.offsetTop + sheet.clientHeight * 0.4 : 0;
   const down = top(".going-down") ?? reef;

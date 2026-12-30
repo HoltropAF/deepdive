@@ -15,12 +15,14 @@ export const secrets: Secret[] = [
   { id: "pop", name: "Pop!", animal: "Pufferfish", how: "You made the puffer burst its bubble", hint: "The logo can hold a lot of air" },
   { id: "compass", name: "Lost and found", animal: "Nautilus", how: "You let the compass choose a dive", hint: "Hold on to your compass" },
   { id: "egg", name: "Egg hunter", animal: "Sea bunny", how: "You found the egg on the reef", hint: "Look well around Easter" },
+  { id: "trial", name: "Trial and error", animal: "Crab", how: "You deleted a dive, and a badge went with it", hint: "Some badges you only get by losing one" },
   { id: "birthday", name: "Birthday dive", animal: "Clownfish", how: "You dived on your birthday", hint: "A good way to get a year older", test: (dive, birthday) => isBirthday(noon(dive), birthday) },
   { id: "newyear", name: "New Year’s dip", animal: "Blue tang", how: "You dived on the first of January", hint: "Start the year under water", test: (dive) => dive.date.endsWith("-01-01") },
   { id: "moon", name: "Full moon", animal: "Squid", how: "You made a night dive at full moon", hint: "Some nights are lighter than others", test: (dive) => dive.night === true && isFullMoon(dive.date) },
 ];
-export type Found = Secret & { got: boolean; dive?: Dive };
-export const secretsOf = (dives: Dive[], found: string[], birthday: string): Found[] => secrets.map((one) => {
+export type Found = Secret & { got: boolean; dive?: Dive; times?: number };
+export const secretsOf = (dives: Dive[], found: string[], birthday: string, tries = 0): Found[] => secrets.map((one) => {
   const dive = one.test && [...dives].reverse().find((other) => one.test!(other, birthday));
+  if (one.id === "trial") return { ...one, got: tries > 0, times: tries, how: tries > 1 ? `${one.how}. That happened ${tries} times` : one.how };
   return { ...one, dive, got: found.includes(one.id) || Boolean(dive) };
 });

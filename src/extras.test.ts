@@ -71,3 +71,12 @@ it("gives every prize an animal, and every animal a trick", () => {
   expect([animalOf("Found Nemo"), animalOf("Gold for dives")]).toEqual(["Clownfish", "Pufferfish"]);
   expect(["Pufferfish", "Octopus", "Flounder", "Lionfish"].map(trickOf)).toEqual(["puff", "ink", "bury", "dash"]);
 });
+
+it("counts the badges you lost, and keeps that in your profile", () => {
+  const trial = (tries?: number) => secretsOf([], [], "", tries).find((one) => one.id === "trial")!;
+  expect(trial().got).toBe(false);
+  expect(trial(1)).toMatchObject({ got: true, times: 1 });
+  expect(trial(3).how).toContain("3 times");
+  expect(cleanProfile({ tries: 2.2 }).tries).toBe(2);
+  expect(cleanProfile({ tries: -4 }).tries).toBeUndefined();
+});
