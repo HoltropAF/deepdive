@@ -50,6 +50,8 @@ module.exports = async function before(browser, address, ok, errors) {
   await p.locator(".home-button").click();
   ok("Home counts down too", await p.locator(".go-strip").getByText("6 weeks until Philippines").isVisible());
   ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= 360));
+  // Closing goes through Back, and a reload in the same instant would be cut off by it.
+  await p.waitForTimeout(300);
   await p.reload();
   await p.getByText("Log a dive").click();
   await p.getByLabel("Search, or type any animal").fill("Whale shark");
@@ -75,6 +77,8 @@ module.exports = async function before(browser, address, ok, errors) {
 
   // On the way: the first dive makes it a trip in your logs, and the next one goes along.
   await p.evaluate(([from, until]) => { const me = JSON.parse(localStorage.getItem("dd-profile")); me.trips = [{ id: "now", date: from, until, area: "Malta" }]; localStorage.setItem("dd-profile", JSON.stringify(me)); }, [await later(-2), await later(5)]);
+  // Closing goes through Back, and a reload in the same instant would be cut off by it.
+  await p.waitForTimeout(300);
   await p.reload();
   await p.locator(".home-button").click();
   ok("Home knows which day it is", await p.locator(".go-strip").getByText("Malta, day 3 of 8").isVisible());

@@ -108,6 +108,8 @@ module.exports = async function training(browser, address, ok, errors) {
   ok("a certificate can have its number", await p.locator(".sheet").getByText("S-456").isVisible());
   await p.keyboard.press("Escape");
   ok("the new one is on the line of SSI", await path.getByText("Diver Stress & Rescue", { exact: true }).isVisible());
+  // Closing goes through Back, and a reload in the same instant would be cut off by it.
+  await p.waitForTimeout(300);
   await p.reload();
   await nav("Logs");
   ok("the choice is kept", (await path.locator(".whose").innerText()).startsWith("SSI"));
