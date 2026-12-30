@@ -44,6 +44,11 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
   await p.locator(".recap").evaluate((sheet) => sheet.scrollTo({ top: sheet.querySelector(".table").offsetTop, behavior: "instant" }));
   await p.waitForTimeout(200);
+  ok("the page shows what you found", (await p.locator(".page-found button").count()) > 0 && (await p.locator(".page-scene .animal").count()) > 0);
+  await p.locator(".page-found button").first().click();
+  await p.locator(".animal-card").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator(".animal-card").waitFor({ state: "detached" });
   ok("the logbook is a page you can stay on", (await p.locator(".recap").count()) === 1);
   await p.mouse.move(190, 400);
   await p.mouse.wheel(0, 900);

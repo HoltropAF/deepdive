@@ -58,7 +58,9 @@ Tap **Log this dive**. If you met someone for the first time, you'll notice.
 
 Open a dive and you make it again: from the dive shop to the reef and back up, with the weather and the water of that day. A wreck, a wall, a pier, a night dive or a lesson each have their own place, and the animals you met **(2)** swim in it. Tap one to read more about it.
 
-The last page is the one in your logbook: the line of your dive, who you met, how it was and a photo, with the stamp of the trip **(1)** and the badges you earned **(2)**. Not much filled in yet? Then there's room for your story. Something wrong? **Edit** **(3)** is at the top, and one more swipe closes the dive.
+The last page is the one in your logbook. At the top is a picture of the place, with the line of your dive and the animals where they live: in the open water, on the reef or on the sand. Below it is what you found, with the scientific names, and **new** next to who you met for the first time. Tap one for its card.
+
+The stamp of the trip is on the page **(1)**, and so are your photos and the badges you earned **(2)**. Something wrong? **Edit** **(3)** is at the top, and one more swipe closes the dive.
 
 Would you rather see everything at a glance? Switch off **Dive again** in **Settings**, **Logs**, and a dive opens on one short page.
 
