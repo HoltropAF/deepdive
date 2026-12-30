@@ -79,17 +79,17 @@ Search **(1)** looks through places, buddies, animals and your stories.
 ### Training
 
 <p align="center">
-  <img src="images/training.png" align="top" width="32%" alt="Training: 1 a course, 2 a refresher, 3 a course that is still going on">
+  <img src="images/training.png" align="top" width="32%" alt="Training: 1 a course, 2 a course that is still going on, 3 keeping it fresh">
   <img src="images/training-course.png" align="top" width="32%" alt="A course up close: the modules you did, and what is still open">
   <img src="images/training-module.png" align="top" width="32%" alt="Choosing a module when you log a dive">
   <br><i>Your training, a course up close, and the module of a dive</i>
 </p>
 
-**Training** is everything you learned, as one line going down: courses **(1)**, refreshers **(2)** with how long you hadn't dived before them, and what is still going on **(3)**. At the top is how deep you can go with what you have, and at the bottom what could come next.
+**Training** is everything you learned, as one line going down: the courses you did **(1)** and what is still going on **(2)**. At the top is how deep you can go with what you have, and at the bottom what could come next.
 
 - **A course** is a group, like a trip. Choose which one it is, and add the date of your certificate when you have it. Courses you already logged are here by themselves.
 - **Modules**: in a course like Advanced, every dive can have its own, such as deep, navigation or night. The course shows which ones you did, on which dive, and how many are left. Is yours not in the list? Type it.
-- **A refresher** can be on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself.
+- **Keeping it fresh** **(3)**: how long ago your last dive was, and the refreshers you did, with the break before them. After half a year without a dive, it suggests one. A refresher can be on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself.
 
 The names are those of **PADI** or **SSI**. You choose in **Settings**, **Profile**. This version has one at a time, and courses you already logged stay as they are. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
 

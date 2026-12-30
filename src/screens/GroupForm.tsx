@@ -5,7 +5,7 @@ import { GearFields, Tiles } from "../components/Fields";
 import { Icon } from "../components/Icon";
 import { Popup } from "../components/Popup";
 import { Line, Names } from "../components/Lines";
-import { agencyNow, courseOf, coursesNow } from "../training";
+import { agencyNow, courseOf, coursesNow, refresherNow } from "../training";
 import { knownNames, plain, world } from "../names";
 import { cleanGroup, shared, spellDate, today, type Dive, type Group } from "../dives";
 import type { Log } from "../useLog";
@@ -22,7 +22,7 @@ function NameInput({ value, known, more, onChange, placeholder }: { value: strin
 
 // `from` is the dive you are logging: a new group starts with what it already says.
 export function GroupForm({ log, group, from, name = "", course = "", close, saved }: { log: Log; group?: Group; course?: string; from?: Pick<Dive, (typeof shared)[number]>; name?: string; close: () => void; saved: (id: string) => void }) {
-  const agency = group?.agency || agencyNow(), courses = coursesNow(agency);
+  const agency = group?.agency || agencyNow(), courses = (group ? group.course || courseOf(group).id : course) === "refresher" ? [refresherNow(agency)] : coursesNow(agency);
   const [start] = useState(() => ({ name: group?.name || name || courses.find((one) => one.id === course && one.id !== "other")?.name || "", kind: group?.kind || (course ? "course" as const : "trip" as const), course: group ? group.course || (group.kind === "course" ? courseOf(group).id : "") : course, passed: group?.passed || "", limit: group?.limit ? String(group.limit) : "", ...Object.fromEntries(shared.map((key) => [key, group?.[key] || from?.[key] || ""])) }) as Pick<Group, "name" | "kind" | (typeof shared)[number]> & { course: string; passed: string; limit: string });
   const [text, setText] = useState(start);
   const [line, setLine] = useState("");

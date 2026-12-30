@@ -18,7 +18,8 @@ module.exports = async function training(browser, address, ok, errors) {
   await view("Training");
   const path = p.locator(".training");
   ok("a course you already had is on the path", (await path.getByText("Open Water course").isVisible()) && (await path.getByText("to 18 m", { exact: true }).isVisible()));
-  ok("and so is a refresher from a note, with the break before it", await path.getByText("8 Oct 2024 · after 2 years").isVisible());
+  ok("a refresher from a note stands apart, with the break before it", (await path.locator(".fresh").getByText("8 Oct 2024 · back after 2 years").isVisible()) && (await path.locator("li").count()) === 2);
+  ok("after a long break it suggests one", await path.getByText("a refresher is a good way").isVisible());
   ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= 360));
 
   // The next course, with its modules.
@@ -39,14 +40,13 @@ module.exports = async function training(browser, address, ok, errors) {
   ok("and on the path", await path.getByText("1 of 5 modules").isVisible());
 
   // A refresher without a dive.
-  await path.getByText("Add a course or refresher").click();
-  await p.locator(".courses").getByText("ReActivate").click();
+  await path.getByText("Add a refresher").click();
   await p.getByText("No, without a dive").click();
   await p.locator("[data-line=passed] > button").click();
   await p.getByLabel("Date").fill("2023-05-05");
   await p.getByText("Make this group").click();
   await p.keyboard.press("Escape");
-  ok("a refresher without a dive counts too", (await path.getByText("5 May 2023 · after 8 months").isVisible()) && (await path.locator("li").count()) === 4);
+  ok("a refresher without a dive counts too", (await path.getByText("5 May 2023 · back after 8 months").isVisible()) && (await path.locator("li").count()) === 2);
 
   // A refresher that was not one, and one on another dive.
   await path.getByText("8 Oct 2024").click();
@@ -73,8 +73,8 @@ module.exports = async function training(browser, address, ok, errors) {
   await p.getByRole("tab", { name: "Profile" }).click();
   await p.getByRole("radio", { name: "SSI" }).click();
   await nav("Logs");
-  await path.getByText("Add a course or refresher").click();
-  ok("SSI has its own names", (await p.locator(".courses").getByText("Scuba Skills Update").isVisible()) && (await p.locator(".courses").getByText("Adventure Diver").count()) === 0);
+  await path.getByText("Add a course").click();
+  ok("SSI has its own names", (await p.locator(".courses").getByText("Diver Stress & Rescue").isVisible()) && (await p.locator(".courses").getByText("Adventure Diver").count()) === 0);
   await p.keyboard.press("Escape");
   ok("a course from before stays as it was", await path.getByText("Advanced Open Water", { exact: true }).isVisible());
   await p.reload();

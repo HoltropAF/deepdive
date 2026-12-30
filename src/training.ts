@@ -56,7 +56,8 @@ export const REFRESHER = "Refresher";
 let now: Agency = "padi";
 export const setAgency = (next?: Agency) => { now = next || "padi"; };
 export const agencyNow = () => now;
-export const coursesNow = (agency = now) => lists[agency].courses;
+export const coursesNow = (agency = now) => lists[agency].courses.filter((one) => one.id !== "refresher");
+export const refresherNow = (agency = now) => lists[agency].courses.find((one) => one.id === "refresher")!;
 export const modulesNow = (agency = now) => lists[agency].modules;
 const byId = (id: string, agency = now) => lists[agency].courses.find((one) => one.id === id);
 export const trainedName = (name: string) => (name === REFRESHER ? byId("refresher")!.name : name);
@@ -86,16 +87,19 @@ export function isDone(group: Group, dives: Dive[]) {
   return Boolean(group.passed || (course.id === "refresher" && dives.length) || (course.dives && dives.length >= course.dives) || (course.modules && modulesOf(dives).length >= course.modules));
 }
 
+const monthsBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 2_629_746_000);
+// After half a year without a dive or a refresher, one is worth a thought.
+export const isRusty = (last: string | undefined, today: string) => Boolean(last && monthsBetween(last, today) >= 6);
+
 // How long you had not dived before a day, when that was more than a month.
 export function gapBefore(dives: Dive[], date: string) {
   const last = dives.map((one) => one.date).filter((one) => one < date).sort().at(-1);
   if (!last) return undefined;
-  const months = Math.round((Date.parse(date) - Date.parse(last)) / 2_629_746_000);
+  const months = monthsBetween(last, date);
   return months < 2 ? undefined : months < 23 ? `${months} months` : `${Math.round(months / 12)} years`;
 }
 
-// Everything you trained, the first at the top. What has no date yet comes last.
-export function stopsOf(dives: Dive[], groups: Group[]): Stop[] {
+function everything(dives: Dive[], groups: Group[]): Stop[] {
   const oldest = [...dives].sort((a, b) => a.date.localeCompare(b.date) || a.made - b.made);
   const mine = groups.filter((group) => group.kind === "course").map((group): Stop => {
     const its = oldest.filter((dive) => dive.group === group.id), course = courseOf(group), date = group.passed || its.at(-1)?.date;
@@ -108,6 +112,11 @@ export function stopsOf(dives: Dive[], groups: Group[]): Stop[] {
   });
   return [...mine, ...loose].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
 }
+
+// The courses you did, the first at the top. What has no date yet comes last.
+export const stopsOf = (dives: Dive[], groups: Group[]) => everything(dives, groups).filter((one) => one.course.id !== "refresher");
+// A refresher is not a step further: it brings you back after a break. The newest first.
+export const refreshersOf = (dives: Dive[], groups: Group[]) => everything(dives, groups).filter((one) => one.course.id === "refresher").reverse();
 
 // What could come after this. Nothing while a course is still going.
 export function nextOf(stops: Stop[], dives: number): { course: Course; why: string } | undefined {

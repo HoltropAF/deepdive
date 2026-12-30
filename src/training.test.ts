@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { cleanDive, cleanGroup, type Dive, type Group } from "./dives";
-import { courseOf, coursesNow, gapBefore, isDone, mayGo, modulesNow, modulesOf, nextOf, setAgency, stopsOf, trainedOn } from "./training";
+import { courseOf, gapBefore, isDone, isRusty, mayGo, modulesNow, modulesOf, nextOf, refresherNow, refreshersOf, setAgency, stopsOf, trainedOn } from "./training";
 
 const dive = (id: string, date: string, more = {}) => cleanDive({ id, date, made: 1, ...more }) as Dive;
 const group = (name: string, more = {}) => cleanGroup({ id: name, name, kind: "course", ...more }) as Group;
@@ -27,10 +27,14 @@ test("five different modules make an advanced course", () => {
   expect(isDone(group("Rescue"), its)).toBe(false);
   expect(isDone(group("Rescue", { passed: "2025-01-02" }), [])).toBe(true);
 });
-test("the path goes from old to new, with how long you had not dived", () => {
+test("the line has your courses, and a refresher stands apart with the break before it", () => {
   const dives = [dive("r", "2024-10-08", { group: "trip", note: "ReActivate" }), ...[1, 2, 3, 4].map((day) => dive(`o${day}`, `2022-09-0${day}`, { group: "Open Water" }))];
   const stops = stopsOf(dives, [group("Open Water"), cleanGroup({ id: "trip", name: "Lagoon", kind: "trip" })!, group("Rescue")]);
-  expect(stops.map((one) => [one.name, one.done, one.gap])).toEqual([["Open Water", true, undefined], ["ReActivate", true, "2 years"], ["Rescue", false, undefined]]);
+  expect(stops.map((one) => [one.name, one.done, one.gap])).toEqual([["Open Water", true, undefined], ["Rescue", false, undefined]]);
+  expect(refreshersOf(dives, []).map((one) => [one.name, one.gap])).toEqual([["ReActivate", "2 years"]]);
+  expect(isRusty("2025-11-02", "2026-02-01")).toBe(false);
+  expect(isRusty("2025-11-02", "2026-12-30")).toBe(true);
+  expect(isRusty(undefined, "2026-12-30")).toBe(false);
   expect(mayGo(stops)).toBe(18);
   expect(nextOf(stops, 5)).toBeUndefined();
   expect(nextOf(stops.filter((one) => one.done), 5)?.course.id).toBe("advanced");
@@ -46,7 +50,7 @@ test("a try dive is not a certificate", () => {
 test("PADI and SSI each have their own names, and a course keeps the one it was made with", () => {
   const padi = group("Mine", { course: "advanced", agency: "padi" });
   setAgency("ssi");
-  expect(coursesNow().find((one) => one.id === "refresher")?.name).toBe("Scuba Skills Update");
+  expect(refresherNow().name).toBe("Scuba Skills Update");
   expect(modulesNow()).toContain("Perfect Buoyancy");
   expect(courseOf(padi).fixed).toEqual(["Deep", "Underwater navigation"]);
   expect(courseOf(group("Mine", { course: "advanced" })).fixed).toEqual(["Deep Diving", "Navigation"]);
