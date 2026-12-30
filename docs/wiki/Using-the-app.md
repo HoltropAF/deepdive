@@ -50,17 +50,30 @@ Tap **Log this dive**. If you met someone for the first time, you'll notice.
 ## Look back
 
 <p align="center">
+  <img src="images/dive-start.png" align="top" width="32%" alt="The dive shop, with where you were and with whom">
   <img src="images/dive-reef.png" align="top" width="32%" alt="A dive on the reef: 1 share, 2 the animals you met">
   <img src="images/dive-told.png" align="top" width="32%" alt="The safety stop: 1 how it was, 2 your story">
-  <img src="images/dive-logbook.png" align="top" width="32%" alt="The last page: 1 the stamp of the trip, 2 the badges you earned on this dive, 3 change something">
-  <br><i>On the reef, at the safety stop, and in your logbook</i>
+  <br><i>The dive shop, on the reef, and at the safety stop</i>
 </p>
 
 Open a dive and you make it again: from the dive shop to the reef and back up, with the weather and the water of that day. A wreck, a wall, a pier, a night dive or a lesson each have their own place, and the animals you met **(2)** swim in it. Tap one to read more about it.
 
-The last page is the one in your logbook. At the top is a picture of the place, with the line of your dive and the animals where they live: in the open water, on the reef or on the sand. Below it is what you found, with the scientific names, and **new** next to who you met for the first time. Tap one for its card.
+### In your logbook
 
-The stamp of the trip is on the page **(1)**, and so are your photos and the badges you earned **(2)**. Something wrong? **Edit** **(3)** is at the top, and one more swipe closes the dive.
+<p align="center">
+  <img src="images/dive-logbook.png" align="top" width="32%" alt="What you found: 1 the tabs, 2 change something">
+  <img src="images/dive-badges.png" align="top" width="32%" alt="The badges you earned on this dive">
+  <img src="images/dive-stamps.png" align="top" width="32%" alt="Your stamps">
+  <br><i>What you found, your badges and your stamps</i>
+</p>
+
+The dive ends with your logbook. It opens by itself, and with the tabs on the side **(1)** or a swipe you turn the page.
+
+- **Found**: a picture of the place, with the line of your dive and the animals where they live. Below it are their scientific names, and **new** next to who you met for the first time. Tap one for its card. Your photos are on this page too.
+- **Badges**: what you earned on this dive, how you got it, and which one is next.
+- **Stamps**: the stamp of the trip or the country, and everywhere else you dived.
+
+Something wrong? **Edit** **(2)** is at the top. One more swipe up closes the dive.
 
 Would you rather see everything at a glance? Switch off **Dive again** in **Settings**, **Logs**, and a dive opens on one short page.
 

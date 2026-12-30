@@ -23,10 +23,16 @@ module.exports = async function story(browser, address, ok, errors) {
   ok("a dive opens as a dive, with all its screens", (await screens()) === "start surface going-down reef coming-up table");
   ok("with the weather of that day", (await p.locator(".recap").getAttribute("data-weather")) === "rain" && (await p.locator(".recap .surface").getByText("rain").isVisible()));
   ok("your story is in it", await p.locator(".recap .told").getByText("Nemo said hello.").isVisible());
-  ok("the page of the logbook has the badges of this dive", (await p.locator(".log-page .patches").innerText()).includes("Found Nemo") && (await p.locator(".log-page .patches").innerText()).includes("First bubbles"));
-  await p.locator(".log-page").getByText("Found Nemo").click();
-  ok("a badge tells how you got it", await p.locator(".badge-card").getByText("Meet a clownfish").isVisible());
-  await p.keyboard.press("Escape");
+  const turn = (name) => p.locator(".book-tabs").getByRole("tab", { name }).click();
+  await turn("Badges");
+  const earned = await p.locator(".log-page .patches").innerText();
+  ok("the logbook has a page with the badges of this dive, and how you got them", earned.includes("Found Nemo") && earned.includes("First bubbles") && earned.includes("Meet a clownfish"));
+  await turn("Stamps");
+  ok("and a page with stamps", await p.locator(".log-page h3").isVisible());
+  // A swipe to the right turns a page back.
+  await p.locator(".log-book").evaluate((book) => { const at = book.getBoundingClientRect(); for (const [type, x] of [["pointerdown", 90], ["pointerup", 230]]) book.querySelector(".log-page").dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: x, clientY: at.top + 100 })); });
+  ok("a swipe turns the page", (await p.locator(".book-tabs [aria-selected=true]").innerText()) === "Badges");
+  await turn("Found");
   ok("and nothing to fill in", (await p.locator(".recap :is(input,textarea)").count()) === 0);
   await p.locator(".recap .start .deeper").click();
   await p.waitForFunction(() => { const sheet = document.querySelector(".recap"); return Math.abs(sheet.scrollTop - sheet.querySelector(".surface").offsetTop) < 3; });
@@ -43,7 +49,10 @@ module.exports = async function story(browser, address, ok, errors) {
   await nav("Logs");
   await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
   await p.locator(".recap").evaluate((sheet) => sheet.scrollTo({ top: sheet.querySelector(".table").offsetTop, behavior: "instant" }));
-  await p.waitForTimeout(200);
+  ok("the logbook lies there closed", (await p.locator(".log-book[data-shut]").count()) === 1);
+  await p.locator(".log-book:not([data-shut])").waitFor();
+  await p.locator(".log-book .cover").waitFor({ state: "hidden" });
+  ok("and opens by itself", true);
   ok("the page shows what you found", (await p.locator(".page-found button").count()) > 0 && (await p.locator(".page-scene .animal").count()) > 0);
   await p.locator(".page-found button").first().click();
   await p.locator(".animal-card").waitFor();
