@@ -1,8 +1,7 @@
 // The drawings of the Library: a dive shop for every school, and a diver for every buddy.
 import { isGroup, isStranger } from "../cards";
-import { plain } from "../names";
+import { faceOf, pick } from "../faces";
 
-const pick = (name: string, many: number) => [...plain(name)].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % many;
 const shops = [["#e2654f", "#f4ede3"], ["#4c93a3", "#dfeef0"], ["#b98cc4", "#f4e6ec"], ["#5f9a7a", "#e8efe2"], ["#d98a5f", "#f6e9e0"], ["#5d78b0", "#e4e9f3"]];
 const Flag = ({ x = 128, y = 28 }: { x?: number; y?: number }) => <><path d={`M${x} ${y}V${y - 24}`} stroke="#8b939a" strokeWidth="3" /><path d={`M${x} ${y - 24}h22v14h-22z`} fill="#e2503f" /><path d={`M${x} ${y - 24}l22 14`} stroke="#fff" strokeWidth="4" /></>;
 const Planks = ({ from, to }: { from: number; to: number }) => <path d={[62, 80, 98].map((y) => `M${from} ${y}H${to}`).join("")} stroke="#02141a" strokeOpacity=".1" strokeWidth="1.500" />;
@@ -32,8 +31,13 @@ const styles = [
   <path key="long" d="M29 48Q24 14 60 14t31 34l4 44q-10 4-14-2l2-40Q80 30 60 30T37 50l2 40q-4 6-14 2z" />,
   <path key="bun" d="M29 48Q26 18 60 18t31 30Q84 32 60 32T29 48zM48 12a12 11 0 0 1 24 0a12 11 0 0 1-24 0z" />,
   <path key="curly" d="M27 52q-8-8 0-15-2-11 9-12 4-11 15-8 9-8 18 0 11-3 15 8 11 1 9 12 8 7 0 15Q88 32 60 32T27 52z" />,
+  <path key="tail" d="M29 50Q26 16 60 15t31 35Q84 30 60 30T29 50zM84 24q28 2 25 50q-12-4-14-20z" />,
+  <path key="bob" d="M27 50Q22 14 60 14t33 36v24q-8 4-12-2l1-28Q60 26 38 44l1 28q-4 6-12 2z" />,
+  <path key="hood" d="M25 60Q20 12 60 12t35 48q-2 28-16 32H41Q27 88 25 60zM36 52q2 30 24 30t24-30Q84 32 60 32T36 52z" fillRule="evenodd" />,
+  <path key="beard" d="M29 50Q26 16 60 15t31 35Q84 30 60 30T29 50zM31 58q4 30 29 30t29-30q-6 9-14 7-15-5-30 0-8 2-14-7z" />,
 ];
-export const LOOKS = 60;
+// The later ones have masks in other colours, and a hood comes in colours of its own.
+const masks = ["#3f7f5a", "#c9527a", "#2f6f9a", "#e08a3c", "#7a5ea8"], hoods = ["#2c5560", "#1c2a30", "#8a3f4c", "#44603f", "#4a4a78"];
 const Head = ({ suit, skin, hair, style }: { suit: string; skin: string; hair: string; style: number }) => <>
   <path d="M22 120q2-38 38-38t38 38z" fill="#17303a" /><path d="M42 90q18 12 36 0l4 30H38z" fill={suit} /><rect x="12" y="78" width="16" height="42" rx="8" fill="#d8e3e6" />
   {style === 1 && <g fill={hair}>{styles[1]}</g>}
@@ -44,7 +48,6 @@ const Head = ({ suit, skin, hair, style }: { suit: string; skin: string; hair: s
 export function Portrait({ name, look }: { name: string; look?: number }) {
   if (isGroup(name)) return <svg viewBox="0 0 120 120" aria-hidden="true"><g transform="translate(-14 34) scale(.72)" opacity=".85"><Head suit="#4c93a3" skin={skins[2]} hair={hairs[1]} style={1} /></g><g transform="translate(48 34) scale(.72)" opacity=".85"><Head suit="#b98cc4" skin={skins[0]} hair={hairs[2]} style={3} /></g><g transform="translate(12 16) scale(.86)"><Head suit="#e2654f" skin={skins[1]} hair={hairs[0]} style={0} /></g></svg>;
   if (isStranger(name)) return <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="#6f8f98"><path d="M22 120q2-38 38-38t38 38z" /><ellipse cx="60" cy="50" rx="30" ry="33" /></g><path d="M31 42Q60 34 89 42Q92 62 76 63Q66 63 60 55Q54 63 44 63Q28 62 31 42z" fill="#3f6470" /><path d="M36 45Q48 41 57 43V51Q52 58 44 58Q35 57 36 45zM84 45Q72 41 63 43V51Q68 58 76 58Q85 57 84 45z" fill="#cfe6eb" /><path d="M53 98a7 6 0 1 1 10 5q-3 2-3 5M60 114v.5" stroke="#e9f5f7" strokeWidth="4" fill="none" strokeLinecap="round" /></svg>;
-  const own = look ?? pick(name, LOOKS);
-  return <svg viewBox="0 0 120 120" aria-hidden="true"><Head suit={suits[pick(name, suits.length)]} style={own % 4} hair={hairs[own % 5]} skin={skins[Math.floor(own / 4) % 4]} /></svg>;
+  const { style, hair, skin, later } = faceOf(look ?? pick(name, 60));
+  return <svg viewBox="0 0 120 120" aria-hidden="true"><Head suit={later ? masks[(hair + skin) % 5] : suits[pick(name, suits.length)]} style={style} hair={(style === 6 ? hoods : hairs)[hair]} skin={skins[skin]} /></svg>;
 }
-export const lookOfName = (name: string) => pick(name, LOOKS);

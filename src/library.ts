@@ -3,6 +3,7 @@ import { spotOf } from "./atlas";
 import { cardId, isPassing, peopleOf, type Card, type CardKind } from "./cards";
 import { countBy, met, type Dive } from "./dives";
 import { plain, settle } from "./names";
+import { isLight, pictureOf } from "./wildlife";
 
 export type Shelved = { kind: CardKind; name: string; dives: Dive[]; card?: Card; sort: string; where: string; passing: boolean };
 const gearWords = { suit: "Suits", tank: "Tanks", weight: "Weights", gear: "Other gear" } as const;
@@ -51,3 +52,6 @@ export function find(list: Shelved[], query: string, wanted: Wanted, order: Orde
     .sort((a, b) => (order === "name" ? 0 : order === "new" ? last(b).localeCompare(last(a)) : b.dives.length - a.dives.length) || a.name.localeCompare(b.name));
 }
 export const animalsWith = (dives: Dive[]) => met(dives).map((one) => one.name);
+// The animals you met most on these dives, for in a drawing.
+export const friendsOf = (dives: Dive[], many: number) => met(dives).filter(({ name }) => pictureOf(name) && !isLight(name)).sort((a, b) => b.dives.length - a.dives.length).slice(0, many).map(({ name }) => name);
+export const countriesOf = (dives: Dive[]) => countBy(dives, countryOf).filter(([name]) => name).sort((a, b) => b[1] - a[1]).map(([name]) => name);

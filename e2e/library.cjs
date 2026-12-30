@@ -11,7 +11,7 @@ module.exports = async function library(browser, address, ok, errors) {
   p.on("pageerror", (error) => errors.push(`library: ${error.message}`));
   p.on("console", (message) => message.type() === "error" && errors.push(`library: ${message.text()}`));
   const tab = (name) => p.getByRole("tab", { name, exact: true }).click();
-  const names = () => p.locator(".harbour .name b, .tiles b").allInnerTexts();
+  const names = () => p.locator(".harbour .name b, .album b, .tiles b").allInnerTexts();
 
   await p.goto(address);
   await p.locator(".bottom-nav").getByText("Library").click();
@@ -46,7 +46,11 @@ module.exports = async function library(browser, address, ok, errors) {
   await tab("Buddies");
   ok("two buddies on one dive are two people", (await names()).join(", ") === "Sam, Noor, A group");
   ok("a group is somebody you met along the way", await p.getByText("Met along the way").isVisible());
-  await p.locator(".tiles").first().getByText("Noor").click();
+  await p.locator(".album").getByText("Noor").click();
+  const face = () => p.locator(".face svg").innerHTML();
+  const own = await face();
+  await p.getByLabel("Another look").click();
+  ok("a tap gives a buddy another face", (await face()) !== own);
   await p.getByRole("switch", { name: "Only met along the way" }).click();
   await p.keyboard.press("Escape");
   ok("someone you met once can go there too", (await p.locator(".tiles.small b").allInnerTexts()).includes("Noor"));
