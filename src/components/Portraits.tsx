@@ -39,7 +39,7 @@ const styles = [
 // The later ones have masks in other colours, and a hood comes in colours of its own.
 const masks = ["#3f7f5a", "#c9527a", "#2f6f9a", "#e08a3c", "#7a5ea8"], hoods = ["#2c5560", "#1c2a30", "#8a3f4c", "#44603f", "#4a4a78"];
 const Head = ({ suit, skin, hair, style }: { suit: string; skin: string; hair: string; style: number }) => <>
-  <path d="M22 120q2-38 38-38t38 38z" fill="#17303a" /><path d="M42 90q18 12 36 0l4 30H38z" fill={suit} /><rect x="12" y="78" width="16" height="42" rx="8" fill="#d8e3e6" />
+  <path d="M22 120q2-38 38-38t38 38z" fill="#17303a" /><path d="M42 90q18 12 36 0l4 30H38z" fill="#22323b" /><path d="M46 92l-3 28M74 92l3 28" stroke={suit} strokeWidth="3" /><path d="M60 97v23" stroke="#4b5f69" strokeWidth="2" /><rect x="12" y="78" width="16" height="42" rx="8" fill="#d8e3e6" />
   {style === 1 && <g fill={hair}>{styles[1]}</g>}
   <ellipse cx="60" cy="52" rx="29" ry="32" fill={skin} /><g fill={hair}>{style === 1 ? <path d="M29 50Q26 16 60 15t31 35Q84 30 60 30T29 50z" /> : styles[style]}</g>
   <path d="M31 42Q60 34 89 42Q92 62 76 63Q66 63 60 55Q54 63 44 63Q28 62 31 42z" fill={suit} /><path d="M36 45Q48 41 57 43V51Q52 58 44 58Q35 57 36 45zM84 45Q72 41 63 43V51Q68 58 76 58Q85 57 84 45z" fill="#bfeaf2" /><path d="M40 48l8-3M70 47l8-2" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><path d="M50 72q10 8 20 0" stroke="#5a2f26" strokeWidth="3" fill="none" strokeLinecap="round" />
@@ -51,9 +51,36 @@ export function Portrait({ name, look }: { name: string; look?: number }) {
   const { style, hair, skin, later } = faceOf(look ?? pick(name, 60));
   return <svg viewBox="0 0 120 120" aria-hidden="true"><Head suit={later ? masks[(hair + skin) % 5] : suits[pick(name, suits.length)]} style={style} hair={(style === 6 ? hoods : hairs)[hair]} skin={skins[skin]} /></svg>;
 }
-// The same person, but swimming.
-export function Swimmer({ name, look }: { name: string; look?: number }) {
-  const { style, hair, skin, later } = faceOf(look ?? pick(name, 60)), own = pick(name, suits.length);
-  const [suit, fin, face, top] = [later ? masks[(hair + skin) % 5] : suits[own], suits[(own + 2) % suits.length], skins[skin], (style === 6 ? hoods : hairs)[hair]];
-  return <svg className="swimmer" viewBox="0 -8 230 100" aria-hidden="true"><path d="M70 50Q44 44 26 52" stroke="#0f252c" strokeWidth="12" strokeLinecap="round" fill="none" /><path d="M72 56Q48 62 32 74" stroke="#1a3640" strokeWidth="13" strokeLinecap="round" fill="none" /><path d="M29 45Q12 44 0 34q-1 14 8 21 12 6 22 3zM37 69Q20 72 6 86q14 6 26 0 9-5 12-10z" fill={fin} /><path d="M62 52Q74 36 108 34q34-2 46 6 7 8-2 17-20 11-52 9-30-2-38-14z" fill="#17323b" /><path d="M104 35q32-3 48 5 7 8-2 16-10 6-24 8-14-14-22-29z" fill={suit} /><path d="M84 20q0-7 8-7h48q9 0 9 8t-9 8H92q-8 0-8-9z" fill="#dfe6e6" /><path d="M84 20q0-7 8-7h6v16h-6q-8 0-8-9z" fill="#b8c4c6" /><path d="M149 21h8" stroke="#8b979b" strokeWidth="5" /><path d="M112 29v7M134 29v8" stroke="#0f252c" strokeWidth="5" /><path d="M140 52q2 16 24 22" stroke={suit} strokeWidth="11" fill="none" strokeLinecap="round" /><path d="M160 73l12 3" stroke={face} strokeWidth="8" strokeLinecap="round" /><path d="M156 38l12 2-2 14-14-1z" fill={style === 6 ? top : face} /><ellipse cx="177" cy="39" rx="17" ry="18" fill={face} /><path d="M160 46q-7-28 18-28 14 0 17 13-12-5-20 2-6 6-5 15z" fill={top} />{style === 6 && <path d="M160 40q0 20 18 18l-4-24z" fill={top} />}{style === 7 && <path d="M172 50q8 5 18 4-2 9-13 6z" fill={top} />}{style === 2 && <circle cx="166" cy="17" r="7" fill={top} />}{[1, 4, 5].includes(style) && <path d="M162 32q-20-2-34 8 8 5 18 2-6 6-4 9 14-2 21-8z" fill={top} />}<path d="M178 30q12-3 18 0 3 7 0 13-9 4-17 1-4-7-1-14z" fill="#17323b" /><path d="M182 33q8-2 12 0 1 4 0 7-7 2-12 1-2-4 0-8z" fill="#a9dbe6" /><path d="M161 36l18 1" stroke="#17323b" strokeWidth="4" /><path d="M188 48h9v8h-9z" fill="#17323b" /><path d="M190 55Q172 70 157 26" stroke="#17323b" strokeWidth="3.500" fill="none" /><g fill="none" stroke="#e6f6f9" strokeWidth="1.600" opacity=".75"><circle cx="203" cy="38" r="4" /><circle cx="198" cy="20" r="6" /><circle cx="209" cy="9" r="3.500" /><circle cx="197" cy="0" r="7" /></g></svg>;
+// The same person, but swimming: a dark wetsuit with a little colour, a vest, a tank and its hoses.
+const wetsuits = [["#18222a", "#3b4d58"], ["#1c2230", "#414e68"], ["#22282d", "#4b565d"], ["#152a33", "#37535f"]];
+const accents = ["#5d8fb0", "#b8584a", "#8b979d", "#5f9a8c", "#c2a24c", "#8a77a8"], fins = ["#262e34", "#3f6f94", "#c9b04e", "#8f9a9f", "#a34d42", "#2f7a78"];
+const Limb = ({ d, width, suit }: { d: string; width: number; suit: string[] }) => <><path d={d} stroke={suit[0]} strokeWidth={width} /><path d={d} stroke={suit[1]} strokeWidth={width * 0.2} transform={`translate(0 ${-width * 0.24})`} opacity=".75" /></>;
+export function Swimmer({ name, look, ...size }: { name: string; look?: number; width?: number; height?: number }) {
+  const { style, hair, skin } = faceOf(look ?? pick(name, 60)), own = pick(name, 60) + (look ?? 0);
+  const suit = wetsuits[own % 4], accent = accents[own % 6], fin = fins[(own + hair) % 6], face = skins[skin], top = style === 6 ? suit[0] : hairs[hair];
+  return (
+    <svg {...size} className="swimmer" viewBox="0 -8 230 100" aria-hidden="true">
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M47 60L38 63" stroke="#0d1318" strokeWidth="9" /><path d="M42 57Q24 57 5 66q-3 5 3 8 20-1 36-7z" fill={fin} /><path d="M38 61Q24 63 9 69" stroke="#000" strokeOpacity=".28" strokeWidth="1.500" />
+        <Limb d="M112 55L82 64 50 60" width={13} suit={suit} />
+        <path d="M44 42L35 40" stroke="#0d1318" strokeWidth="9.500" /><path d="M40 35Q22 27 3 27q-4 4 0 8 18 9 36 11z" fill={fin} /><path d="M36 40Q20 35 6 31M37 43Q24 41 12 36" stroke="#000" strokeOpacity=".28" strokeWidth="1.500" />
+        <Limb d="M114 51L80 57 47 43" width={14.5} suit={suit} />
+        <path d="M108 45.500L84 50" stroke={accent} strokeWidth="2.200" />
+        <path d="M106 50Q108 39 124 37L160 36Q174 37 176 45 175 56 162 60L126 63Q108 62 106 50z" fill={suit[0]} /><path d="M112 59Q130 63 160 58" stroke={suit[1]} strokeWidth="1.500" opacity=".5" />
+        <path d="M112 21H158q7 0 8 7-1 7-8 7H112q-8-1-8-7t8-7z" fill="#b9c3c7" /><path d="M112 21H158q5 0 7 4H106q2-4 6-4z" fill="#e6ecee" /><path d="M112 35q-8-1-8-7t8-7h4v14z" fill="#3a454b" /><path d="M126 21v14M148 21v14" stroke="#1a2329" strokeWidth="3.500" />
+        <path d="M166 28h6" stroke="#8d999e" strokeWidth="5" /><path d="M171 24v8" stroke="#59656b" strokeWidth="4" />
+        <path d="M118 38Q124 33 136 34L160 35Q168 37 167 46 164 57 156 60L128 64Q118 62 117 50z" fill="#2c363d" /><path d="M120 41Q128 36 160 37" stroke="#56646c" strokeWidth="1.600" /><path d="M126 47l18-2 2 12-17 3z" fill="#222b31" stroke="#46545c" strokeWidth="1" /><path d="M150 36L157 60M121 50L117 60" stroke="#11181d" strokeWidth="3" /><path d="M152 44l5-1" stroke="#9aa6ab" strokeWidth="2.500" />
+        <path d="M171 32Q152 44 146 62T132 74" stroke="#11181d" strokeWidth="2.200" /><path d="M129 72l7 1-2 8-7-2z" fill="#1a2329" stroke="#7d898e" strokeWidth="1" />
+        <Limb d="M163 49L158 66 176 71" width={9.5} suit={suit} /><path d="M160.500 52L156 65" stroke={accent} strokeWidth="1.800" /><path d="M179 71.500l8 1" stroke={face} strokeWidth="6.500" />
+        <path d="M171 45L184 42" stroke={style === 6 ? suit[0] : face} strokeWidth="11" /><path d="M169 45h5" stroke={suit[0]} strokeWidth="14" />
+        {[1, 4, 5].includes(style) && <path d={style === 5 ? "M182 27q-11 8-8 22 6 1 10-3z" : "M183 27Q168 27 156 33q7 1 10 3-6 1-9 5 14 2 26-3z"} fill={top} />}
+        <ellipse cx="191" cy="37.500" rx="11" ry="12.500" fill={face} />
+        {style === 6 ? <path d="M196 26q-17-4-18 12 0 13 12 14l5-1q-8-6-6-14 1-7 7-11z" fill={top} /> : <path d="M181 43q-5-19 11-19 8 0 10 7-7-2-12 1-4 5-4 11z" fill={top} />}
+        {style === 2 && <circle cx="183" cy="24" r="5" fill={top} />}{style === 3 && <path d="M179 40q-4-5 0-8 0-7 7-8 5-4 9 0 6 0 6 6-7-1-12 2-3 4-3 9z" fill={top} />}
+        <path d="M181 36L196 35.500" stroke="#10171c" strokeWidth="2.600" /><path d="M193 30q9-2 12 1 1 5 0 9-7 3-11 1-3-5-1-11z" fill="#10171c" /><path d="M196 32q5-1 7 0 .6 3 0 6-4 2-7 1-1-3 0-7z" fill="#a9d3de" /><path d="M197.500 33.500l3-.6" stroke="#fff" strokeWidth="1.200" />
+        <path d="M172 30Q190 60 201 48" stroke="#11181d" strokeWidth="2.600" /><path d="M198 43.500h7q2 3 0 7h-7z" fill="#1a2329" /><circle cx="204" cy="47" r="2.600" fill="#7f8c92" />
+        <g stroke="#e9f8fb" strokeWidth="1.200" opacity=".7"><circle cx="203" cy="25" r="2.600" /><circle cx="207" cy="16" r="4" /><circle cx="201" cy="9" r="2.200" /><circle cx="209" cy="4" r="4.800" /><circle cx="203" cy="-3" r="2.500" /></g>
+      </g>
+    </svg>
+  );
 }
