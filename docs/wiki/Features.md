@@ -85,13 +85,15 @@ Search **(1)** looks through places, buddies, animals and your stories.
   <br><i>Your training, a course up close, and the module of a dive</i>
 </p>
 
-**Training** is everything you learned, as one line going down: the courses you did **(1)** and what is still going on **(2)**. At the top is how deep you can go with what you have, and at the bottom what could come next.
+**Training** is everything you learned, as one line going down: the courses you did **(1)** and what is still going on **(2)**. At the top is how deep you can go with what you have, and at the bottom what could come next. **After that** shows the rest of the way, with how far you are.
 
 - **A course** is a group, like a trip. Choose which one it is, and add the date of your certificate when you have it. Courses you already logged are here by themselves.
 - **Modules**: in a course like Advanced, every dive can have its own, such as deep, navigation or night. The course shows which ones you did, on which dive, and how many are left. Is yours not in the list? Type it.
-- **Keeping it fresh** **(3)**: how long ago your last dive was, and the refreshers you did, with the break before them. After half a year without a dive, it suggests one. A refresher can be on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself.
+- **Keeping it fresh** **(3)** counts how long ago your last dive or refresher was, and says from when a new refresher is a good idea. Fill in when you go diving, and it tells you whether you need one by then. Under **Refreshers** is the list, and you can add one: on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself. Your certificate stays valid; half a year and a year are only what schools often go by.
 
-The names are those of **PADI** or **SSI**. You choose in **Settings**, **Profile**. This version has one at a time, and courses you already logged stay as they are. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
+You see **PADI** or **SSI**, one at a time, and choose in **Settings**, **Profile**. Each has its own line, with its own courses, what they ask, and what you have or don't have yet. Switch back, and the other one is there as you left it. Is a course on the wrong line? Change it under **Edit group**.
+
+If you like, you can keep your diver number here, and a number for each certificate. They stay in your own log and are never in a picture you share. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
 
 ### A dive, long or short
 

@@ -50,27 +50,29 @@ const lists: Record<Agency, { courses: Course[]; modules: string[] }> = {
   },
 };
 export const courseIds = [...new Set(Object.values(lists).flatMap((one) => one.courses.map(({ id }) => id)))];
-export const REFRESHER = "Refresher";
 
-// One at a time, from Settings. A course you already logged keeps the one it was made with.
+// You see one at a time, from Settings. Each keeps its own courses.
 let now: Agency = "padi";
 export const setAgency = (next?: Agency) => { now = next || "padi"; };
+export const names: Record<Agency, string> = { padi: "PADI", ssi: "SSI" };
 export const agencyNow = () => now;
 export const coursesNow = (agency = now) => lists[agency].courses.filter((one) => one.id !== "refresher");
 export const refresherNow = (agency = now) => lists[agency].courses.find((one) => one.id === "refresher")!;
 export const modulesNow = (agency = now) => lists[agency].modules;
 const byId = (id: string, agency = now) => lists[agency].courses.find((one) => one.id === id);
-export const trainedName = (name: string) => (name === REFRESHER ? byId("refresher")!.name : name);
 
 // What a course is called says what it is, for the ones you made before there was a list.
 const guesses: Array<[RegExp, string]> = [
   [/re-?activate|refresh|brush.?up|skills update|scuba review|opfris/i, "refresher"], [/discover|\btry\b|introduct|proefduik/i, "try"], [/advanced spec/i, "specialist"], [/advanced/i, "advanced"], [/adventure/i, "adventure"], [/open water|\bowd?\b/i, "open"],
   [/rescue/i, "rescue"], [/master (scuba )?diver/i, "master"], [/dive ?master/i, "divemaster"], [/dive ?guide/i, "guide"], [/scuba diver/i, "scuba"], [/special|nitrox|enriched|wreck|deep|side ?mount|dry ?suit|navigat|night|buoyancy|photo/i, "specialty"],
 ];
-export const courseOf = (group: Pick<Group, "name" | "course" | "agency">): Course => { const id = group.course || guesses.find(([word]) => word.test(group.name))?.[1] || "other"; return byId(id, group.agency) || byId(id) || other; };
+// Whose course it is. The ones from before there was a choice are PADI, unless the name says SSI.
+export const agencyOf = (group: Pick<Group, "name" | "agency">): Agency => group.agency || (/\bssi\b|adventurer/i.test(group.name) ? "ssi" : "padi");
+export const courseOf = (group: Pick<Group, "name" | "course" | "agency">): Course => byId(group.course || guesses.find(([word]) => word.test(group.name))?.[1] || "other", agencyOf(group)) || other;
 
 // What you trained on a dive. A refresher in the middle of a trip often only stands in the note.
-export const trainedOn = (dive: Pick<Dive, "module" | "note">) => (dive.module === "none" ? "" : dive.module || (/\bre-?activate\b|\brefresher\b|opfriscursus/i.test(dive.note) ? REFRESHER : ""));
+export const isRefresher = (name: string) => guesses[0][0].test(name);
+export const trainedOn = (dive: Pick<Dive, "module" | "note">) => (dive.module === "none" ? "" : dive.module || (/\bre-?activated?\b/i.test(dive.note) ? "ReActivate" : /\brefresher\b|\bskills update\b|opfriscursus/i.test(dive.note) ? "Refresher" : ""));
 
 export type Stop = { key: string; name: string; course: Course; date?: string; done: boolean; group?: Group; dives: Dive[]; modules: Array<{ name: string; dive: Dive }>; to?: number; gap?: string };
 // Deep and Deep Diving are one module, whoever gave the course.
@@ -78,7 +80,7 @@ const core = (name: string) => (/^deep\b/i.test(name) ? "deep" : /navigation/i.t
 export const sameModule = (one: string, other: string) => core(one) === core(other);
 export function modulesOf(dives: Dive[]) {
   const found: Stop["modules"] = [];
-  for (const dive of dives) { const name = trainedOn(dive); if (name && name !== REFRESHER && !found.some((one) => sameModule(one.name, name))) found.push({ name, dive }); }
+  for (const dive of dives) { const name = trainedOn(dive); if (name && !isRefresher(name) && !found.some((one) => sameModule(one.name, name))) found.push({ name, dive }); }
   return found;
 }
 export const limitOf = (group: Group) => group.limit ?? courseOf(group).to;
@@ -88,8 +90,19 @@ export function isDone(group: Group, dives: Dive[]) {
 }
 
 const monthsBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 2_629_746_000);
-// After half a year without a dive or a refresher, one is worth a thought.
-export const isRusty = (last: string | undefined, today: string) => Boolean(last && monthsBetween(last, today) >= 6);
+// How fresh you are on a day. There is no rule for this: a certificate stays valid. Half a year and a year are what schools
+// often go by, so it is advice and nothing more.
+export const FRESH = { good: 6, long: 12 };
+export function freshness(last: string, day: string) {
+  const days = Math.max(0, Math.round((Date.parse(day) - Date.parse(last)) / 86_400_000)), months = days / 30.44;
+  const [count, unit] = days < 61 ? [days, "day"] : months < 24 ? [Math.round(months), "month"] : [Math.floor(months / 12), "year"];
+  return { count, unit: count === 1 ? unit : `${unit}s`, months, level: months < FRESH.good ? ("fresh" as const) : months < FRESH.long ? ("rusty" as const) : ("long" as const) };
+}
+// The day it has been this many months. The last day of a short month when there is no such day.
+export function monthsLater(date: string, months: number) {
+  const [year, month, day] = date.split("-").map(Number), end = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, end))).toISOString().slice(0, 10);
+}
 
 // How long you had not dived before a day, when that was more than a month.
 export function gapBefore(dives: Dive[], date: string) {
@@ -107,29 +120,34 @@ function everything(dives: Dive[], groups: Group[]): Stop[] {
   });
   // Refreshers and modules on a dive that is not in a course of its own.
   const loose = oldest.filter((dive) => trainedOn(dive) && !groups.some((group) => group.id === dive.group && group.kind === "course")).map((dive): Stop => {
-    const name = trainedOn(dive), again = name === REFRESHER;
-    return { key: dive.id, name: trainedName(name), course: byId(again ? "refresher" : "specialty")!, date: dive.date, done: true, dives: [dive], modules: [], gap: again ? gapBefore(oldest, dive.date) : undefined };
+    const name = trainedOn(dive), again = isRefresher(name);
+    return { key: dive.id, name, course: byId(again ? "refresher" : "specialty")!, date: dive.date, done: true, dives: [dive], modules: [], gap: again ? gapBefore(oldest, dive.date) : undefined };
   });
   return [...mine, ...loose].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
 }
 
 // The courses you did, the first at the top. What has no date yet comes last.
-export const stopsOf = (dives: Dive[], groups: Group[]) => everything(dives, groups).filter((one) => one.course.id !== "refresher");
+export const stopsOf = (dives: Dive[], groups: Group[], agency = now) => everything(dives, groups).filter((one) => one.course.id !== "refresher" && (one.group ? agencyOf(one.group) === agency : knows(agency, one.name)));
+// A module outside a course belongs to whoever has it in the list, and one you made up belongs to both.
+const knows = (agency: Agency, name: string) => { const has = (one: Agency) => lists[one].modules.some((module) => sameModule(module, name)); return has(agency) || !(["padi", "ssi"] as const).some(has); };
 // A refresher is not a step further: it brings you back after a break. The newest first.
 export const refreshersOf = (dives: Dive[], groups: Group[]) => everything(dives, groups).filter((one) => one.course.id === "refresher").reverse();
 
-// What could come after this. Nothing while a course is still going.
-export function nextOf(stops: Stop[], dives: number): { course: Course; why: string } | undefined {
-  if (stops.some((one) => one.group && !one.done)) return undefined;
-  const past = (...ids: string[]) => stops.some((one) => ids.includes(one.course.id) && one.done);
+// The whole way, from the first certificate to the first professional level.
+const ladder: Record<Agency, string[]> = { padi: ["open", "advanced", "rescue", "master", "divemaster"], ssi: ["open", "advanced", "rescue", "specialist", "master", "guide", "divemaster"] };
+export type Ahead = { course: Course; why: string };
+// What you don't have yet, with how far you are. Who has a higher level also has the ones below it, only SSI gives rescue
+// without Advanced. Open Water and Advanced of the other agency count as a start, because schools take those too.
+export function aheadOf(stops: Stop[], elsewhere: Stop[], dives: number, agency = now): { next?: Ahead; later: Ahead[] } {
+  const steps = ladder[agency], has = (one: Stop) => one.done && one.group;
+  const top = Math.max(-1, ...stops.filter(has).map((one) => steps.indexOf(agency === "ssi" && one.course.id === "rescue" ? "open" : one.course.id)), ...elsewhere.filter((one) => has(one) && ["open", "advanced"].includes(one.course.id)).map((one) => steps.indexOf(one.course.id)));
   // For SSI, rescue is one of the specialties.
-  const special = stops.filter((one) => one.group && one.done && (one.course.id === "specialty" || (now === "ssi" && one.course.id === "rescue"))).length;
-  const pro = ["master", "guide", "divemaster"];
-  if (!past("open", "adventure", "advanced", "rescue", ...pro)) return { course: byId("open")!, why: "Your first full certificate" };
-  if (!past("advanced", "rescue", ...pro)) return { course: byId("advanced")!, why: "Deep, navigation, and three of your choice" };
-  if (!past("rescue", ...pro)) return { course: byId("rescue")!, why: "Or a specialty, like wrecks or photos" };
-  if (!past("master")) return { course: byId("master")!, why: `${Math.min(special, 5)} of 5 specialties, ${Math.min(dives, 50)} of 50 dives` };
-  return { course: byId("specialty")!, why: "There is always something left to learn" };
+  const special = stops.filter((one) => has(one) && (one.course.id === "specialty" || (agency === "ssi" && one.course.id === "rescue"))).length;
+  const count = (most: number, needs: number) => `${needs ? `${Math.min(special, needs)} of ${needs} specialties, ` : ""}${Math.min(dives, most)} of ${most} dives`;
+  const why: Record<string, string> = { specialist: count(24, 4), master: count(50, 5), guide: count(50, 0), divemaster: count(60, 0) };
+  const list = steps.slice(top + 1).filter((id) => !stops.some((one) => one.course.id === id)).map((id) => { const course = byId(id, agency)!; return { course, why: why[id] || course.about }; });
+  // While a course is going on, that is what comes next.
+  return stops.some((one) => one.group && !one.done) ? { later: list } : { next: list[0], later: list.slice(1) };
 }
 // The deepest you may go with what you have.
 export const mayGo = (stops: Stop[]) => Math.max(0, ...stops.filter((one) => one.done && one.course.id !== "try").map((one) => one.to || 0));

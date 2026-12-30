@@ -5,7 +5,7 @@ import { GearFields, Tiles } from "../components/Fields";
 import { Icon } from "../components/Icon";
 import { Popup } from "../components/Popup";
 import { Line, Names } from "../components/Lines";
-import { agencyNow, courseOf, coursesNow, refresherNow } from "../training";
+import { agencyNow, agencyOf, type Agency, courseOf, coursesNow, refresherNow } from "../training";
 import { knownNames, plain, world } from "../names";
 import { cleanGroup, shared, spellDate, today, type Dive, type Group } from "../dives";
 import type { Log } from "../useLog";
@@ -22,10 +22,11 @@ function NameInput({ value, known, more, onChange, placeholder }: { value: strin
 
 // `from` is the dive you are logging: a new group starts with what it already says.
 export function GroupForm({ log, group, from, name = "", course = "", close, saved }: { log: Log; group?: Group; course?: string; from?: Pick<Dive, (typeof shared)[number]>; name?: string; close: () => void; saved: (id: string) => void }) {
-  const agency = group?.agency || agencyNow(), courses = (group ? group.course || courseOf(group).id : course) === "refresher" ? [refresherNow(agency)] : coursesNow(agency);
-  const [start] = useState(() => ({ name: group?.name || name || courses.find((one) => one.id === course && one.id !== "other")?.name || "", kind: group?.kind || (course ? "course" as const : "trip" as const), course: group ? group.course || (group.kind === "course" ? courseOf(group).id : "") : course, passed: group?.passed || "", limit: group?.limit ? String(group.limit) : "", ...Object.fromEntries(shared.map((key) => [key, group?.[key] || from?.[key] || ""])) }) as Pick<Group, "name" | "kind" | (typeof shared)[number]> & { course: string; passed: string; limit: string });
+  const listOf = (agency: Agency) => ((group ? group.course || courseOf(group).id : course) === "refresher" ? [refresherNow(agency)] : coursesNow(agency));
+  const [start] = useState(() => ({ name: group?.name || name || listOf(agencyNow()).find((one) => one.id === course && one.id !== "other")?.name || "", kind: group?.kind || (course ? "course" as const : "trip" as const), course: group ? group.course || (group.kind === "course" ? courseOf(group).id : "") : course, passed: group?.passed || "", limit: group?.limit ? String(group.limit) : "", number: group?.number || "", agency: group?.kind === "course" ? agencyOf(group) : agencyNow(), ...Object.fromEntries(shared.map((key) => [key, group?.[key] || from?.[key] || ""])) }) as Pick<Group, "name" | "kind" | (typeof shared)[number]> & { course: string; passed: string; limit: string; number: string; agency: Agency });
   const [text, setText] = useState(start);
   const [line, setLine] = useState("");
+  const courses = listOf(text.agency);
   const which = courses.find((one) => one.id === text.course);
   const [problem, setProblem] = useState("");
   const [asking, setAsking] = useState(false);
@@ -33,7 +34,7 @@ export function GroupForm({ log, group, from, name = "", course = "", close, sav
   const submit = (event: FormEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    const next = cleanGroup({ ...text, ...(text.kind === "course" ? { agency } : { course: "", passed: "", limit: "" }), id: group?.id || newId() });
+    const next = cleanGroup({ ...text, ...(text.kind === "course" ? {} : { course: "", passed: "", limit: "", number: "", agency: "" }), id: group?.id || newId() });
     if (!next) return setProblem("Give the group a name first.");
     if (log.saveGroup(next)) saved(next.id);
   };
@@ -48,8 +49,10 @@ export function GroupForm({ log, group, from, name = "", course = "", close, sav
         <div className="kinds"><Segmented label="Kind of group" value={text.kind} options={kinds} onChange={(kind) => put("kind", kind)} /></div>
         {text.kind === "course" && <div className="lines-list">
           <Line id="course" icon="course" name="Which course" value={which?.name || ""} open={line} setOpen={setLine}>{courses.map((one) => <button type="button" className="option" key={one.id} aria-pressed={one.id === text.course} onClick={() => { setText((now) => ({ ...now, course: one.id, name: !now.name || now.name === which?.name ? (one.id === "other" ? "" : one.name) : now.name })); setLine(""); }}><Icon name={one.icon} size={20} />{one.name}</button>)}</Line>
+          <div className="line"><div className="cell"><Icon name="school" size={21} /><span>Course of</span><Segmented label="Course of" value={text.agency} options={[{ value: "padi", label: "PADI" }, { value: "ssi", label: "SSI" }]} onChange={(agency) => setText((now) => ({ ...now, agency }))} /></div></div>
           <Line id="passed" icon="done" name={which?.id === "refresher" || which?.id === "try" ? "Done on" : "Got my certificate"} value={text.passed ? spellDate(text.passed) : ""} open={line} setOpen={setLine}><input type="date" aria-label="Date" value={text.passed} max={today()} onChange={(event) => put("passed", event.target.value)} /></Line>
           {which?.to && <label className="line"><span className="cell"><Icon name="dive" size={21} /><span>I can go to</span><input inputMode="decimal" aria-label="I can go to, m" value={text.limit} placeholder={String(which.to)} onChange={(event) => put("limit", event.target.value)} /><i>m</i></span></label>}
+          <Line id="number" icon="pen" name="Certificate number" value={text.number} open={line} setOpen={setLine}><input aria-label="Certificate number" value={text.number} maxLength={40} autoComplete="off" placeholder="If you like" onChange={(event) => put("number", event.target.value)} /></Line>
         </div>}
         <label>School<NameInput known={knownNames(log.dives, log.groups, "school")} value={text.school} onChange={(value) => put("school", value)} placeholder="Who did you dive with?" /></label>
         <label>Country or area<NameInput known={knownNames(log.dives, log.groups, "area")} more={world} value={text.area} onChange={(value) => put("area", value)} /></label>

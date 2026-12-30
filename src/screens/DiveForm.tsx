@@ -13,7 +13,7 @@ import { PhotoPick } from "../components/Photos";
 import { Popup } from "../components/Popup";
 import { Hint, Line, Names, NumberLine, Options, People, Typed, Modules } from "../components/Lines";
 import { MOST_STOPS, type Halt } from "../ascent";
-import { courseOf, modulesOf, REFRESHER, trainedName, trainedOn } from "../training";
+import { agencyOf, courseOf, modulesOf, isRefresher, trainedOn } from "../training";
 import { choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
 import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
@@ -133,7 +133,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
             {line("date", "day", "Day", text.date === today() ? "Today" : text.date ? spellDate(text.date) : "", <input type="date" aria-label="Date" value={text.date} max={today()} onChange={(event) => { if (event.target.value) put("date", event.target.value); }} />)}
             {typing("area", "globe", "Country or area", "Bali, Indonesia")}
             {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
-            {trains && line("module", "course", train === REFRESHER ? "Refresher" : "Module", trainedName(train), <Modules value={train} course={group?.kind === "course" ? courseOf(group) : undefined} agency={group?.agency} had={modulesOf(log.dives.filter((one) => one.group === text.group && one.id !== dive?.id)).map((one) => one.name)} onPick={(name) => { setModule(name || "none"); shut(); }} close={shut} />)}
+            {trains && line("module", "course", isRefresher(train) ? "Refresher" : "Module", train, <Modules value={train} course={group?.kind === "course" ? courseOf(group) : undefined} agency={group?.kind === "course" ? agencyOf(group) : undefined} had={modulesOf(log.dives.filter((one) => one.group === text.group && one.id !== dive?.id)).map((one) => one.name)} onPick={(name) => { setModule(name || "none"); shut(); }} close={shut} />)}
             {belongs}
             {typing("school", "school", "School")}
             {has("buddy") && <>{line("buddy", "buddy", "Buddy", text.buddy, <People value={text.buddy} known={known("buddy")} onChange={(value) => put("buddy", value)} close={shut} />)}{doubt("buddy")}</>}

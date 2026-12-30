@@ -14,7 +14,7 @@ export type Feel = (typeof choices.feel)[number];
 // What dives of one course, trip or school have in common. A dive leaves these empty to follow its group.
 export const shared = ["school", "area", "entry", "suit", "tank", "weight", "buddy", "gear"] as const;
 export type Shared = Record<(typeof shared)[number], string>;
-export type Group = Shared & { id: string; name: string; kind: "course" | "trip" | "school"; changed: number; example?: true; course?: string; agency?: "padi" | "ssi"; passed?: string; limit?: number }; // which course and whose, the date of the certificate, and how deep it lets you go
+export type Group = Shared & { id: string; name: string; kind: "course" | "trip" | "school"; changed: number; example?: true; course?: string; agency?: "padi" | "ssi"; passed?: string; limit?: number; number?: string }; // which course and whose, the date and number of the certificate, and how deep it lets you go
 
 export type Dive = Shared & Record<Choice, string> & {
   id: string;
@@ -70,7 +70,7 @@ export function cleanGroup(raw: unknown): Group | null {
   const from = raw as Record<string, unknown>;
   if (!words(from.id, 80) || !words(from.name, 80)) return null;
   return { ...cleanShared(from), id: words(from.id, 80), name: words(from.name, 80), kind: from.kind === "course" || from.kind === "school" ? from.kind : "trip", changed: Number(from.changed) || 0, ...(from.example === true ? { example: true as const } : {}),
-    ...(courseIds.includes(words(from.course, 20)) ? { course: words(from.course, 20) } : {}), ...(from.agency === "padi" || from.agency === "ssi" ? { agency: from.agency } : {}), ...(realDate(from.passed) ? { passed: from.passed } : {}), ...(toNumber(from.limit, "depth") ? { limit: toNumber(from.limit, "depth") } : {}) };
+    ...(courseIds.includes(words(from.course, 20)) ? { course: words(from.course, 20) } : {}), ...(from.agency === "padi" || from.agency === "ssi" ? { agency: from.agency } : {}), ...(realDate(from.passed) ? { passed: from.passed } : {}), ...(toNumber(from.limit, "depth") ? { limit: toNumber(from.limit, "depth") } : {}), ...(words(from.number, 40) ? { number: words(from.number, 40) } : {}) };
 }
 
 // A dive with what it follows from its group filled in, and back again.

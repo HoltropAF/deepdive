@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { nobodies, peopleOf } from "../cards";
 import { offers, plain } from "../names";
 import { moves } from "../settings";
-import { modulesNow, REFRESHER, sameModule, trainedName, type Agency, type Course } from "../training";
+import { modulesNow, refresherNow, sameModule, type Agency, type Course } from "../training";
 import { Icon, type IconName } from "./Icon";
 
 // A menu at the bottom of the screen slides into view, with room for the button below it.
@@ -45,12 +45,12 @@ export const Typed = ({ name, value, known, more, hint, onChange, close, keep }:
 export function Modules({ value, course, agency, had, onPick, close }: { value: string; course?: Course; agency?: Agency; had: string[]; onPick: (name: string) => void; close: () => void }) {
   const [typed, setTyped] = useState("");
   const [all, setAll] = useState(false);
-  const left = [...new Set([...(value ? [value] : []), ...(course ? [] : [REFRESHER]), ...modulesNow(agency)])].filter((name) => name === value || !had.some((one) => sameModule(one, name)));
+  const left = [...new Set([...(value ? [value] : []), ...(course ? [] : [refresherNow().name]), ...modulesNow(agency)])].filter((name) => name === value || !had.some((one) => sameModule(one, name)));
   const list = typed.trim() ? left.filter((name) => plain(name).includes(plain(typed))) : all ? left : left.slice(0, 7);
   const isNew = typed.trim() && !left.some((name) => plain(name) === plain(typed));
   return <>
     <input aria-label="Module" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Type, or pick one" autoComplete="off" onKeyDown={(event) => { if (event.key === "Enter" && typed.trim()) onPick(list[0] || typed.trim()); }} />
-    <Options list={list.map((name) => ({ value: name, label: course?.fixed?.includes(name) ? `${name}, always part of it` : trainedName(name) }))} value={value} onPick={onPick} />
+    <Options list={list.map((name) => ({ value: name, label: course?.fixed?.includes(name) ? `${name}, always part of it` : name }))} value={value} onPick={onPick} />
     {isNew && <button type="button" className="option new" onClick={() => { onPick(typed.trim()); close(); }}><Icon name="plus" size={18} />New: “{typed.trim()}”</button>}
     {!typed && !all && left.length > 7 && <button type="button" className="option" onClick={() => setAll(true)}><Icon name="plus" size={18} />{left.length - 7} more</button>}
   </>;
