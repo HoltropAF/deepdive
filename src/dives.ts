@@ -1,6 +1,8 @@
 // What a dive is, and everything that is worked out from the list of dives.
 // What you can choose with one tap, in the order it is shown.
 import type { Sighting } from "./sightings";
+import { cleanStops, type Halt } from "./ascent";
+import { courseIds } from "./training";
 
 export const choices = {
   entry: ["shore", "boat", "jetty", "liveaboard", "lake", "pool", "other"], weather: ["sunny", "partly", "cloudy", "rain", "windy"], waves: ["none", "low", "medium", "big"],
@@ -12,7 +14,7 @@ export type Feel = (typeof choices.feel)[number];
 // What dives of one course, trip or school have in common. A dive leaves these empty to follow its group.
 export const shared = ["school", "area", "entry", "suit", "tank", "weight", "buddy", "gear"] as const;
 export type Shared = Record<(typeof shared)[number], string>;
-export type Group = Shared & { id: string; name: string; kind: "course" | "trip" | "school"; changed: number; example?: true };
+export type Group = Shared & { id: string; name: string; kind: "course" | "trip" | "school"; changed: number; example?: true; course?: string; agency?: "padi" | "ssi"; passed?: string; limit?: number }; // which course and whose, the date of the certificate, and how deep it lets you go
 
 export type Dive = Shared & Record<Choice, string> & {
   id: string;
@@ -28,7 +30,9 @@ export type Dive = Shared & Record<Choice, string> & {
   airOut?: number;
   animals: string[];
   skills: string[];
+  module?: string; // what was trained: a part of a course, or a refresher. See training.ts
   stop?: true; // made a safety stop
+  stops?: Halt[]; // how deep and how long, when you wrote that down. See ascent.ts
   night?: true;
   photos?: string[]; // the names of at most three, see photos.ts
   note: string;
@@ -65,7 +69,8 @@ export function cleanGroup(raw: unknown): Group | null {
   if (!raw || typeof raw !== "object") return null;
   const from = raw as Record<string, unknown>;
   if (!words(from.id, 80) || !words(from.name, 80)) return null;
-  return { ...cleanShared(from), id: words(from.id, 80), name: words(from.name, 80), kind: from.kind === "course" || from.kind === "school" ? from.kind : "trip", changed: Number(from.changed) || 0, ...(from.example === true ? { example: true as const } : {}) };
+  return { ...cleanShared(from), id: words(from.id, 80), name: words(from.name, 80), kind: from.kind === "course" || from.kind === "school" ? from.kind : "trip", changed: Number(from.changed) || 0, ...(from.example === true ? { example: true as const } : {}),
+    ...(courseIds.includes(words(from.course, 20)) ? { course: words(from.course, 20) } : {}), ...(from.agency === "padi" || from.agency === "ssi" ? { agency: from.agency } : {}), ...(realDate(from.passed) ? { passed: from.passed } : {}), ...(toNumber(from.limit, "depth") ? { limit: toNumber(from.limit, "depth") } : {}) };
 }
 
 // A dive with what it follows from its group filled in, and back again.
@@ -93,7 +98,9 @@ export function cleanDive(raw: unknown): Dive | null {
   }
   const photos = once(from.photos).filter((name) => /^[\w-]{6,60}$/.test(name)).slice(0, 3);
   if (photos.length) dive.photos = photos;
-  if (from.stop === true) dive.stop = true;
+  if (words(from.module, 60)) dive.module = words(from.module, 60);
+  const halts = cleanStops(from.stops);
+  if (from.stop === true || (from.stop === undefined && halts.length)) { dive.stop = true; if (halts.length) dive.stops = halts; }
   if (from.night === true) dive.night = true;
   if (from.example === true) dive.example = true;
   return dive;

@@ -6,6 +6,7 @@ import { exampleDives, exampleGroups } from "./examples";
 import { cleanSighting, sighting, tidy, type Sighting } from "./sightings";
 import { cleanProfile, firstFields, moves, type Field, type Profile } from "./settings";
 import { keeps, protect, read, wipe, write } from "./storage";
+import { setAgency } from "./training";
 import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kinds";
 import type { Item, Of } from "./sync";
 import { dropPhotos, keepPhotos, photoNames, photoOf, wipePhotos } from "./photos";
@@ -297,5 +298,7 @@ export function useLog() {
   const numbers = useMemo(() => numbered(all, profile.before), [all, profile.before]);
   const animals = useMemo(() => met(dives, sightings), [dives, sightings]);
   const everything = [all, groups, kinds, sightings, profile] as const;
+  // Whose courses it is about, for everything drawn after this.
+  setAgency(profile.agency);
   return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf: () => photosOf(latest.current), saveAnimal, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
 }

@@ -12,6 +12,7 @@ const list = [
 ];
 
 export const exampleGroups = [
+  { id: "example-course", name: "Open Water", kind: "course", course: "open", passed: "2024-05-12", area: "Netherlands", school: "Zeeland Divers" },
   { id: "example-thailand", name: "Koh Tao", kind: "trip", area: "Thailand", entry: "boat", suit: "3 mm", tank: "Aluminium, 11 l", weight: "4 kg", buddy: "Sam" },
   { id: "example-egypt", name: "Red Sea week", kind: "trip", area: "Egypt", entry: "boat", suit: "5 mm", tank: "Steel, 12 l", weight: "5 kg", buddy: "Noor" },
 ].map((group) => ({ ...cleanGroup({ ...group, changed: 1 })!, example: true as const }));

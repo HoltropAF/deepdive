@@ -12,6 +12,7 @@ import { read, write } from "../storage";
 import { DiveCalendar } from "./DiveCalendar";
 import { DiveTable, Filters, passes, type Picked, type Sort } from "./DiveTable";
 import { GroupRow } from "./GroupSheet";
+import { Training } from "./Training";
 
 function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log; group: Group; dives: Dive[]; startOpen: boolean; open: (dive: Dive) => void; openGroup: (id: string) => void }) {
   const [shown, setShown] = useState(startOpen);
@@ -31,33 +32,36 @@ function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log
   );
 }
 
-export function Logs({ log, add, open, openGroup, newGroup }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void }) {
+type View = "sets" | "all" | "training" | "calendar";
+export function Logs({ log, add, open, openGroup, newGroup, newCourse }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string) => void }) {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   // The calendar is only there for who switched it on in Settings.
   const [calendar] = useState(() => read("dd-calendar", false));
-  const [view, setView] = useState<"sets" | "all" | "calendar">(() => { const last = read<"sets" | "all" | "calendar">("dd-logs", "sets"); return last === "calendar" && !calendar ? "sets" : last; });
+  const [view, setView] = useState<View>(() => { const last = read<View>("dd-logs", "sets"); return last === "calendar" && !calendar ? "sets" : last; });
   const [sort, setSort] = useState<Sort>(() => read<Sort>("dd-sort", { by: "date", up: false }));
   const [picked, setPicked] = useState<Picked>({});
   const look = (next: typeof view) => { setView(next); write("dd-logs", next); };
   const wanted = query.trim().toLowerCase();
-  const list = log.dives.filter((dive) => !wanted || [dive.place, dive.school, dive.area, dive.buddy, dive.note, dive.gear, log.groups.find((group) => group.id === dive.group)?.name, dive.night && "night dive", ...dive.animals, ...dive.skills].join(" ").toLowerCase().includes(wanted));
+  const list = log.dives.filter((dive) => !wanted || [dive.place, dive.school, dive.area, dive.buddy, dive.note, dive.gear, dive.module, log.groups.find((group) => group.id === dive.group)?.name, dive.night && "night dive", ...dive.animals, ...dive.skills].join(" ").toLowerCase().includes(wanted));
   const years = [...new Set(list.map((dive) => dive.date.slice(0, 4)))];
   // A group stands where its newest dive would.
   const groups = log.groups.filter((group) => !group.example || log.examples).map((group) => ({ group, dives: log.dives.filter((dive) => dive.group === group.id).reverse() }));
-  const empty = groups.filter((one) => !one.dives.length);
+  // A certificate without dives only stands in Training.
+  const empty = groups.filter((one) => !one.dives.length && !one.group.passed);
   const newest = log.dives.find((dive) => dive.group)?.group;
   const areas = new Set(log.dives.map((dive) => plain(dive.area)).filter(Boolean)).size;
   return (<>
     <section className="page">
       <header className="head"><h1>Logs</h1><button type="button" className="round" aria-label="Search" aria-expanded={searching} onClick={() => { setSearching(!searching); setQuery(""); }}><Icon name="search" /></button></header>
       <p className="sub">{log.dives.length} {log.dives.length === 1 ? "dive" : "dives"}{areas > 0 && ` · ${areas} ${areas === 1 ? "area" : "areas"}`}</p>
-      {log.dives.length > 0 && <div className="line-tabs" role="tablist" aria-label="Your dives">{([["sets", "Trips and courses"], ["all", "All dives"], ["calendar", "Calendar"]] as const).filter(([id]) => id !== "calendar" || calendar).map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={view === id} onClick={() => look(id)}>{name}</button>)}</div>}
+      {(log.dives.length > 0 || groups.length > 0) && <div className="line-tabs" role="tablist" aria-label="Your dives">{([["sets", "Trips"], ["all", "All dives"], ["training", "Training"], ["calendar", "Calendar"]] as const).filter(([id]) => id !== "calendar" || calendar).map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={view === id} onClick={() => look(id)}>{name}</button>)}</div>}
       {searching && <Search value={query} onChange={setQuery} label="A place, a buddy, an animal" autoFocus />}
       {!log.dives.length && <p className="empty">Your dives will be here, the newest first.</p>}
       {wanted && !list.length && <p className="empty">Nothing found. Try another word.</p>}
       {view === "all" && list.length > 0 && <><Filters dives={list} picked={picked} setPicked={setPicked} /><DiveTable log={log} dives={list.filter((dive) => passes(dive, picked))} sort={sort} setSort={(next) => { setSort(next); write("dd-sort", next); }} open={open} /></>}
       {view === "calendar" && list.length > 0 && <DiveCalendar log={log} dives={list} open={open} />}
+      {view === "training" && !wanted && <Training log={log} open={open} openGroup={openGroup} newCourse={newCourse} />}
       {view === "sets" && <>
       {!wanted && empty.length > 0 && <div className="dive-list first">{empty.map(({ group }) => <GroupCard key={group.id} log={log} group={group} dives={[]} startOpen={false} open={open} openGroup={openGroup} />)}</div>}
       {years.map((year) => {

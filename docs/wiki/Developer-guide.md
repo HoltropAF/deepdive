@@ -57,6 +57,8 @@ pnpm e2e
 | `src/wildlife.ts`, `facts.ts`, `spots.ts`, `plates.json` | The animals: which there are, their facts, where to spot them, and the plates |
 | `src/families.ts`, `kinds.ts`, `sightings.ts` | Groups of animals, what you decide about your own ones, and sightings without a dive |
 | `src/cards.ts`, `src/library.ts`, `src/names.ts` | Your notes about schools, buddies, places and gear (kept with the profile), the shelves of the Library, and names: spelling, typos, and dives of the same week |
+| `src/training.ts` | The courses and modules of PADI and SSI, refreshers, and what could come next |
+| `src/ascent.ts` | The stops on the way up, and the line they make |
 | `src/found.ts` | What you found on a dive, for the page in the logbook: how often you had met each animal by then, and where it goes in the picture |
 | `src/atlas.ts` | Dive areas and countries, found by the words in a place name |
 | `src/badges.ts`, `secrets.ts`, `seasons.ts`, `tricks.ts` | Levels, medals and badges, the secrets, special days, and what an animal does when you touch it |

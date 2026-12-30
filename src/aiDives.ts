@@ -47,7 +47,7 @@ export function readAnswer(answer: string, had: Dive[], hadGroups: Group[], newI
       ...Object.fromEntries(["depth", "minutes", "temp", "vis", "airIn", "airOut"].map((key) => [key, number(one[key])])),
       ...Object.fromEntries(Object.keys(choices).map((key) => [key, text(one[key]).toLowerCase()])),
       ...Object.fromEntries(["place", "area", "school", "buddy", "suit", "tank", "weight", "gear", "note"].map((key) => [key, text(one[key])])),
-      stop: yes(one.stop), night: yes(one.night), skills: list(one.skills),
+      stop: yes(one.stop) || (Array.isArray(one.stops) && one.stops.length > 0), night: yes(one.night), skills: list(one.skills),
       animals: list(one.animals).map((name) => knownAnimals.find((known) => known.toLowerCase() === name.toLowerCase()) || name[0].toUpperCase() + name.slice(1)),
     });
     if (!dive) return result.problems.push(`${which} has no date`);
@@ -59,7 +59,7 @@ export function readAnswer(answer: string, had: Dive[], hadGroups: Group[], newI
   return result;
 }
 
-const example = JSON.stringify({ dives: [{ date: "2026-08-14", time: "09:30", place: "House reef", area: "Moalboal, Philippines", group: "Open Water course", school: "Blue Dive School", depth: 17.4, minutes: 48, temp: 28, airIn: 200, airOut: 60, entry: "boat", weather: "sunny", waves: "low", current: "light", sight: "high", stop: true, night: false, led: "guide", buddy: "Sam", suit: "3 mm", tank: "Aluminium, 11 l", weight: "4 kg", animals: ["Green turtle", "Clownfish"], skills: ["Hovering"], note: "A turtle swam along with us." }] }, null, 2);
+const example = JSON.stringify({ dives: [{ date: "2026-08-14", time: "09:30", place: "House reef", area: "Moalboal, Philippines", group: "Open Water course", school: "Blue Dive School", depth: 17.4, minutes: 48, temp: 28, airIn: 200, airOut: 60, entry: "boat", weather: "sunny", waves: "low", current: "light", sight: "high", stop: true, stops: [{ depth: 5, minutes: 3 }], night: false, led: "guide", buddy: "Sam", suit: "3 mm", tank: "Aluminium, 11 l", weight: "4 kg", animals: ["Green turtle", "Clownfish"], skills: ["Hovering"], note: "A turtle swam along with us." }] }, null, 2);
 
 export const prompt = `Turn my dives into a list for my dive log app, DeepDive. I will send you screenshots of another app, photos of my paper logbook, or a text. If I haven't sent them yet, ask for them first. Several pictures can be about one dive.
 
@@ -72,6 +72,7 @@ ${example}
 Rules:
 - Only date is needed. Leave out what the source doesn't say. Never guess, and never make up a dive, a depth or an animal.
 - date is year-month-day, and time is on a 24-hour clock. If you can't tell the day from the month, ask me.
+- stops has every stop on the way up, with its depth and minutes. module is the part of a course, like Deep or Night.
 - depth and vis are in metres, minutes in minutes, temp in °C, airIn and airOut in bar. Convert feet, °F and psi.
 - area is the town or island and the country. place is the dive site.
 - group is the trip or course that dives belong to, with the same name for each of them. Leave it out for a single dive.

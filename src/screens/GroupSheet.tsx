@@ -12,6 +12,7 @@ import { buddiesOf, spellDate, spellSpan, spellTime, titleOf, type Dive, type Gr
 import type { Log } from "../useLog";
 import { Scene } from "../scenes/Scene";
 import { hasLights, placeOf } from "../scenes/places";
+import { courseOf, limitOf, modulesOf, sameModule } from "../training";
 import { lookOf, nameInGroup } from "./words";
 
 export function GroupSheet({ log, group, close, open, add, edit }: { log: Log; group: Group; close: () => void; open: (dive: Dive) => void; add: () => void; edit: () => void }) {
@@ -25,6 +26,11 @@ export function GroupSheet({ log, group, close, open, add, edit }: { log: Log; g
   const minutes = dives.reduce((sum, dive) => sum + (dive.minutes || 0), 0);
   const deepest = Math.max(0, ...dives.map((dive) => dive.depth || 0));
   const skills = [...new Map(dives.flatMap((dive) => dive.skills).map((name) => [name.toLowerCase(), name])).values()];
+  const course = group.kind === "course" ? courseOf(group) : undefined, done = modulesOf(dives);
+  // What a course always has, then what you chose, then the places that are still open.
+  const fixed = (course?.fixed || []).map((name) => ({ name, dive: done.find((one) => sameModule(one.name, name))?.dive }));
+  const chosen: Array<{ name: string; dive?: Dive }> = done.filter((one) => !fixed.some(({ name }) => sameModule(one.name, name)));
+  const parts = [...fixed, ...chosen, ...Array.from({ length: Math.max(0, (course?.modules || 0) - fixed.length - chosen.length) }, () => ({ name: "", dive: undefined }))];
   const buddies = buddiesOf([group, ...dives]);
   const same: Array<[IconName, string, string]> = [["school", "School", group.school], [lookOf("entry", group.entry)?.icon || "shore", "Went in from", lookOf("entry", group.entry)?.label || ""], ["suit", "Suit", group.suit], ["tank", "Tank", group.tank], ["weight", "Weights", group.weight], ["buddy", buddies.length > 1 ? "Buddies" : "Buddy", buddies.join(", ")], ...(group.gear ? [["plus", "Other gear", group.gear] as [IconName, string, string]] : [])];
   return (
@@ -40,6 +46,11 @@ export function GroupSheet({ log, group, close, open, add, edit }: { log: Log; g
           <dl className="three"><div><dd>{dives.length}</dd><dt>{dives.length === 1 ? "dive" : "dives"}</dt></div><div><dd>{minutes ? spellTime(minutes) : "–"}</dd><dt>under water</dt></div><div><dd>{deepest ? `${deepest} m` : "–"}</dd><dt>deepest</dt></div></dl>
         </header>
         <div className="below">
+          {course && <>
+            {course.modules && <><h2>{Math.min(done.length, course.modules)} of {course.modules} modules</h2><ul className="modules">{parts.map(({ name, dive }, index) => <li key={name || index} data-done={dive ? true : undefined}><button type="button" onClick={() => (dive ? open(dive) : add())}><i><Icon name={dive ? "done" : "plus"} size={18} /></i><span><b>{name || "Your choice"}</b><small>{dive ? [dive.place, spellDate(dive.date), dive.depth && `${dive.depth} m`].filter(Boolean).join(" · ") : name ? "Always part of it" : "Not yet"}</small></span>{dive && "›"}</button></li>)}</ul><p className="tip">A module can count as the first dive of its specialty. Your school knows.</p></>}
+            <h2>{course.id === "refresher" || course.id === "try" ? "Done" : "Certificate"}</h2>
+            <div className="card-rows"><button type="button" onClick={edit}><Icon name="done" /><b>{course.id === "refresher" || course.id === "try" ? "Done on" : "Got it on"}</b><em>{group.passed ? spellDate(group.passed) : "fill in"}</em></button>{limitOf(group) && course.id !== "refresher" && <button type="button" onClick={edit}><Icon name="dive" /><b>I can go to</b><em>{limitOf(group)} m</em></button>}</div>
+          </>}
           <h2>The same for all dives</h2>
           <div className="card-rows">{same.map(([icon, name, value]) => <button type="button" key={name} onClick={edit}><Icon name={icon} /><b>{name}</b><em>{value || "fill in once"}</em></button>)}</div>
           <p className="tip">Something else on one dive? Change it there, and only that dive is different.</p>

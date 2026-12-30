@@ -1,4 +1,5 @@
 // The two drawings of water: one dive as a line, and the dives of a group next to each other.
+import { stopsMade, wayUp } from "../ascent";
 import { titleOf, type Dive } from "../dives";
 
 // The line goes as deep as the dive did, with 30 metres as the bottom. When you were where is not known, so its shape is a sketch.
@@ -18,15 +19,13 @@ export function lineOf(dive: Dive, often: (name: string) => number) {
   const top = 14;
   const bottom = 62 + 68 * Math.min(1, depth / 30);
   const at = (part: number) => Math.round((top + (bottom - top) * part) * 10) / 10;
-  const stop = dive.stop && depth > 6 ? Math.min(0.5, 5 / depth) : 0;
-  const up = Math.max(0.6, stop + 0.18);
-  const curves: Curve[] = [[30, top, 34, at(0.4), 60, at(0.67)], [84, at(0.92), 110, bottom, 150, bottom], ...((stop
-    ? [[200, bottom, 214, at(Math.max(0.8, up + 0.1)), 240, at(up)], [256, at((up + stop) / 2), 262, at(stop), 276, at(stop)], [282, at(stop), 290, at(stop), 296, at(stop)], [304, at(stop), 306, top, 320, top]]
-    : [[206, bottom, 232, at(0.75), 256, at(0.45)], [276, at(0.18), 290, top, 320, top]]) as Curve[])];
+  // Only the stops that were less deep than the dive itself.
+  const stops = stopsMade(dive).filter((one) => one.depth < depth - 1).map((one) => ({ ...one, height: at(Math.min(0.85, one.depth / depth)) }));
+  const curves: Curve[] = [[30, top, 34, at(0.4), 60, at(0.67)], [84, at(0.92), 110, bottom, 150, bottom], ...(stops.length ? wayUp([170 - Math.min(20, stops.length * 7), bottom], [320, top], stops.map((one) => one.height)) : [[206, bottom, 232, at(0.75), 256, at(0.45)], [276, at(0.18), 290, top, 320, top]] as Curve[])];
   const path = `M0 ${top}${curves.map((curve) => `C${curve.join(" ")}`).join("")}`;
   const animals = dive.animals.map((name, index) => ({ name, index })).sort((a, b) => often(a.name) - often(b.name) || a.index - b.index).slice(0, 3).sort((a, b) => a.index - b.index).map(({ name }) => name);
   const spots = animals.length === 1 ? [150] : animals.length === 2 ? [104, 206] : [72, 150, 226];
-  return { path, curves, bottom, animals, spots, stop, stopAt: at(stop), depth };
+  return { path, curves, bottom, animals, spots, depth };
 }
 // The dives of a group, the first on the left, each hanging down as far as it went.
 export function Stairs({ dives, numbers, open }: { dives: Dive[]; numbers?: boolean; open: (dive: Dive) => void }) {

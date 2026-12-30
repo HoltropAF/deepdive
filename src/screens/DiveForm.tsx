@@ -11,7 +11,9 @@ import { Descent, stops, useDescent } from "../components/Descent";
 import { Icon, type IconName } from "../components/Icon";
 import { PhotoPick } from "../components/Photos";
 import { Popup } from "../components/Popup";
-import { Hint, Line, Names, NumberLine, Options, People, Typed } from "../components/Lines";
+import { Hint, Line, Names, NumberLine, Options, People, Typed, Modules } from "../components/Lines";
+import { MOST_STOPS, type Halt } from "../ascent";
+import { courseOf, modulesOf, REFRESHER, trainedName, trainedOn } from "../training";
 import { choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
 import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
@@ -35,8 +37,12 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
   });
   const [text, setText] = useState(start);
   const [animals, setAnimals] = useState<string[]>(dive?.animals || []);
+  const [module, setModule] = useState(dive?.module || "");
   const [skills, setSkills] = useState<string[]>(dive?.skills || []);
   const [stop, setStop] = useState(dive?.stop || false);
+  // One empty line to start with: nobody has to fill it in.
+  const [halts, setHalts] = useState(() => (dive?.stops?.length ? dive.stops : [{} as Halt]).map((one) => ({ depth: String(one.depth ?? ""), minutes: String(one.minutes ?? "") })));
+  const [haltsBefore] = useState(() => JSON.stringify(halts));
   const [night, setNight] = useState(dive?.night || false);
   // Undefined as long as you leave the photos alone.
   const stored = usePhotos(dive?.photos);
@@ -62,7 +68,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
   const join = (id: string) => setText((now) => fill({ ...strip(now, groupOf(now.group)), group: id }, groupOf(id)));
   // A group you just made is only known once the log has it.
   useEffect(() => { if (fresh) { join(fresh); setFresh(""); } });
-  const changed = JSON.stringify([text, animals, skills, stop, night]) !== JSON.stringify([start, dive?.animals || [], dive?.skills || [], dive?.stop || false, dive?.night || false]) || Boolean(picked || typed.trim() || typedSkill.trim());
+  const changed = JSON.stringify([text, animals, skills, stop, night, module]) !== JSON.stringify([start, dive?.animals || [], dive?.skills || [], dive?.stop || false, dive?.night || false, dive?.module || ""]) || JSON.stringify(halts) !== haltsBefore || Boolean(picked || typed.trim() || typedSkill.trim());
   const leave = () => (changed ? setAsking("leave") : close());
   // A field you turned off still shows when this dive has something in it.
   const has = (field: Field) => log.shown.includes(field) || (field === "air" ? dive?.airIn !== undefined || dive?.airOut !== undefined : field === "gear" ? Boolean(dive && gearOf(dive)) : field === "animals" ? Boolean(dive?.animals.length) : Boolean(dive?.[field]));
@@ -74,7 +80,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
     if (saving.current) return;
     const wrong = (Object.keys(units) as NumberField[]).find((field) => text[field].trim() && toNumber(text[field], field) === undefined);
     if (wrong) return setProblem(`${units[wrong][0]}: "${text[wrong]}" is not a number I can use.`);
-    const next = cleanDive({ ...text, animals: withTyped(animals, typed, allAnimals), skills: withTyped(skills, typedSkill, allSkills), stop, night, photos: picked ? picked.map((one) => one.name) : dive?.photos, id: dive?.id || newId(), made: dive?.made || Date.now() });
+    const next = cleanDive({ ...text, animals: withTyped(animals, typed, allAnimals), skills: withTyped(skills, typedSkill, allSkills), module, stop, stops: stop ? halts : [], night, photos: picked ? picked.map((one) => one.name) : dive?.photos, id: dive?.id || newId(), made: dive?.made || Date.now() });
     if (!next) return setProblem("Pick the date of the dive first.");
     saving.current = true;
     try { if (picked) await keepPhotos(picked); } catch { saving.current = false; return setProblem("The photos did not fit on this device. Take one away, or make room."); }
@@ -96,6 +102,9 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
   const number = (field: NumberField, icon: IconName) => <NumberLine icon={icon} name={units[field][0]} unit={units[field][1]} value={text[field]} onChange={(value) => put(field, value)} />;
   const big = (field: "depth" | "minutes") => has(field) && <label className="number"><span><input aria-label={units[field].join(", ")} inputMode="decimal" value={text[field]} placeholder="–" onChange={(event) => put(field, event.target.value)} style={{ width: `${Math.max(1, text[field].length) * 0.54 + 0.06}em` }} /><i>{units[field][1]}</i></span>{units[field][0]}</label>;
   const depth = toNumber(text.depth, "depth");
+  // A module only matters in a course that has them, or when this dive already has one.
+  const train = trainedOn({ module, note: text.note });
+  const trains = Boolean(train) || (group?.kind === "course" && ["advanced", "adventure", "specialty", "other"].includes(courseOf(group).id));
   const learning = group?.kind === "course" || Boolean(dive?.skills.length);
   const groups = log.groups.filter((one) => one.id === text.group || !one.example || log.examples).sort((a, b) => Number(b.id === text.group) - Number(a.id === text.group) || b.changed - a.changed);
   // Another dive in the same week, close by or with the same school? Then this one may belong with it.
@@ -124,6 +133,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
             {line("date", "day", "Day", text.date === today() ? "Today" : text.date ? spellDate(text.date) : "", <input type="date" aria-label="Date" value={text.date} max={today()} onChange={(event) => { if (event.target.value) put("date", event.target.value); }} />)}
             {typing("area", "globe", "Country or area", "Bali, Indonesia")}
             {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
+            {trains && line("module", "course", train === REFRESHER ? "Training" : "Module", trainedName(train), <Modules value={train} course={group?.kind === "course" ? courseOf(group) : undefined} agency={group?.agency} had={modulesOf(log.dives.filter((one) => one.group === text.group && one.id !== dive?.id)).map((one) => one.name)} onPick={(name) => { setModule(name || "none"); shut(); }} close={shut} />)}
             {belongs}
             {typing("school", "school", "School")}
             {has("buddy") && <>{line("buddy", "buddy", "Buddy", text.buddy, <People value={text.buddy} known={known("buddy")} onChange={(value) => put("buddy", value)} close={shut} />)}{doubt("buddy")}</>}
@@ -161,6 +171,10 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
           <h2><em>5 m</em>{has("feel") ? "How was it?" : "Safety stop"}</h2>
           {has("feel") && <div className="faces" role="group" aria-label="How was it?">{choices.feel.map((feel) => <button type="button" key={feel} aria-pressed={text.feel === feel} onClick={() => put("feel", text.feel === feel ? "" : feel)}><Face feel={feel} size={50} quiet />{feelings[feel]}</button>)}</div>}
           {has("stop") && <div className="setting"><b>I made a safety stop</b><Switch label="I made a safety stop" checked={stop} onChange={setStop} /></div>}
+          {has("stop") && stop && <div className="halts">
+            {halts.map((one, index) => <div key={index}><span>{halts.length > 1 ? `Stop ${index + 1}` : "At"}</span>{(["depth", "minutes"] as const).map((key) => <label key={key}><input aria-label={`Stop ${index + 1}, ${key === "depth" ? "m" : "min"}`} inputMode="decimal" value={one[key]} placeholder={index ? "–" : key === "depth" ? "5" : "3"} onChange={(event) => setHalts(halts.map((other, at) => (at === index ? { ...other, [key]: event.target.value } : other)))} />{key === "depth" ? "m" : "min"}</label>)}{halts.length > 1 && <button type="button" aria-label={`Remove stop ${index + 1}`} onClick={() => setHalts(halts.filter((_, at) => at !== index))}><Icon name="close" size={15} /></button>}</div>)}
+            {halts.length < MOST_STOPS && <button type="button" className="more" onClick={() => setHalts([...halts, { depth: "", minutes: "" }])}><Icon name="plus" size={17} />Another stop</button>}
+          </div>}
           {has("note") && <label className="note">Your story<textarea value={text.note} onChange={(event) => put("note", event.target.value)} placeholder="What do you want to remember?" /></label>}
           <PhotoPick photos={photos} onChange={setPicked} />
           <Shoal className="low" />

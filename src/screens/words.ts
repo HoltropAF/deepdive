@@ -21,7 +21,7 @@ export const feelings: Record<string, string> = { great: "great", good: "good", 
 export const suits = ["none", "shorty", "3 mm", "5 mm", "7 mm", "semi-dry", "dry"];
 export const knownSkills = ["Hand signals", "Setting up your gear", "Buddy check", "Weight check", "Controlled descent", "Descent without a line", "Clearing your mask", "Taking your mask off", "Finding your regulator", "Snorkel and regulator swap", "Hovering", "Air checks", "Turning point", "Safety stop", "Cramp relief", "Surface marker buoy", "Dropping weights", "Compass at the surface", "Compass under water", "Towing a tired diver", "Gear off and on", "Weights off and on", "Emergency ascent", "Planning a dive"];
 
-export const nameInGroup = (dive: Dive, group: Group, index: number) => dive.place || (group.kind === "course" ? `Course dive ${index + 1}` : titleOf(dive));
+export const nameInGroup = (dive: Dive, group: Group, index: number) => dive.place || (group.kind === "course" ? dive.module || `Course dive ${index + 1}` : titleOf(dive));
 export const gearOf = (dive: Pick<Dive, "suit" | "tank" | "weight" | "gear">) => [dive.suit && (dive.suit === "none" ? "no suit" : dive.suit), dive.tank, dive.weight, dive.gear].filter(Boolean).join(", ");
 // The first time without a guide is worth a mark, when there were dives with one before it. The dives come newest first.
 export function firstAlone(dives: Dive[], dive: Dive) {

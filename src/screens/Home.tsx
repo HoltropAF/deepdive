@@ -1,3 +1,4 @@
+import { stopsMade } from "../ascent";
 import { useRef, useState } from "react";
 import hero from "../assets/hero.webp";
 import { AnimalCard } from "../components/AnimalCard";
@@ -19,12 +20,17 @@ const big = /shark|manta|turtle|dolphin|eagle ray|grouper|barracuda/i;
 
 // How deep you are, from 0 to 1, along the way from the left to the right.
 const ease = (part: number) => { const t = Math.min(1, Math.max(0, part)); return t * t * (3 - 2 * t); };
-const depthAt = (x: number) => ease(x / 0.34) - 0.8 * ease((x - 0.6) / 0.26) - 0.2 * ease((x - 0.93) / 0.07);
+// Down in the first third, and up again past every stop: each one is a flat piece at its own part of the depth.
+const depthAt = (x: number, stops: number[] = [0.2]) => {
+  const [start, end] = [stops.length > 1 ? 0.54 : 0.6, 0.93], step = (end - start) / stops.length;
+  return [...stops, 0].reduce((deep, part, index) => deep - ((index ? stops[index - 1] : 1) - part) * ease(index < stops.length ? (x - start - index * step) / (step * (stops.length > 1 ? 0.62 : 0.79)) : (x - end) / 0.07), ease(x / 0.34));
+};
 
 // The line of the dive, with everyone you met hanging on it.
 function Line({ dive, deepest, current, choose }: { dive: Dive; deepest: number; current: string; choose: (name: string) => void }) {
   const low = 26 + 58 * (dive.depth ? 0.45 + 0.55 * (dive.depth / deepest) : 0.7);
-  const at = (x: number) => 24 + (low - 24) * depthAt(x);
+  const deep = dive.depth || 0, stops = stopsMade(dive).filter((one) => one.depth < deep - 1).map((one) => Math.min(0.85, one.depth / deep));
+  const at = (x: number) => 24 + (low - 24) * depthAt(x, stops.length > 1 ? stops : undefined);
   const room = 7;
   const shown = dive.animals.slice(0, room);
   const left = 0.5 - Math.min(0.4, (shown.length - 1) * 0.08);

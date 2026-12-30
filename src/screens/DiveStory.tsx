@@ -17,7 +17,8 @@ import { Scene } from "../scenes/Scene";
 import { backdropOf, hasLights, placeOf } from "../scenes/places";
 import { moves } from "../settings";
 import type { DiveView } from "./DiveSheet";
-import { linesOf, tells, Told } from "./told";
+import { stopsMade } from "../ascent";
+import { linesOf, stopLines, tells, Told } from "./told";
 import { feelings } from "./words";
 
 export function DiveStory({ log, dive, close, edit, openGroup, show }: DiveView) {
@@ -54,10 +55,10 @@ export function DiveStory({ log, dive, close, edit, openGroup, show }: DiveView)
       {dive.skills.length > 0 && <><h3>Learned on this dive</h3><ul className="skills">{dive.skills.map((name) => <li key={name}><Icon name="done" size={15} />{name}</li>)}</ul></>}
     </>],
     ["coming-up", "On the way up", Boolean(dive.feel || dive.note || dive.stop || dive.photos?.length), <>
-      <h2><em>5 m</em>{dive.feel ? `It was ${feelings[dive.feel]}` : "On the way up"}</h2>
+      <h2><em>{stopsMade(dive).at(-1)?.depth ?? 5} m</em>{dive.feel ? `It was ${feelings[dive.feel]}` : "On the way up"}</h2>
       {dive.feel && <Face feel={dive.feel} size={104} />}
       {dive.note && <p className={`told ${dive.note.length > 160 ? "long" : ""}`}>{dive.note}</p>}
-      {dive.stop && <Told lines={[["done", "Safety stop", "made"]]} />}
+      {dive.stop && <Told lines={stopLines(dive)} />}
       <PhotoStrip names={dive.photos} />
       <Shoal className="low" />
     </>],

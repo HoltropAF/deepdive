@@ -2,7 +2,7 @@ import { cleanCards, type Card } from "./cards";
 import { cleanBirthday } from "./seasons";
 import { read } from "./storage";
 
-export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number; cards?: Card[] };
+export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number; cards?: Card[]; agency?: "ssi" }; // PADI unless it says SSI
 export const cleanProfile = (raw: unknown): Profile => {
   const from = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const words = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 60) : "");
@@ -12,7 +12,7 @@ export const cleanProfile = (raw: unknown): Profile => {
   const cards = cleanCards(from.cards);
   // How often a badge went away with a dive you deleted.
   const tries = Math.min(999, Math.max(0, Math.round(Number(from.tries)) || 0));
-  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }), ...(cards.length && { cards }) };
+  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }), ...(from.agency === "ssi" && { agency: "ssi" as const }), ...(cards.length && { cards }) };
 };
 
 // What the log form asks for. The place and the date are always there; the rest is up to you.

@@ -47,7 +47,7 @@ async function run(address) {
     if (message.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(message.text())) errors.push(message.text());
   });
   // These have their own pages, so they run next to the rest.
-  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs", "./library.cjs"].map((name) => require(name)(b, address, ok, errors)));
+  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs", "./library.cjs", "./training.cjs"].map((name) => require(name)(b, address, ok, errors)));
   others.catch(() => undefined);
   const nav = (name) => p.locator(".bottom-nav").getByText(name).click();
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "deepdive-")), "backup.json");

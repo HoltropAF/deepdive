@@ -16,8 +16,9 @@ import { stampsOf } from "./Places";
 import { Face } from "./Face";
 import { Icon } from "./Icon";
 import { PhotoStrip } from "./Photos";
-import { linesOf, tells, Told } from "../screens/told";
+import { linesOf, stopLines, tells, Told } from "../screens/told";
 import { PlaceStamp, Stamp } from "./Stamp";
+import { stopsMade, wayUp } from "../ascent";
 import { useTabSwipe } from "./useTabSwipe";
 
 type Patch = { name: string; animal: string; under?: string; how: string };
@@ -41,7 +42,10 @@ const Line = ({ dive, most, found, group }: { dive: Dive; most: number; found: F
   const known = dive.depth !== undefined || dive.minutes !== undefined, shown = inPicture(found);
   if (!known && !found.length) return null;
   const low = 14 + 36 * ((dive.depth || most * 0.6) / Math.max(most, 1));
-  const line = known && <svg className="line" viewBox="0 0 280 58" preserveAspectRatio="none" aria-hidden="true"><path d={`M0 6C40 6 44 ${low} 96 ${low}S168 ${low - 4} 188 ${low - 12}S214 ${dive.stop ? "20 226 20H246C258 20 258 6 280 6" : "6 280 6"}`} fill="none" strokeWidth="2.600" vectorEffect="non-scaling-stroke" /><path className="top" d="M0 6H280" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" /></svg>;
+  // Every stop you made is a step in the line.
+  const deep = dive.depth || 12, steps = stopsMade(dive).filter((one) => one.depth < deep - 1).map((one) => 6 + (low - 6) * Math.min(0.85, one.depth / deep));
+  const up = steps.length ? wayUp([140, low], [280, 6], steps) : [[168, low - 4, 188, low - 12, 214, 6, 280, 6].slice(0, 2).concat([214, 6, 280, 6])];
+  const line = known && <svg className="line" viewBox="0 0 280 58" preserveAspectRatio="none" aria-hidden="true"><path d={`M0 6C40 6 44 ${low} 96 ${low}${up.map((curve) => `C${curve.join(" ")}`).join("")}`} fill="none" strokeWidth="2.600" vectorEffect="non-scaling-stroke" /><path className="top" d="M0 6H280" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" /></svg>;
   const told = <>{dive.depth !== undefined && <b>{dive.depth} m</b>}{dive.minutes !== undefined && <small>{spellTime(dive.minutes)}</small>}</>;
   if (!found.length) return <div className="mini-dive">{line}{told}</div>;
   return <Scene className="page-scene" place={placeOf([dive], group)} tall={backdropOf(dive, group)} crop="0 150 384 244" lights={hasLights(dive)}>{line}{shown.map(({ name, x, y, wide }) => <span key={name} style={{ left: `${x}%`, top: `${y}%`, width: `${wide}%` }}><Animal name={name} /></span>)}{told}</Scene>;
@@ -89,7 +93,7 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
           <PhotoStrip names={dive.photos} />
           {tells(lines.start) && <Told lines={lines.start} />}
           {tells([...lines.weather, ...lines.water]) && <><h4>Above and below</h4><Told lines={[...lines.weather, ...lines.water]} /></>}
-          {(tells(lines.gear) || dive.stop) && <><h4>Gear and air</h4><Told lines={[...lines.gear, ["done", "Safety stop", dive.stop && "made"]]} /></>}
+          {(tells(lines.gear) || dive.stop) && <><h4>Gear and air</h4><Told lines={[...lines.gear, ...stopLines(dive)]} /></>}
           {dive.skills.length > 0 && <><h4>Learned on this dive</h4><ul className="skills">{dive.skills.map((name) => <li key={name}><Icon name="done" size={15} />{name}</li>)}</ul></>}
         </>}
         {shown === "Found" && <>
