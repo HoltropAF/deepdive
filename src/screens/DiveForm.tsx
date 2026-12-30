@@ -12,9 +12,10 @@ import { Icon, type IconName } from "../components/Icon";
 import { PhotoPick } from "../components/Photos";
 import { Popup } from "../components/Popup";
 import { Hint, Line, Names, NumberLine, Options, People, Typed, Modules } from "../components/Lines";
+import { placeOf, tripOn } from "../trip";
 import { MOST_STOPS, type Halt } from "../ascent";
 import { agencyOf, courseOf, modulesOf, isRefresher, trainedOn } from "../training";
-import { choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
+import { cleanGroup, choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
 import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
 import { moves, type Field } from "../settings";
@@ -29,11 +30,13 @@ const words = ["time", "place", "group", "note", ...shared, ...(Object.keys(choi
 type Key = (typeof words)[number] | "date";
 const once = (list: string[]) => [...new Set(list.filter(Boolean))];
 
-export function DiveForm({ log, dive, group: into, close, saved, remove }: { log: Log; dive?: Dive; group?: string; close: () => void; saved: (id: string) => void; remove?: () => void }) {
+export function DiveForm({ log, dive, group: into, close, saved, remove, plan }: { log: Log; plan: (start: { date: string; area: string }) => void; dive?: Dive; group?: string; close: () => void; saved: (id: string) => void; remove?: () => void }) {
   const groupOf = (id: string) => log.groups.find((one) => one.id === id);
   const [start] = useState(() => {
     const text = { ...Object.fromEntries(words.map((key) => [key, dive?.[key] === undefined ? "" : String(dive[key])])), date: dive?.date || today() } as Record<Key, string>;
-    return dive || !into ? text : fill({ ...text, group: into }, groupOf(into));
+    // In the middle of a trip, a new dive already knows where you are.
+    const trip = dive || into ? undefined : tripOn(log.profile.trips, today()), group = into || trip?.group || "";
+    return dive || !groupOf(group) ? { ...text, area: text.area || trip?.area || "" } : fill({ ...text, group }, groupOf(group));
   });
   const [text, setText] = useState(start);
   const [animals, setAnimals] = useState<string[]>(dive?.animals || []);
@@ -78,6 +81,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (saving.current) return;
+    if (later) return setProblem("That day is still to come. Plan a trip for it, or pick another day.");
     const wrong = (Object.keys(units) as NumberField[]).find((field) => text[field].trim() && toNumber(text[field], field) === undefined);
     if (wrong) return setProblem(`${units[wrong][0]}: "${text[wrong]}" is not a number I can use.`);
     const next = cleanDive({ ...text, animals: withTyped(animals, typed, allAnimals), skills: withTyped(skills, typedSkill, allSkills), module, stop, stops: stop ? halts : [], night, photos: picked ? picked.map((one) => one.name) : dive?.photos, id: dive?.id || newId(), made: dive?.made || Date.now() });
@@ -113,6 +117,15 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
   const loose = kin.filter((one) => !one.dive.group);
   const near = kin.find((one) => (trip ? one.dive.group === trip.id : !one.dive.group));
   const belongs = near && (trip || !sure.includes("trip")) && <Hint yes={trip ? "Add it" : "Make a trip"} onYes={() => { if (trip) return join(trip.id); setMates(loose.map((one) => one.dive.id)); setAsking("group"); }} onNo={() => agree(trip ? trip.id : "trip")}>{trip ? <>Does this belong with <b>{trip.name}</b>?</> : <>Together with <b>{titleOf(near.dive)}</b>{loose.length > 1 && ` and ${loose.length - 1} more`}?</>}<small>{near.why[0].toUpperCase() + near.why.slice(1)}, {near.days ? `${near.days} ${near.days === 1 ? "day" : "days"} apart` : "on the same day"}</small></Hint>;
+  // On the days of a trip you planned: the first dive makes it a trip in your logs, and the next ones go along.
+  const later = text.date > today(), planned = tripOn(log.profile.trips, text.date);
+  const onTrip = !later && planned && !group && !sure.includes(planned.id) && <Hint yes="Yes" onYes={() => {
+    if (planned.group && groupOf(planned.group)) return join(planned.group);
+    const next = cleanGroup({ ...Object.fromEntries(shared.map((key) => [key, ""])), id: newId(), kind: "trip", name: `${placeOf(planned) || "Trip"} ${planned.date.slice(0, 4)}`, area: planned.area })!;
+    if (!log.saveGroup(next)) return;
+    log.setProfile({ ...log.profile, trips: log.profile.trips!.map((one) => (one.id === planned.id ? { ...one, group: next.id } : one)) });
+    setFresh(next.id);
+  }} onNo={() => agree(planned.id)}>Part of your trip to <b>{placeOf(planned) || "go diving"}</b>?</Hint>;
   const deeper = (label: string) => <button type="button" className="deeper" onClick={(event) => event.currentTarget.closest("section")?.nextElementSibling?.scrollIntoView({ behavior: moves() ? "smooth" : "auto" })}>{label}<i aria-hidden="true" /></button>;
   const surface = (["entry", "night", "weather", "waves", "swell", "time"] as const).some(has);
   const goingDown = (["depth", "minutes", "current", "sight", "vis", "temp"] as const).some(has);
@@ -130,11 +143,12 @@ export function DiveForm({ log, dive, group: into, close, saved, remove }: { log
           {doubt("place")}
           {!dive && !group && last && !text.place && <button type="button" className="same" onClick={() => setText((now) => ({ ...now, ...Object.fromEntries(["place", ...shared].map((key) => [key, last[key as "place"]])) }))}>Same place and buddy as {titleOf(last)}</button>}
           <div className="lines-list">
-            {line("date", "day", "Day", text.date === today() ? "Today" : text.date ? spellDate(text.date) : "", <input type="date" aria-label="Date" value={text.date} max={today()} onChange={(event) => { if (event.target.value) put("date", event.target.value); }} />)}
+            {line("date", "day", "Day", text.date === today() ? "Today" : text.date ? spellDate(text.date) : "", <input type="date" aria-label="Date" value={text.date} onChange={(event) => { if (event.target.value) put("date", event.target.value); }} />)}
+            {later && <Hint yes="Plan a trip" onYes={() => plan({ date: text.date, area: text.area })} onNo={() => put("date", today())}>That day is still to come. Your dives come later.</Hint>}
             {typing("area", "globe", "Country or area", "Bali, Indonesia")}
             {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
             {trains && line("module", "course", isRefresher(train) ? "Refresher" : "Module", train, <Modules value={train} course={group?.kind === "course" ? courseOf(group) : undefined} agency={group?.kind === "course" ? agencyOf(group) : undefined} had={modulesOf(log.dives.filter((one) => one.group === text.group && one.id !== dive?.id)).map((one) => one.name)} onPick={(name) => { setModule(name || "none"); shut(); }} close={shut} />)}
-            {belongs}
+            {onTrip || (!later && belongs)}
             {typing("school", "school", "School")}
             {has("buddy") && <>{line("buddy", "buddy", "Buddy", text.buddy, <People value={text.buddy} known={known("buddy")} onChange={(value) => put("buddy", value)} close={shut} />)}{doubt("buddy")}</>}
             {group?.kind !== "course" && choosing("led", "guide", "Guide")}

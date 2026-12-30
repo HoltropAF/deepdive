@@ -1,9 +1,9 @@
-import type { Trip } from "./trip";
+import { cleanTrips, type Trip } from "./trip";
 import { cleanCards, type Card } from "./cards";
 import { cleanBirthday } from "./seasons";
 import { read } from "./storage";
 
-export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number; cards?: Card[]; agency?: "ssi"; numbers?: { padi?: string; ssi?: string }; trip?: Trip; hopes?: string[] }; // PADI unless it says SSI
+export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number; cards?: Card[]; agency?: "ssi"; numbers?: { padi?: string; ssi?: string }; trips?: Trip[]; hopes?: string[] }; // PADI unless it says SSI
 export const cleanProfile = (raw: unknown): Profile => {
   const from = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const words = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 60) : "");
@@ -12,13 +12,13 @@ export const cleanProfile = (raw: unknown): Profile => {
   // What you wrote about schools, buddies, places and gear.
   const cards = cleanCards(from.cards);
   // When and where you go diving next, and the animals you hope for.
-  const next = from.trip as Partial<Trip> | undefined, trip = next && /^\d{4}-\d\d-\d\d$/.test(String(next.date)) ? { date: String(next.date), area: words(next.area) } : undefined;
+  const trips = cleanTrips(from.trips);
   const hopes = [...new Set((Array.isArray(from.hopes) ? from.hopes : []).map(words).filter(Boolean))].slice(0, 100);
   // Your diver number, one for each agency.
   const numbers = Object.fromEntries((["padi", "ssi"] as const).map((key) => [key, words((from.numbers as Record<string, unknown> | undefined)?.[key])]).filter(([, value]) => value)) as NonNullable<Profile["numbers"]>;
   // How often a badge went away with a dive you deleted.
   const tries = Math.min(999, Math.max(0, Math.round(Number(from.tries)) || 0));
-  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }), ...(from.agency === "ssi" && { agency: "ssi" as const }), ...(trip && { trip }), ...(hopes.length > 0 && { hopes }), ...(Object.keys(numbers).length > 0 && { numbers }), ...(cards.length && { cards }) };
+  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }), ...(from.agency === "ssi" && { agency: "ssi" as const }), ...(trips.length > 0 && { trips }), ...(hopes.length > 0 && { hopes }), ...(Object.keys(numbers).length > 0 && { numbers }), ...(cards.length && { cards }) };
 };
 
 // What the log form asks for. The place and the date are always there; the rest is up to you.

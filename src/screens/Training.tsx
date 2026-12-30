@@ -6,6 +6,7 @@ import { Line } from "../components/Lines";
 import { Popup } from "../components/Popup";
 import { spellDate, titleOf, today, type Dive } from "../dives";
 import { agencyNow, aheadOf, coursesNow, FRESH, freshness, mayGo, monthsLater, names, refresherNow, refreshersOf, stopsOf, type Stop } from "../training";
+import { ahead } from "../trip";
 import type { Log } from "../useLog";
 import { ToShow } from "./BeforeYouGo";
 
@@ -34,13 +35,13 @@ function Fresh({ last, dive, again, going, plan, show, add, close }: { last: str
   );
 }
 
-export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; open: (dive: Dive) => void; openGroup: (id: string) => void; newCourse: (course: string) => void; plan: () => void }) {
+export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; open: (dive: Dive) => void; openGroup: (id: string) => void; newCourse: (course: string) => void; plan: (id?: string) => void }) {
   const [adding, setAdding] = useState<"" | "card" | "fresh" | "ahead" | "course" | "refresher">("");
   const agency = agencyNow();
   const groups = log.groups.filter((group) => !group.example || log.examples);
   const stops = stopsOf(log.dives, groups, agency), elsewhere = stopsOf(log.dives, groups, agency === "padi" ? "ssi" : "padi").filter((one) => one.group);
   const again = refreshersOf(log.dives, groups), name = refresherNow().name;
-  const trip = log.profile.trip;
+  const trip = ahead(log.profile.trips, today()).find((one) => one.date > today());
   const { next, later } = aheadOf(stops, elsewhere, log.dives.length, agency), deepest = mayGo([...stops, ...elsewhere]);
   const dive = log.dives.map((one) => one.date).sort().at(-1), last = [dive, again[0]?.date].filter((one): one is string => Boolean(one)).sort().at(-1), now = last ? freshness(last, today()) : undefined;
   // One line each. A course that is going on says how far you are.
@@ -64,7 +65,7 @@ export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; 
         <li className="next"><button type="button" onClick={() => setAdding("ahead")}><i><Icon name="plus" size={22} /></i><span>{next ? <><small>Next, if you like</small><b>{next.course.name}</b></> : <b>Add a course</b>}</span></button></li>
       </ol>
     </div>
-    {adding === "fresh" && last && <Fresh last={last} dive={dive} again={again} going={trip && trip.date >= today() ? trip.date : ""} plan={() => { setAdding(""); plan(); }} close={() => setAdding("")} show={(one) => { setAdding(""); if (one.group) openGroup(one.group.id); else open(one.dives[0]); }} add={() => (log.dives.length ? setAdding("refresher") : start("refresher"))} />}
+    {adding === "fresh" && last && <Fresh last={last} dive={dive} again={again} going={trip?.date || ""} plan={() => { setAdding(""); plan(trip?.id); }} close={() => setAdding("")} show={(one) => { setAdding(""); if (one.group) openGroup(one.group.id); else open(one.dives[0]); }} add={() => (log.dives.length ? setAdding("refresher") : start("refresher"))} />}
     {adding === "card" && <ToShow log={log} close={() => setAdding("")} />}
     {adding === "ahead" && <Popup title="What comes next" onClose={() => setAdding("")} className="courses">
       {[...(next ? [next] : []), ...later].map(({ course, why }) => <button type="button" className="option" key={course.id} onClick={() => start(course.id)}><Icon name={course.icon} size={21} /><span><b>{course.name}</b><small>{why}</small></span></button>)}

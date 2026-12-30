@@ -1,4 +1,4 @@
-import { countdown } from "../trip";
+import { ahead, justBack, placeOf as placeOfTrip, sayTrip } from "../trip";
 import { stopsMade } from "../ascent";
 import { useRef, useState } from "react";
 import hero from "../assets/hero.webp";
@@ -81,21 +81,21 @@ function Memory({ log, dive, open }: { log: Log; dive: Dive; open: (dive: Dive) 
 const anyOther = (dives: Dive[], id = "") => { const others = dives.filter((dive) => dive.id !== id); return others[Math.floor(Math.random() * others.length)]?.id || id; };
 const firstOne = (dives: Dive[]) => (dives[0] && Date.now() - new Date(`${dives[0].date}T12:00`).getTime() < 14 * 864e5 ? dives[0].id : (dives.find((dive) => yearsAgo(dive.date)?.exact) || dives.find((dive) => yearsAgo(dive.date)))?.id || anyOther(dives));
 
-export function Home({ log, add, open, plan }: { log: Log; add: () => void; plan: () => void; open: (dive: Dive) => void }) {
-  const next = log.profile.trip, trip = next && next.date >= today() ? next : undefined, left = trip && countdown(today(), trip.date);
+export function Home({ log, add, open, plan }: { log: Log; add: () => void; plan: (id: string) => void; open: (dive: Dive) => void }) {
+  const trip = ahead(log.profile.trips, today())[0], back = trip ? undefined : justBack(log.profile.trips, today(), log.dives);
   const [id, setId] = useState(() => firstOne(log.dives));
   const known = useRef(new Set(log.dives.map((dive) => dive.id)));
   const fresh = log.dives.find((dive) => !known.current.has(dive.id));
   const dive = fresh || log.dives.find((one) => one.id === id) || log.dives[0];
   const another = () => { known.current = new Set(log.dives.map((one) => one.id)); setId(anyOther(log.dives, dive.id)); };
   return (
-    <section className={`page home ${dive ? "remember" : ""} ${trip ? "going" : ""}`}>
+    <section className={`page home ${dive ? "remember" : ""} ${trip || back ? "going" : ""}`}>
       <h1 className="hidden-title">deepdive</h1>
       {dive ? <Memory key={dive.id} log={log} dive={dive} open={open} /> : <>
         <img className="hero" src={hero} width="900" height="536" alt="Down to the last bubble." />
         <p className="empty">No dives yet. Log your first one, or <button type="button" className="link" onClick={log.showExamples}>look around with example dives</button>.</p>
       </>}
-      {trip && <button type="button" className="go-strip" onClick={plan}><Icon name="day" size={21} /><span><b>{left!.count ? `${left!.count} ${left!.unit} until ${trip.area ? trip.area.split(",")[0] : "you go diving"}` : "Have a good dive today"}</b><small>Before you go</small></span><i aria-hidden="true">›</i></button>}
+      {(trip || back) && <button type="button" className="go-strip" onClick={() => (trip ? plan(trip.id) : add())}><Icon name="day" size={21} /><span><b>{trip ? sayTrip(trip, today()) : `Back from ${placeOfTrip(back!) || "your trip"}?`}</b><small>{trip ? (trip.date > today() ? "Before you go" : "Your card, and who you could meet") : "Log the dives you made"}</small></span><i aria-hidden="true">›</i></button>}
       <div className="home-buttons">
         {log.dives.length > 1 && <button type="button" className="other" onClick={another}>Another dive</button>}
         <button type="button" className="primary" onClick={add}><Icon name="plus" size={20} />Log a dive</button>

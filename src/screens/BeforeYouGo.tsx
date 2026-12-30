@@ -1,5 +1,5 @@
 // Before you go diving: how long it still is, a card to show at the school, whether you need a refresher, how much weight to
-// ask for, and who you could meet there. You fill in a day and a country; the rest comes from your own dives.
+// ask for, and who you could meet there. You fill in the days and a place; the rest comes from your own dives.
 import { useState } from "react";
 import { AnimalCard } from "../components/AnimalCard";
 import { Animal } from "../components/Bits";
@@ -9,10 +9,10 @@ import { Icon } from "../components/Icon";
 import { Line, Typed } from "../components/Lines";
 import { Popup } from "../components/Popup";
 import puffer from "../assets/logo/puffer.svg?url";
-import { spellDate, titleOf, today, type Dive } from "../dives";
+import { spellDate, spellSpan, titleOf, today, type Dive } from "../dives";
 import { knownNames, world } from "../names";
 import { agencyNow, bestOf, freshness, limitOf, names, refreshersOf, type Agency } from "../training";
-import { countdown, livesAt, pickOf, weightsOf } from "../trip";
+import { cleanTrips, countdown, lastDay, livesAt, pickOf, sayTrip, weightsOf, type Trip } from "../trip";
 import type { Log } from "../useLog";
 
 const short = (date: string) => spellDate(date, date.slice(0, 4) !== today().slice(0, 4));
@@ -73,14 +73,14 @@ function CouldMeet({ log, area, list, close, open }: { log: Log; area: string; l
   );
 }
 
-export function BeforeYouGo({ log, close, open }: { log: Log; close: () => void; open: (dive: Dive) => void }) {
-  const kept = log.profile.trip, trip = kept && kept.date >= today() ? kept : undefined;
-  const [editing, setEditing] = useState(!trip);
+export function BeforeYouGo({ log, id, close, open }: { log: Log; id: string; close: () => void; open: (dive: Dive) => void }) {
+  const trips = log.profile.trips || [], trip = trips.find((one) => one.id === id);
+  const [editing, setEditing] = useState(!trip?.area);
   const [line, setLine] = useState("");
   const [shown, setShown] = useState<"" | "card" | "weights" | "who">("");
-  const put = (part: Partial<NonNullable<typeof trip>>) => log.setProfile({ ...log.profile, trip: { date: "", area: "", ...trip, ...part } });
+  const put = (part: Partial<Trip>) => log.setProfile({ ...log.profile, trips: cleanTrips([...trips.filter((one) => one.id !== id), { id, date: "", until: "", area: "", ...trip, ...part }]) });
   const facts = factsFor(log), last = [facts.last, facts.again].filter((one): one is string => Boolean(one)).sort().at(-1);
-  const left = trip && countdown(today(), trip.date), then = last && trip ? freshness(last, trip.date) : undefined;
+  const there = trip && trip.date <= today(), left = trip && countdown(today(), trip.date), then = last && trip ? freshness(last, trip.date) : undefined;
   const weights = weightsOf(log.dives), usual = weights[0];
   const met = new Set(log.animals.map((one) => one.name.toLowerCase()));
   const living = trip?.area ? livesAt(trip.area) : [], who = living.filter((name) => !met.has(name.toLowerCase())), hoped = who.filter((name) => log.profile.hopes?.includes(name));
@@ -90,12 +90,14 @@ export function BeforeYouGo({ log, close, open }: { log: Log; close: () => void;
         <div className="form-bar"><button type="button" className="close" onClick={close} aria-label="Close"><Icon name="close" size={18} /></button></div>
         <section className="start">
           <Shop />
-          <h1>Before you go</h1>
-          {left && !editing && <button type="button" className="to-go" onClick={() => setEditing(true)} aria-label="Change the day or the place"><b>{left.count || "Now"}</b><span>{left.count ? `${left.unit} to go` : "Have a good dive"}<small>{[spellDate(trip.date), trip.area].filter(Boolean).join(" · ")}</small></span><Icon name="pen" size={17} /></button>}
+          <h1>{trip ? "Before you go" : "Plan a trip"}</h1>
+          {left && !editing && <button type="button" className="to-go" onClick={() => setEditing(true)} aria-label="Change the day or the place">{!there && <b>{left.count}</b>}<span>{there ? sayTrip(trip, today()) : `${left.unit} to go`}<small>{[spellSpan(trip.date, lastDay(trip)), trip.area].filter(Boolean).join(" · ")}</small></span><Icon name="pen" size={17} /></button>}
+          {!trip && <p className="to-start">When and where do you go? Your dives come later, once you’ve made them.</p>}
           {editing && <div className="lines-list">
-            <Line id="when" icon="day" name="When" value={trip ? spellDate(trip.date) : ""} open={line} setOpen={setLine}><input type="date" aria-label="Day you go" value={trip?.date || ""} min={today()} onChange={(event) => { if (event.target.value >= today()) put({ date: event.target.value }); }} /></Line>
+            <Line id="when" icon="day" name="From" value={trip ? spellDate(trip.date) : ""} open={line} setOpen={setLine}><input type="date" aria-label="First day" value={trip?.date || ""} min={trip && trip.date < today() ? trip.date : today()} onChange={(event) => { const date = event.target.value; if (date >= today()) put({ date }); }} /></Line>
+            {trip && <Line id="until" icon="day" name="Until" value={trip.until ? spellDate(trip.until) : ""} open={line} setOpen={setLine}><input type="date" aria-label="Last day" value={trip.until} min={trip.date} onChange={(event) => put({ until: event.target.value })} /></Line>}
             {trip && <Line id="where" icon="globe" name="Where" value={trip.area} open={line} setOpen={setLine}><Typed name="Where" hint="A country or an island" value={trip.area} known={knownNames(log.dives, log.groups, "area")} more={world} onChange={(area) => put({ area })} close={() => setLine("")} keep={() => setLine("")} /></Line>}
-            {trip && <div className="little"><button type="button" onClick={() => { const next = { ...log.profile }; delete next.trip; log.setProfile(next); setLine(""); }}>I’m not going</button><button type="button" onClick={() => { setLine(""); setEditing(false); }}>Done</button></div>}
+            {trip && <div className="little"><button type="button" onClick={() => { log.setProfile({ ...log.profile, trips: trips.filter((one) => one.id !== id) }); close(); }}>I’m not going</button><button type="button" onClick={() => { setLine(""); setEditing(false); }}>Done</button></div>}
           </div>}
           <button type="button" className="pass-button" onClick={() => setShown("card")} aria-label="Your card, to show at the school"><Pass log={log} /></button>
           <ul className="to-do">

@@ -32,7 +32,7 @@
 - ⌚ **Stats** with a dive watch that counts how long you have been on the surface.
 - 📸 **Photos and sharing**: up to three photos with a dive, and any dive as a picture to share.
 - 🎓 **Your training as one line**: courses with their modules, and how deep you can go, with the names of PADI or SSI.
-- 🧳 **Before you go**: a card to show at the dive school, how much weight to ask for, whether you need a refresher, and who you could meet there.
+- 🧳 **Plan a trip**, with only the days and the place. Before you go there is a card to show at the dive school, how much weight to ask for, whether you need a refresher, and who you could meet there.
 - 📓 **Your old logbook, filled in by an AI**: it reads your screenshots or paper pages, and you check the result before it is added.
 - 🏅 **Medals, badges and levels**, from bronze to diamond, and a few secrets to find. The page of a dive in your logbook shows which ones you earned on it.
 - 🤿 **Works without internet**, so also on a boat.

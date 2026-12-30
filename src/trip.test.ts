@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { cleanDive, cleanGroup, type Dive, type Group } from "./dives";
 import { cleanProfile } from "./settings";
 import { bestOf } from "./training";
-import { countdown, livesAt, pickOf, weightsOf } from "./trip";
+import { ahead, cleanTrips, countdown, justBack, livesAt, pickOf, sayTrip, tripOn, weightsOf, type Trip } from "./trip";
 
 test("counts down in days, weeks and months", () => {
   const said = (to: string) => Object.values(countdown("2026-12-30", to)).join(" ");
@@ -32,7 +32,24 @@ test("the card has your highest certificate", () => {
   expect(bestOf([], [group("rescue"), group("open"), group("specialty"), group("divemaster", "")], "padi")?.course.id).toBe("rescue");
   expect(bestOf([], [group("try")], "padi")).toBeUndefined();
 });
-test("a trip and what you hope for are kept, and nonsense is not", () => {
-  expect(cleanProfile({ trip: { date: "2027-02-14", area: " Philippines " }, hopes: ["Whale shark", "Whale shark", 3, ""] })).toMatchObject({ trip: { date: "2027-02-14", area: "Philippines" }, hopes: ["Whale shark"] });
-  expect(cleanProfile({ trip: { date: "soon" }, hopes: "all" })).not.toHaveProperty("trip");
+const trip = (date: string, until = "", area = "Philippines"): Trip => ({ id: date, date, until, area });
+test("trips are kept in order, and nonsense is not", () => {
+  expect(cleanProfile({ trips: [trip("2027-08-01"), trip("2027-02-14", "2027-02-24", " Philippines "), { id: "x", date: "soon" }, null], hopes: ["Whale shark", "Whale shark", 3, ""] })).toMatchObject({ trips: [{ date: "2027-02-14", until: "2027-02-24", area: "Philippines" }, { date: "2027-08-01" }], hopes: ["Whale shark"] });
+  // An end before the start is no end.
+  expect(cleanTrips([trip("2027-02-14", "2027-02-01")])[0].until).toBe("");
+  expect(cleanProfile({ trips: "all" })).not.toHaveProperty("trips");
+});
+test("knows whether a trip is coming, going on or over", () => {
+  const trips = [trip("2027-02-14", "2027-02-24"), trip("2027-08-01", "", "Malta")];
+  expect(ahead(trips, "2027-02-20")).toHaveLength(2);
+  expect(ahead(trips, "2027-02-25").map((one) => one.area)).toEqual(["Malta"]);
+  expect(tripOn(trips, "2027-02-24")?.area).toBe("Philippines");
+  expect(tripOn(trips, "2027-02-25")).toBeUndefined();
+  expect([sayTrip(trips[0], "2027-01-03"), sayTrip(trips[0], "2027-02-16"), sayTrip(trips[1], "2027-08-01")]).toEqual(["6 weeks until Philippines", "Philippines, day 3 of 11", "Malta today"]);
+});
+test("asks for your dives when you are back, until there is one", () => {
+  const trips = [trip("2027-02-14", "2027-02-24")], dive = cleanDive({ id: "a", date: "2027-02-15", made: 1 }) as Dive;
+  expect(justBack(trips, "2027-02-26", [])?.area).toBe("Philippines");
+  expect(justBack(trips, "2027-02-26", [dive])).toBeUndefined();
+  expect(justBack(trips, "2027-04-01", [])).toBeUndefined();
 });

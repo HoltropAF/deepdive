@@ -1,3 +1,4 @@
+import { cleanTrips } from "./trip";
 import { useEffect, useRef, useState } from "react";
 import { Compass } from "./components/Compass";
 import { Icon, type IconName } from "./components/Icon";
@@ -9,7 +10,7 @@ import { read } from "./storage";
 import { BeforeYouGo } from "./screens/BeforeYouGo";
 import { DiveSheet } from "./screens/DiveSheet";
 import { DiveStory } from "./screens/DiveStory";
-import { GroupForm } from "./screens/GroupForm";
+import { GroupForm, newId } from "./screens/GroupForm";
 import { GroupSheet } from "./screens/GroupSheet";
 import { Home } from "./screens/Home";
 import { Logs } from "./screens/Logs";
@@ -65,7 +66,13 @@ export function App() {
     }, 800);
   };
 
-  const [going, setGoing] = useState(false);
+  const [going, setGoing] = useState("");
+  // Without an id it is a new trip. From the form it already has a day, and maybe a place.
+  const plan = (id = "", start?: { date: string; area: string }) => {
+    const next = id || newId();
+    if (start) log.setProfile({ ...log.profile, trips: cleanTrips([...(log.profile.trips || []), { id: next, until: "", ...start }]) });
+    setGoing(next);
+  };
   const openDive = (dive: Dive) => setOpenId(dive.id);
   const add = () => setForm({});
   // Settings has the choice: the whole dive again, or straight into your logbook.
@@ -73,8 +80,8 @@ export function App() {
   return (
     <main className="shell">
       <div className="sea" aria-hidden="true"><i className="rays" /><i className="rays two" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
-      {tab === "home" && <Home log={log} add={add} open={openDive} plan={() => setGoing(true)} />}
-      {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={() => setGoing(true)} />}
+      {tab === "home" && <Home log={log} add={add} open={openDive} plan={plan} />}
+      {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={plan} />}
       {tab === "wildlife" && <Library log={log} open={openDive} openGroup={setGroupId} />}
       {tab === "stats" && <Stats log={log} open={openDive} />}
       {tab === "settings" && <Settings log={log} sync={sync} />}
@@ -89,11 +96,11 @@ export function App() {
               onPointerDown={hold} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo} onContextMenu={(event) => event.preventDefault()}><Compass /></button>)}
       </nav>
 
-      {going && <BeforeYouGo log={log} close={() => setGoing(false)} open={(dive) => { setGoing(false); openDive(dive); }} />}
+      {going && <BeforeYouGo key={going} log={log} id={going} close={() => setGoing("")} open={(dive) => { setGoing(""); openDive(dive); }} />}
       {group && <GroupSheet log={log} group={group} close={() => setGroupId("")} open={openDive} add={() => setForm({ group: group.id })} edit={() => setGroupForm({ group })} />}
       {groupForm && <GroupForm log={log} group={groupForm.group} course={groupForm.course} close={() => setGroupForm(null)} saved={(id) => { setGroupForm(null); setGroupId(id); }} />}
       {open && <OneDive key={open.id} log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} />}
-      {form && <DiveForm log={log} dive={form.dive} group={form.group} remove={form.dive && (() => { setForm(null); log.remove(form.dive!); })} close={() => setForm(null)} saved={(id) => { setForm(null); setOpenId(id); }} />}
+      {form && <DiveForm log={log} plan={(start) => { setForm(null); plan("", start); }} dive={form.dive} group={form.group} remove={form.dive && (() => { setForm(null); log.remove(form.dive!); })} close={() => setForm(null)} saved={(id) => { setForm(null); setOpenId(id); }} />}
       {log.party && <Party key={log.party.id} party={log.party} done={log.endParty} />}
       {log.toast && <div className="toast" role="status"><p>{log.toast.text}</p>{log.toast.undo && <button type="button" onClick={() => { const { undo } = log.toast!; log.hush(); undo!(); }}>Undo</button>}</div>}
     </main>

@@ -3,8 +3,9 @@ import { DiveCard, Search } from "../components/Bits";
 import { Icon } from "../components/Icon";
 import { Stamp } from "../components/Stamp";
 import { Stairs } from "../components/Water";
-import { spellSpan, type Dive, type Group } from "../dives";
+import { spellSpan, today, type Dive, type Group } from "../dives";
 import { plain } from "../names";
+import { ahead, lastDay, sayTrip } from "../trip";
 import type { Log } from "../useLog";
 import { Scene } from "../scenes/Scene";
 import { hasLights, highlight, placeOf } from "../scenes/places";
@@ -33,7 +34,7 @@ function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log
 }
 
 type View = "sets" | "all" | "training" | "calendar";
-export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string) => void; plan: () => void }) {
+export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string) => void; plan: (id?: string) => void }) {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   // The calendar is only there for who switched it on in Settings.
@@ -63,6 +64,10 @@ export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: {
       {view === "calendar" && list.length > 0 && <DiveCalendar log={log} dives={list} open={open} />}
       {view === "training" && !wanted && <Training log={log} open={open} openGroup={openGroup} newCourse={newCourse} plan={plan} />}
       {view === "sets" && <>
+      {!wanted && <div className="coming">
+        {ahead(log.profile.trips, today()).map((trip) => <button type="button" key={trip.id} onClick={() => plan(trip.id)}><Icon name="trip" size={22} /><span><b>{trip.area.split(",")[0] || "Going diving"}</b><small>{spellSpan(trip.date, lastDay(trip))}</small></span><em>{trip.date > today() ? sayTrip({ ...trip, area: "" }, today()).replace(" until you go diving", "") : "now"} ›</em></button>)}
+        <button type="button" className="new" onClick={() => plan()}><Icon name="plus" size={20} /><span><b>Plan a trip</b></span></button>
+      </div>}
       {!wanted && empty.length > 0 && <div className="dive-list first">{empty.map(({ group }) => <GroupCard key={group.id} log={log} group={group} dives={[]} startOpen={false} open={open} openGroup={openGroup} />)}</div>}
       {years.map((year) => {
         const those = list.filter((dive) => dive.date.startsWith(year));

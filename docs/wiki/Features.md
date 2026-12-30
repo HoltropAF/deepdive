@@ -106,14 +106,16 @@ The numbers stay in your own log and are never in a picture you share. Rules cha
   <br><i>Before you go, the card to show, and who you could meet</i>
 </p>
 
-Fill in when and where you go diving next: tap the card in **Training**, and then **Going diving on**. Home counts down with you **(1)**, and the rest comes from your own dives.
+Going somewhere to dive? Tap **Plan a trip** in **Trips**, and fill in the days and the place. That's all: the dives come later, once you've made them. If you pick a day in the future in **Log a dive**, it becomes a trip too. You can plan more than one, and Home counts down to the first **(1)**. The rest comes from your own dives.
 
 - **Your card** **(2)** has your certificate, how many dives you made, how deep, and when the last one was. Tap it for a bright page to show at the dive school, also without internet. The small card in **Training** opens it any time. It's your own overview, so a school can still ask for the official one.
 - **A refresher** **(3)**: whether you need one by then.
 - **How much weight** **(4)** you had last time, for every suit you wore. It's a place to start, so do a weight check.
 - **Who you could meet** **(5)** are animals that live around there and that you haven't met yet. Tap a heart for the ones you hope for, and it's a little party when you log one.
 
-The day passes, and it's gone by itself. Your trip and your card stay in your own log.
+**On your trip** Home says which day it is, and a new dive already has the place filled in. Say yes to **Part of your trip** at the first one, and it becomes a trip in your logs. The next dives go along by themselves. Are you back and is there nothing logged yet? Then Home asks for your dives for two more weeks.
+
+A planned trip doesn't count for your stats, your badges or your card. It stays in your own log.
 
 ### A dive, long or short
 

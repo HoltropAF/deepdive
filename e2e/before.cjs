@@ -22,7 +22,7 @@ module.exports = async function before(browser, address, ok, errors) {
   const go = p.locator(".before");
   const day = await p.evaluate(() => { const soon = new Date(Date.now() + 42 * 864e5); return soon.toISOString().slice(0, 10); });
   await go.locator("[data-line=when] > button").click();
-  await p.getByLabel("Day you go").fill(day);
+  await p.getByLabel("First day").fill(day);
   await go.locator("[data-line=where] > button").click();
   await p.getByLabel("Where", { exact: true }).fill("philip");
   await go.locator(".option").getByText("Philippines", { exact: true }).click();
@@ -58,11 +58,41 @@ module.exports = async function before(browser, address, ok, errors) {
   ok("and leaves the list", await p.evaluate(() => !JSON.parse(localStorage.getItem("dd-profile")).hopes));
   while (await p.locator(".party").count()) { await p.locator(".party").click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(80); }
   await p.keyboard.press("Escape");
+
+  // A second one, from the form: that day is still to come.
+  await nav("Logs");
+  await p.getByRole("tab", { name: "Trips", exact: true }).click();
+  ok("a trip that comes stands on top", await p.locator(".coming").getByText("Philippines").isVisible());
+  const later = (days) => p.evaluate((many) => new Date(Date.now() + many * 864e5).toISOString().slice(0, 10), days);
+  await p.getByLabel("Log a dive").click();
+  await p.locator("[data-line=date] > button").click();
+  await p.getByLabel("Date", { exact: true }).fill(await later(90));
+  ok("a day in the future is a plan", await p.getByText("That day is still to come.").isVisible());
+  await p.locator(".hint-row .yes").click();
+  ok("and takes the day along", !(await go.locator("[data-line=when]").innerText()).includes("add"));
+  await p.getByLabel("Close").last().click();
+  ok("two trips to come", (await p.locator(".coming button:not(.new)").count()) === 2);
+
+  // On the way: the first dive makes it a trip in your logs, and the next one goes along.
+  await p.evaluate(([from, until]) => { const me = JSON.parse(localStorage.getItem("dd-profile")); me.trips = [{ id: "now", date: from, until, area: "Malta" }]; localStorage.setItem("dd-profile", JSON.stringify(me)); }, [await later(-2), await later(5)]);
+  await p.reload();
+  await p.locator(".home-button").click();
+  ok("Home knows which day it is", await p.locator(".go-strip").getByText("Malta, day 3 of 8").isVisible());
+  const log = async (site) => { await p.getByText("Log a dive").click(); await p.getByLabel("Dive site").fill(site); };
+  const done = async () => { await p.getByText("Log this dive").click(); await p.locator(".log-page").first().waitFor(); while (await p.locator(".party").count()) { await p.locator(".party").click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(80); } await p.keyboard.press("Escape"); };
+  await log("Blue hole");
+  ok("the place is filled in", (await p.locator("[data-line=area]").innerText()).includes("Malta"));
+  await p.locator(".hint-row").filter({ hasText: "Part of your trip" }).getByText("Yes").click();
+  await done();
+  await log("The arch");
+  ok("the next dive goes along by itself", (await p.locator("[data-line=group]").innerText()).includes("Malta 20"));
+  await done();
+  ok("both are in one trip", await p.evaluate(() => { const [dives, groups] = ["dd-dives", "dd-groups"].map((key) => JSON.parse(localStorage.getItem(key))); const trip = groups.find((one) => one.name.startsWith("Malta")); return dives.filter((one) => one.group === trip.id).length === 2; }));
+
   await p.locator(".home-button").click();
   await p.locator(".go-strip").click();
   await p.getByLabel("Change the day or the place").click();
   await go.getByText("I’m not going").click();
-  await p.keyboard.press("Escape");
   ok("a trip can go", (await p.locator(".go-strip").count()) === 0);
   await c.close();
 };
