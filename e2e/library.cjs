@@ -119,6 +119,16 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".library-card").getByText("Delete").click();
   ok("and go again", !(await names()).includes("Robin"));
 
+  const mood = () => p.evaluate(() => document.documentElement.dataset.mood);
+  await p.locator(".bottom-nav").getByText("Settings").click();
+  await p.getByRole("tab", { name: "Look" }).click();
+  const evening = await mood();
+  await p.getByText("Light in the water").click();
+  await p.getByRole("radio", { name: "Deeper per tab" }).click();
+  const deeper = await mood();
+  await p.locator(".bottom-nav").getByText("Library").click();
+  await tab("Gear");
+  ok("every page has its own light, or it gets deeper with every tab", evening === "evening" && /^deep[12]$/.test(deeper) && (await mood()) === "deep3");
   await tab("Schools");
   await swipe(320, 80);
   const next = await at("Buddies");

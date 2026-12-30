@@ -4,6 +4,7 @@ import { Curve, Threatened } from "../components/MoreStats";
 import { Air, Fold, QuietLines, Sea } from "../components/Numbers";
 import type { Dive } from "../dives";
 import { factsOf } from "../facts";
+import { useDepth } from "../light";
 import type { Log } from "../useLog";
 import { knownAnimals } from "../wildlife";
 import { useTabSwipe } from "../components/useTabSwipe";
@@ -31,6 +32,7 @@ export function Stats({ log, open }: { log: Log; open: (dive: Dive) => void }) {
   const [page, setPage] = useState<(typeof pages)[number]>("Overall");
   const { dives, animals } = log;
   const turn = (next: (typeof pages)[number]) => { setPage(next); window.scrollTo(0, 0); };
+  useDepth(pages.indexOf(page), pages.length);
   const swipe = useTabSwipe((by) => { const next = pages[pages.indexOf(page) + by]; if (next) turn(next); });
   return (
     <section className="page stats" {...swipe}>

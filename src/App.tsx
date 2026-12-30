@@ -1,3 +1,4 @@
+import { useLight } from "./light";
 import { cleanTrips } from "./trip";
 import { useEffect, useRef, useState } from "react";
 import { Compass } from "./components/Compass";
@@ -46,6 +47,7 @@ export function App() {
     setTab(next);
     window.scrollTo(0, 0);
   };
+  useLight(tab);
   useEffect(() => listenForBack((event) => { setTab((event.state as { ddTab?: Tab } | null)?.ddTab || "home"); window.scrollTo(0, 0); }), []);
 
   // A secret, as in SideQuest: hold the Home button, and the compass takes you back to an earlier dive.

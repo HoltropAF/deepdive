@@ -257,7 +257,7 @@ None of them asks you to go deeper or stay longer. That's on purpose.
   <br><i>Three of the six colours, in light</i>
 </p>
 
-Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. Does all the movement bother you? Switch **Movement** off, and everything is calm. deepdive also listens to the setting of your phone.
+Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. With **Light in the water** you choose what the water behind the pages goes by: every page its own, a little deeper with every tab, or the time of day. Does all the movement bother you? Switch **Movement** off, and everything is calm. deepdive also listens to the setting of your phone.
 
 **Profile** holds your name, your certificate, your birthday and the dives you made before. **General** has a search bar for all settings. **What's new**, at the top, tells what changed.
 

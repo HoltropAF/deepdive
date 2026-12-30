@@ -7,6 +7,7 @@ import { spellSpan, today, type Dive, type Group } from "../dives";
 import { useTabSwipe } from "../components/useTabSwipe";
 import { plain } from "../names";
 import { ahead, lastDay, sayTrip } from "../trip";
+import { useDepth } from "../light";
 import type { Log } from "../useLog";
 import { Scene } from "../scenes/Scene";
 import { hasLights, highlight, placeOf } from "../scenes/places";
@@ -45,6 +46,7 @@ export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: {
   const [picked, setPicked] = useState<Picked>({});
   const look = (next: typeof view) => { setView(next); write("dd-logs", next); window.scrollTo(0, 0); };
   const views = ([["sets", "Trips"], ["all", "All dives"], ["training", "Training"], ["calendar", "Calendar"]] as const).filter(([id]) => id !== "calendar" || calendar);
+  useDepth(views.findIndex(([id]) => id === view), views.length);
   const swipe = useTabSwipe((by) => { const next = views[views.findIndex(([id]) => id === view) + by]; if (next) look(next[0]); });
   const wanted = query.trim().toLowerCase();
   const list = log.dives.filter((dive) => !wanted || [dive.place, dive.school, dive.area, dive.buddy, dive.note, dive.gear, dive.module, log.groups.find((group) => group.id === dive.group)?.name, dive.night && "night dive", ...dive.animals, ...dive.skills].join(" ").toLowerCase().includes(wanted));

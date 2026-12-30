@@ -15,6 +15,7 @@ import { facesOf } from "../faces";
 import { friendsOf, shelf, type Shelved } from "../library";
 import { scenes, scenesOf } from "../scenery";
 import { read, write } from "../storage";
+import { useDepth } from "../light";
 import type { Log } from "../useLog";
 import { CardSheet } from "./CardSheet";
 import { Wildlife } from "./Wildlife";
@@ -26,6 +27,7 @@ const dived = (one: Shelved) => (one.dives.length ? `${one.dives.length} ${one.d
 export function Library({ log, open }: { log: Log; open: (dive: Dive) => void }) {
   const [page, setPageState] = useState(() => { const last = read<Page>("dd-library", "Wildlife"); return pages.includes(last) ? last : "Wildlife"; });
   const setPage = (next: Page) => { setPageState(next); write("dd-library", next); window.scrollTo(0, 0); };
+  useDepth(pages.indexOf(page), pages.length);
   const swipe = useTabSwipe((by) => { const next = pages[pages.indexOf(page) + by]; if (next) setPage(next); });
   const [chosen, setChosen] = useState<{ kind: CardKind; id: string }>();
   const [adding, setAdding] = useState<{ kind: "school" | "buddy"; name: string }>();
