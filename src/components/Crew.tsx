@@ -18,3 +18,15 @@ export function Crew({ people, lookOf, choose }: { people: Shelved[]; lookOf: (o
     );
   })}</div>;
 }
+// All of them in one line. The last part opens who you only met along the way.
+export function CrewBar({ people, show }: { people: Shelved[]; show: () => void }) {
+  const [own, passing] = [people.filter((one) => !one.passing), people.filter((one) => one.passing)];
+  const together = new Set(own.flatMap((one) => one.dives)).size, met = passing.reduce((sum, one) => sum + Math.max(1, one.dives.length), 0);
+  return (
+    <div className="crew-bar">
+      <span><b>{own.length}</b>{own.length === 1 ? "buddy" : "buddies"}</span>
+      <span><b>{together}</b>{together === 1 ? "dive together" : "dives together"}</span>
+      {met > 0 && <button type="button" onClick={show}><b>{met}</b><span>met along the way ›</span></button>}
+    </div>
+  );
+}

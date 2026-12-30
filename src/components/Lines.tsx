@@ -67,11 +67,12 @@ export function People({ value, known, onChange, close }: { value: string; known
   const { names, guess } = offers(typed, own.filter((name) => !typed || !has(name)));
   const isNew = typed.trim() && !own.some((name) => plain(name) === plain(typed));
   return <>
-    <input aria-label="Buddy" value={typed} onChange={(event) => put(chosen, event.target.value)} placeholder="Type a name, or pick them" autoFocus autoComplete="off" />
+    <input aria-label="Buddy" value={typed} onChange={(event) => put(chosen, event.target.value)} placeholder="Tick everyone, or type a name" autoFocus autoComplete="off" />
     {guess && <p className="guess">Did you mean</p>}
-    {[...new Set([...(typed ? [] : chosen.filter((name) => !nobodies.includes(name))), ...names])].map((name) => <button type="button" className="option" key={name} aria-pressed={has(name)} onClick={() => toggle(name)}><Icon name="buddy" size={20} />{name}</button>)}
-    {isNew && <button type="button" className="option new" onClick={() => { put([...chosen, typed.trim()]); close(); }}><Icon name="plus" size={18} />{guess ? "No, it is" : "New:"} “{typed.trim()}”</button>}
-    {!typed && nobodies.map((name) => <button type="button" className="option" key={name} aria-pressed={has(name)} onClick={() => toggle(name)}><Icon name={name === "A group" ? "buddy" : "other"} size={20} />{name}</button>)}
+    {[...new Set([...(typed ? [] : chosen.filter((name) => !nobodies.includes(name))), ...names])].map((name) => <button type="button" className="option" key={name} aria-pressed={has(name)} onClick={() => toggle(name)}><Icon name="buddy" size={20} />{name}<i className="tick" aria-hidden="true" /></button>)}
+    {isNew && <button type="button" className="option new" onClick={() => put([...chosen, typed.trim()])}><Icon name="plus" size={18} />{guess ? "No, it is" : "New:"} “{typed.trim()}”</button>}
+    {!typed && nobodies.map((name) => <button type="button" className="option" key={name} aria-pressed={has(name)} onClick={() => toggle(name)}><Icon name={name === "A group" ? "buddy" : "other"} size={20} />{name}<i className="tick" aria-hidden="true" /></button>)}
+    <button type="button" className="primary done" onClick={close}>{chosen.length > 1 ? `Done, ${chosen.length} together` : "Done"}</button>
   </>;
 }
 

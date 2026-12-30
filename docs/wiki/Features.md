@@ -183,7 +183,7 @@ It does what the real one might do. The pufferfish puffs up, the octopus leaves 
 <p align="center">
   <img src="images/library-schools.png" align="top" width="32%" alt="Schools: 1 search, 2 filter and sort, 3 add one">
   <img src="images/library-school.png" align="top" width="32%" alt="A dive school: 1 what your dives say, 2 your own notes">
-  <img src="images/library-buddies.png" align="top" width="32%" alt="Buddies: 1 your buddies, 2 who you met along the way">
+  <img src="images/library-buddies.png" align="top" width="32%" alt="Buddies: 1 who you met along the way, 2 your buddies">
   <br><i>Your dive schools, one of them up close, and your buddies</i>
 </p>
 
@@ -193,7 +193,9 @@ Every school has its own jetty, with the country on the sign, the course you did
 
 Your buddies are each in the water, with how often and where you dived together and who you met. Tap one for everything about your dives together. With **Your own photo** you put a picture of the two of you there instead: one from your dives together, or another one from your device. No two buddies get the same face by themselves, and a face you chose stays.
 
-You don't always know who you dive with. When you log a dive, choose **Someone I don't know** or **A group**. They come under **Met along the way** **(2)**, below your own buddies, and with a switch on their page you can put anyone there you only dived with once.
+Were there more of you? When you log a dive, open **Buddy**, tick everyone who came along and tap **Done**. The dive counts for each of them.
+
+You don't always know who you dive with. When you log a dive, choose **Someone I don't know** or **A group**. They come under **met along the way** in the bar at the top **(1)**: tap it to see them. With a switch on their page you can put anyone there you only dived with once.
 
 With the **+** **(3)** you add a school or a buddy before your first dive together.
 

@@ -44,8 +44,13 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".toast").waitFor({ state: "detached", timeout: 9000 });
 
   await tab("Buddies");
-  ok("two buddies on one dive are two people", (await names()).join(", ") === "Sam, Noor, A group");
-  ok("a group is somebody you met along the way", await p.getByText("Met along the way").isVisible());
+  ok("two buddies on one dive are two people", (await names()).join(", ") === "Sam, Noor");
+  await p.locator(".crew-bar button").click();
+  ok("a group is somebody you met along the way", (await p.locator(".tiles.small b").allInnerTexts()).join() === "A group");
+  await p.keyboard.press("Escape");
+  await p.getByLabel("Find a buddy").fill("group");
+  ok("and searching finds them too", (await names()).join() === "A group");
+  await p.getByLabel("Find a buddy").fill("");
   await p.locator(".crew").getByText("Noor").click();
   const face = () => p.locator(".face svg").innerHTML();
   const own = await face();
@@ -75,7 +80,9 @@ module.exports = async function library(browser, address, ok, errors) {
   ok("and it can go again", await p.getByLabel("Another look").isVisible());
   await p.getByRole("switch", { name: "Only met along the way" }).click();
   await p.keyboard.press("Escape");
-  ok("someone you met once can go there too", (await p.locator(".tiles.small b").allInnerTexts()).includes("Noor"));
+  await p.locator(".crew-bar button").click();
+  ok("someone you met once can go there too", (await p.locator(".tiles.small b").allInnerTexts()).includes("Noor") && !(await p.locator(".crew b").allInnerTexts()).includes("Noor"));
+  await p.keyboard.press("Escape");
   await p.getByLabel("Add a buddy").click();
   await p.locator(".pop-card").getByLabel("Name").fill("Robin");
   await p.locator(".pop-card").getByText("Add", { exact: true }).click();
@@ -93,6 +100,11 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator("[data-line=buddy] > button").click();
   await p.locator(".menu").getByText("Sam", { exact: true }).click();
   await p.locator(".menu").getByText("Someone I don’t know").click();
+  await p.locator(".menu").getByLabel("Buddy").fill("Zoe");
+  await p.locator(".menu .option.new").click();
+  await p.locator(".menu").getByText("Zoe", { exact: true }).click();
+  await p.locator(".menu").getByText("Done, 2 together").click();
+  ok("you tick everyone, and then you are done", !(await p.locator(".menu").count()));
   ok("a dive can have a buddy and a stranger", (await p.locator("[data-line=buddy] > button").getAttribute("aria-label")) === "Buddy: Sam, Someone I don’t know");
   await c.close();
 };
