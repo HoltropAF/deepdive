@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import puffer from "../assets/logo/puffer.svg?url";
 import { earnedOn, medalsOf, metals } from "../badges";
 import { byDate, spellDate, spellTime, titleOf, type Dive, type Group } from "../dives";
-import { foundOn, inPicture, spellNth, type Found } from "../found";
+import { foundOn, highlights, inPicture, spellNth, type Found } from "../found";
 import { usePhotos } from "../photos";
 import { plain } from "../names";
 import { backdropOf, hasLights, placeOf } from "../scenes/places";
@@ -48,11 +48,13 @@ const tabs = [["found", "Found"], ["medal", "Badges"], ["stamp", "Stamps"]] as c
 // Your logbook lies on the table and opens when you get there. The tabs on its side turn the page, and so does a swipe.
 export function LogPage({ log, dive, edit, open }: { log: Log; dive: Dive; edit: () => void; open: (animal: string) => void }) {
   const { group, place, patches, next } = pageOf(log, dive);
-  const [page, setPage] = useState(0);
+  // The page you are on, and the one that is still turning.
+  const [{ page, from }, setAt] = useState<{ page: number; from?: number }>({ page: 0 });
+  const turn = (to: (now: number) => number) => setAt((now) => { const next = Math.min(2, Math.max(0, to(now.page))); return next === now.page ? now : { page: next, from: moves() ? now.page : undefined }; });
   const [all, setAll] = useState(false);
   const [shut, setShut] = useState(moves);
   const book = useRef<HTMLDivElement>(null);
-  const swipe = useTabSwipe((by) => setPage((now) => Math.min(2, Math.max(0, now + by))));
+  const swipe = useTabSwipe((by) => turn((now) => now + by));
   useEffect(() => {
     if (!shut || !book.current) return;
     let wait = 0;
@@ -62,36 +64,41 @@ export function LogPage({ log, dive, edit, open }: { log: Log; dive: Dive; edit:
   }, [shut]);
   const photos = usePhotos(dive.photos);
   const found = foundOn(log.dives, dive, log.sightings, log.groups);
+  const six = highlights(found);
   const number = log.numbers.get(dive.id);
   const mates = log.dives.filter((one) => one.group === group?.id).sort(byDate);
   const others = stampsOf(log.dives).filter((one) => group || one.area !== place?.area);
   const stamp = group ? <Stamp group={group} dives={mates} /> : place && <PlaceStamp {...place} />;
-  return (
-    <div className="log-book" ref={book} data-shut={shut || undefined} {...swipe}>
-      <div className="book-tabs" role="tablist" aria-label="Pages of your logbook">{tabs.map(([icon, name], index) => <button type="button" role="tab" key={name} aria-selected={page === index} onClick={() => setPage(index)}><Icon name={icon} size={17} />{name}</button>)}</div>
-      <div className="log-page" role="tabpanel" aria-label={tabs[page][1]} key={page}>
-        {page === 0 && <>
+  const leaf = (shown: number) => (
+      <>
+        {shown === 0 && <>
           <p>{number && <b>Dive {number}</b>}<span>{titleOf(dive)}</span><small>{spellDate(dive.date)}</small></p>
           {stamp}
-          <Line dive={dive} most={Math.max(...log.dives.map((one) => one.depth || 0))} found={found} group={group} />
-          {found.length > 0 && <div className="page-found">{found.slice(0, all || found.length < 8 ? undefined : 6).map(({ name, latin, species, time }) => (
-            <button type="button" key={name} onClick={() => open(name)}><Animal name={name} /><span><b>{name}</b>{latin && (species ? <i>{latin}</i> : <small>{latin}</small>)}</span>{time === 1 ? <strong>new</strong> : time && <small>{spellNth(time)}</small>}</button>
-          ))}{!all && found.length > 7 && <button type="button" className="rest" onClick={() => setAll(true)}>And {found.length - 6} more</button>}</div>}
+          <Line dive={dive} most={Math.max(...log.dives.map((one) => one.depth || 0))} found={six} group={group} />
+          {found.length > 0 && <div className="page-found">{(all ? [...six, ...found.filter((one) => !six.some((other) => other.name === one.name)).map((one) => ({ ...one, why: one.time === 1 ? "First time" : one.time ? spellNth(one.time) : "" }))] : six).map(({ name, latin, species, time, why }) => (
+            <button type="button" key={name} onClick={() => open(name)}><Animal name={name} /><span><b>{name}</b>{latin && (species ? <i>{latin}</i> : <small>{latin}</small>)}</span><span className="why">{time === 1 && <strong>new</strong>}{why && why !== "First time" && <small>{why}</small>}</span></button>
+          ))}{found.length > six.length && <button type="button" className="rest" onClick={() => setAll(!all)}>{all ? "Only the highlights" : `All ${found.length} animals`}</button>}</div>}
           {photos.length > 0 && <div className="page-photos">{photos.map((photo) => <span className="taped" key={photo.data}><img src={photo.data} alt="" /></span>)}</div>}
           {!dive.note && <button type="button" className="page-room" onClick={edit}>Room for your story. Tap to write…</button>}
         </>}
-        {page === 1 && <>
+        {shown === 1 && <>
           <h3>{patches.length ? "Earned on this dive" : "No badges on this dive"}</h3>
           {patches.length > 0 && <ul className="patches">{patches.map(({ name, animal, under, how }) => <li key={name} data-metal={under}><span><Animal name={animal} /></span><div><b>{name}</b><small>{how}</small>{under && <small><strong>{under}</strong></small>}</div></li>)}</ul>}
           {next && <p className="page-next">Next one up: <b>{next.left} more {next.unit[next.left === 1 ? 0 : 1]}</b> for {metals[next.at + 1].toLowerCase()} in {next.name.toLowerCase()}.</p>}
         </>}
-        {page === 2 && <>
+        {shown === 2 && <>
           <h3>{group?.name || place?.area || "No stamp yet"}</h3>
           <small className="under">{group ? `Dive ${mates.findIndex((one) => one.id === dive.id) + 1} of ${mates.length} ${group.kind === "course" ? "on this course" : group.kind === "trip" ? "on this trip" : "with this school"}` : place ? `${place.count} ${place.count === 1 ? "dive" : "dives"} here so far` : "Fill in the country or area, and this dive gets its stamp."}</small>
           {stamp && <div className="big-stamp">{stamp}</div>}
           {others.length > 0 && <><h4>{group || !place ? "Where you dived" : "Where else you dived"}</h4><div className="more-stamps">{others.map((one) => <PlaceStamp key={one.area} {...one} />)}</div></>}
         </>}
-      </div>
+      </>
+  );
+  return (
+    <div className="log-book" ref={book} data-shut={shut || undefined} {...swipe}>
+      <div className="book-tabs" role="tablist" aria-label="Pages of your logbook">{tabs.map(([icon, name], index) => <button type="button" role="tab" key={name} aria-selected={page === index} onClick={() => turn(() => index)}><Icon name={icon} size={17} />{name}</button>)}</div>
+      <div className="log-page" role="tabpanel" aria-label={tabs[page][1]}>{leaf(from !== undefined && from > page ? from : page)}</div>
+      {from !== undefined && <div className="log-page turning" key={`${from} ${page}`} data-back={from > page || undefined} aria-hidden="true" inert onAnimationEnd={() => setAt({ page })}>{leaf(Math.min(from, page))}</div>}
       <button type="button" className="cover" aria-hidden={!shut} tabIndex={shut ? 0 : -1} onClick={() => setShut(false)}><img src={puffer} alt="" /><b>Logbook</b><span>{titleOf(dive)}<small>{number && `Dive ${number} · `}{spellDate(dive.date)}</small></span></button>
     </div>
   );

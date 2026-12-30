@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { cleanDive, cleanGroup, type Dive, type Group } from "./dives";
-import { foundOn, inPicture, spellNth } from "./found";
+import { foundOn, highlights, inPicture, reach, spellNth, type Found } from "./found";
 import { sighting } from "./sightings";
 
 const dive = (id: string, date: string, animals: string[], group = "") => cleanDive({ id, date, animals, group, made: 1, changed: 1 }) as Dive;
@@ -30,3 +30,21 @@ test("the picture never gets full, and shows who is new first", () => {
   expect(shown[0].name).toBe("Anthias");
   expect(shown.map((one) => one.name)).not.toContain("Ostracod");
 });
+
+const known = (name: string, time?: number): Found => ({ ...foundOn([], dive("x", "2026-01-01", [name]), [], [])[0], time });
+test("reads how big a kind gets", () => {
+  expect(reach("Clownfish")).toBe(11);
+  expect(reach("Stingray")).toBe(150);
+  expect(reach("My own fish")).toBeUndefined();
+});
+test("six highlights, each for its own reason", () => {
+  const list = [known("Clownfish", 1), known("Green turtle", 5), known("Hawksbill turtle", 3), known("Octopus", 2), known("Parrotfish", 8), known("Anthias", 7), known("Stingray", 4), known("Moray eel", 4)];
+  const picked = highlights(list);
+  expect(picked.map((one) => [one.name, one.why])).toEqual([["Clownfish", "First time"], ["Hawksbill turtle", "Critically endangered"], ["Octopus", "Rare for you, 2nd time"], ["Moray eel", "Biggest"], ["Parrotfish", "Old friend, 8th time"], ["Stingray", "4th time"]]);
+});
+test("with six or fewer everyone is in it, once", () => {
+  const names = ["Octopus", "Lobster", "My own fish"];
+  expect(highlights(names.map((name) => known(name, 1))).map((one) => one.name).sort()).toEqual([...names].sort());
+  expect(highlights([])).toEqual([]);
+});
+test("without a number it says nothing about how often", () => expect(highlights([known("Anthias")])[0].why).toBe(""));

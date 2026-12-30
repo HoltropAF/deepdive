@@ -25,14 +25,16 @@ module.exports = async function story(browser, address, ok, errors) {
   ok("your story is in it", await p.locator(".recap .told").getByText("Nemo said hello.").isVisible());
   const turn = (name) => p.locator(".book-tabs").getByRole("tab", { name }).click();
   await turn("Badges");
-  const earned = await p.locator(".log-page .patches").innerText();
+  const earned = await p.locator("[role=tabpanel].log-page .patches").innerText();
   ok("the logbook has a page with the badges of this dive, and how you got them", earned.includes("Found Nemo") && earned.includes("First bubbles") && earned.includes("Meet a clownfish"));
   await turn("Stamps");
-  ok("and a page with stamps", await p.locator(".log-page h3").isVisible());
+  ok("and a page with stamps", await p.locator("[role=tabpanel].log-page h3").isVisible());
   // A swipe to the right turns a page back.
   await p.locator(".log-book").evaluate((book) => { const at = book.getBoundingClientRect(); for (const [type, x] of [["pointerdown", 90], ["pointerup", 230]]) book.querySelector(".log-page").dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: x, clientY: at.top + 100 })); });
   ok("a swipe turns the page", (await p.locator(".book-tabs [aria-selected=true]").innerText()) === "Badges");
   await turn("Found");
+  ok("a new animal says so", await p.locator(".page-found .why").getByText("new").first().isVisible());
+  ok("a turned page is gone when it lies flat", await p.locator(".log-page.turning").waitFor({ state: "detached" }).then(() => true));
   ok("and nothing to fill in", (await p.locator(".recap :is(input,textarea)").count()) === 0);
   await p.locator(".recap .start .deeper").click();
   await p.waitForFunction(() => { const sheet = document.querySelector(".recap"); return Math.abs(sheet.scrollTop - sheet.querySelector(".surface").offsetTop) < 3; });

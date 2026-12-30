@@ -69,7 +69,7 @@ Open a dive and you make it again: from the dive shop to the reef and back up, w
 
 The dive ends with your logbook. It opens by itself, and with the tabs on the side **(1)** or a swipe you turn the page.
 
-- **Found**: a picture of the place, with the line of your dive and the animals where they live. Below it are their scientific names, and **new** next to who you met for the first time. Tap one for its card. Your photos are on this page too.
+- **Found**: a picture of the place, with the line of your dive and the animals where they live. Below it are six highlights, each with its scientific name and why it's there: a first time, critically endangered, rare for you, the biggest, or an old friend. Did you meet more? **All animals** opens the whole list. Tap one for its card. Your photos are on this page too.
 - **Badges**: what you earned on this dive, how you got it, and which one is next.
 - **Stamps**: the stamp of the trip or the country, and everywhere else you dived.
 
