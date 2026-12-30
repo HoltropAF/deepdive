@@ -2,11 +2,10 @@
 import { useState } from "react";
 import { cardId, type CardKind } from "../cards";
 import { Crew, CrewBar } from "../components/Crew";
-import { Tanks } from "../components/MoreStats";
+import { Kits } from "../components/Kits";
 import { Popup } from "../components/Popup";
 import { Harbours } from "../components/Harbour";
 import { Portrait } from "../components/Portraits";
-import { Rack } from "../components/Rack";
 import { SceneArt } from "../components/SceneArt";
 import { Shelf } from "../components/Shelf";
 import { WorldMap } from "../components/WorldMap";
@@ -53,7 +52,11 @@ export function Library({ log, open }: { log: Log; open: (dive: Dive) => void })
       }}</Shelf>}
       {passing && <Popup title="Met along the way" onClose={() => setPassing(false)}><div className="tiles small">{listOf("buddy").filter((item) => item.passing).map((item) => tile(item, () => setPassing(false)))}</div></Popup>}
       {page === "Places" && <Shelf key={page} list={listOf("place")} label="Find a dive site" one="place" more="places" empty="Fill in where you dived, and it appears here and on the map." above={(order) => <WorldMap log={log} sites={listOf("place")} order={order} open={open} choose={choose} />}>{(list) => (list.length < listOf("place").length ? rows(list) : null)}</Shelf>}
-      {page === "Gear" && <Shelf key={page} list={listOf("gear")} label="Find a piece of gear" one="piece" more="pieces" empty="Fill in your suit, tank or weights when you log a dive." above={<><Rack dives={log.dives} /><Tanks dives={log.dives} open={open} /><h2 className="next-head">Everything you used</h2></>}>{rows}</Shelf>}
+      {page === "Gear" && <Shelf key={page} list={listOf("gear")} label="Find a piece of gear" one="piece" more="pieces" empty="Fill in your suit, tank or weights when you log a dive." above={<Kits log={log} open={open} />}>{(list) => {
+        // Your weights are on the cards above, so here only when you look for them.
+        const pieces = list.length < listOf("gear").length ? undefined : list.filter((item) => item.sort !== "Weights");
+        return !pieces ? rows(list) : pieces.length > 0 && <><h2 className="next-head">Everything you used</h2><div className="pieces">{pieces.map((item) => <button type="button" key={item.name} onClick={() => choose(item)}><b>{item.name}</b><span>{dived(item)} ›</span></button>)}</div></>;
+      }}</Shelf>}
       {one && <CardSheet scene={one && sceneOf(one)} place={one && places.get(cardId("buddy", one.name))} look={one && faces.get(cardId("buddy", one.name))} key={cardId(one.kind, one.name)} log={log} one={one} close={(id) => setChosen(id ? { kind: one.kind, id } : undefined)} open={(dive) => { setChosen(undefined); open(dive); }} />}
       {adding && <Popup title={adding.kind === "school" ? "Add a dive school" : "Add a buddy"} onClose={() => setAdding(undefined)} className="form"><input aria-label="Name" value={adding.name} maxLength={120} placeholder={adding.kind === "school" ? "One you want to dive with, perhaps" : "Their name"} autoFocus onChange={(event) => setAdding({ ...adding, name: event.target.value })} /><div className="actions"><button type="button" className="plain" onClick={() => setAdding(undefined)}>Cancel</button><button type="button" className="primary" disabled={!adding.name.trim()} onClick={() => { const name = adding.name.trim(); if (log.saveCard({ kind: adding.kind, name, changed: 0 }, true)) { setAdding(undefined); setChosen({ kind: adding.kind, id: cardId(adding.kind, name) }); } }}>Add</button></div></Popup>}
     </section>

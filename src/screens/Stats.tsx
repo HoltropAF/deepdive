@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Foam } from "../components/Foam";
-import { Curve, Records, Threatened } from "../components/MoreStats";
+import { Curve, Records, Tanks, Threatened } from "../components/MoreStats";
 import { countBy, spellDate, titleOf, type Dive } from "../dives";
 import { factsOf } from "../facts";
 import type { Log } from "../useLog";
@@ -74,7 +74,7 @@ export function Stats({ log, open }: { log: Log; open: (dive: Dive) => void }) {
       <header className="head"><h1>Stats</h1></header>
       <div className="line-tabs" role="tablist" aria-label="Stats">{pages.map((name) => <button type="button" role="tab" key={name} aria-selected={page === name} onClick={() => setPage(name)}>{name}</button>)}</div>
       {page === "Badges" ? <Badges log={log} open={open} /> : !dives.length ? <p className="empty">After your first dive there is something to count.</p>
-      : page === "Diving" ? <><Watch log={log} /><Depths dives={dives} open={open} /><Records dives={dives} open={open} />{starts.length > 0 && <Bars title="How you went in" rows={starts} />}{years.length > 1 && <Bars title="Dives a year" rows={years} />}</>
+      : page === "Diving" ? <><Watch log={log} /><Depths dives={dives} open={open} /><Records dives={dives} open={open} /><Tanks dives={dives} open={open} />{starts.length > 0 && <Bars title="How you went in" rows={starts} />}{years.length > 1 && <Bars title="Dives a year" rows={years} />}</>
       : animals.length ? <><Foam log={log} animals={animals} open={open} /><Curve dives={dives} open={open} /><Threatened log={log} open={open} /><Families met={animals.map((one) => one.name)} /></> : <p className="empty">Add animals when you log a dive, and they float in here.</p>}
     </section>
   );

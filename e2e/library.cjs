@@ -112,7 +112,17 @@ module.exports = async function library(browser, address, ok, errors) {
   ok("and go again", !(await names()).includes("Robin"));
 
   await tab("Gear");
-  await p.locator(".row").filter({ hasText: "3 mm" }).last().click();
+  const usual = p.locator(".kits [data-water=any]");
+  ok("your usual kit comes from your dives, and no water is guessed", (await usual.getByText("3 mm suit").isVisible()) && (await p.locator(".kits button").count()) === 1);
+  await usual.click();
+  await p.locator(".kit-card").getByText("Suit", { exact: true }).click();
+  await p.locator(".kit-used .land").first().click();
+  ok("a card opens to everything you used, and its dives", (await p.locator(".kit-used .land-in button").count()) === 2);
+  await p.getByText("Set it yourself").click();
+  await p.locator(".pop-card").getByLabel("Weights").fill("5 kg");
+  await p.locator(".pop-card").getByText("Save").click();
+  ok("and you set the rest yourself", await p.locator(".kits").getByText("5 kg of weight").isVisible());
+  await p.locator(".pieces button").filter({ hasText: "3 mm" }).click();
   ok("gear has a page of its own", await p.locator(".library-card").getByText("2 dives").isVisible());
   await p.keyboard.press("Escape");
 
@@ -126,6 +136,8 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".menu").getByText("Zoe", { exact: true }).click();
   await p.locator(".menu").getByText("Done, 2 together").click();
   ok("you tick everyone, and then you are done", !(await p.locator(".menu").count()));
+  await p.getByText("What you usually have").click();
+  ok("your usual kit goes into a dive with one tap", /5 kg/.test(await p.locator("[data-line=weight] > button").getAttribute("aria-label")));
   ok("a dive can have a buddy and a stranger", (await p.locator("[data-line=buddy] > button").getAttribute("aria-label")) === "Buddy: Sam, Someone I don’t know");
   await c.close();
 };

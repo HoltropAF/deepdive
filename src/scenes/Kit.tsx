@@ -1,13 +1,10 @@
-// The gear as drawings, for the rack in Stats. Draw <KitPaint /> once in the same svg.
+// The gear as drawings, for Gear in the Library. Draw <KitPaint /> once in the same svg.
 export const KitPaint = () => (
   <defs>
     <linearGradient id="kit-suit" x2="1"><stop stopColor="#1c3138" /><stop offset=".5" stopColor="#36535c" /><stop offset="1" stopColor="#182b31" /></linearGradient>
     <linearGradient id="kit-aluminium" x2="1"><stop stopColor="#7f9aa2" /><stop offset=".3" stopColor="#e3eef0" /><stop offset=".62" stopColor="#a5bbc1" /><stop offset="1" stopColor="#5d7981" /></linearGradient>
     <linearGradient id="kit-steel" x2="1"><stop stopColor="#3f5861" /><stop offset=".3" stopColor="#92aab2" /><stop offset=".62" stopColor="#5f7a83" /><stop offset="1" stopColor="#2f464e" /></linearGradient>
     <linearGradient id="kit-lead" x2="0" y2="1"><stop stopColor="#8fa3aa" /><stop offset="1" stopColor="#4f666e" /></linearGradient>
-    <linearGradient id="kit-wood" x2="0" y2="1"><stop stopColor="#8d6a50" /><stop offset="1" stopColor="#5c4334" /></linearGradient>
-    <linearGradient id="kit-sky" x2="0" y2="1"><stop stopColor="#163f4b" /><stop offset="1" stopColor="#4d8d99" /></linearGradient>
-    <linearGradient id="kit-sand" x2="0" y2="1"><stop stopColor="#cdb795" /><stop offset="1" stopColor="#7f7159" /></linearGradient>
   </defs>
 );
 
@@ -27,4 +24,3 @@ export const Tank = ({ name = "" }: { name?: string }) => (
 );
 export const Belt = () => <g><path d="M-44-3q44 17 88 0v9q-44 17-88 0z" fill="#22383f" /><rect x="-37" y="-5" width="18" height="20" rx="4" fill="url(#kit-lead)" /><rect x="19" y="-5" width="18" height="20" rx="4" fill="url(#kit-lead)" /><rect x="-9" width="18" height="17" rx="3" fill="#b9cdd2" /><path d="M-4 4h8v9h-8z" fill="#22383f" /></g>;
 export const Mask = () => <g><path d="M-24-9q24-7 48 0 4 14-6 20-9 4-13-4-5-7-10 0-4 8-13 4-10-6-6-20z" fill="#1b3037" /><path d="M-20-6q9-3 17-3v9q-5 1-7 6-4 3-8 1-5-5-2-13zM20-6q-9-3-17-3v9q5 1 7 6 4 3 8 1 5-5 2-13z" fill="#7cc6d0" /><path d="M-16-3l6-2-5 9z" fill="#fff" opacity=".5" /></g>;
-export const Fin = () => <g><path d="M-15-28q7-5 13 0l1 22 5 34q-10 6-21 0l1-34z" fill="#2c7d8a" /><path d="M-10-4l-2 31M-5-4l1 31" stroke="#1b515b" strokeWidth="2" /><path d="M-15-28q7-5 13 0l1 20h-15z" fill="#1d343b" /></g>;

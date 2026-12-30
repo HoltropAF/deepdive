@@ -9,6 +9,7 @@ import { keeps, protect, read, wipe, write } from "./storage";
 import { setAgency } from "./training";
 import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kinds";
 import type { Item, Of } from "./sync";
+import { piecesOf } from "./kits";
 import { dropPhotos, keepPhotos, photoNames, photoOf, wipePhotos } from "./photos";
 import { cardId, mergeCards, peopleOf, type Card, type CardKind } from "./cards";
 import { knownNames, plain, settle, type Named } from "./names";
@@ -212,7 +213,7 @@ export function useLog() {
   const rename = (kind: CardKind, from: string, to: string) => {
     const keys = ({ school: ["school"], buddy: ["buddy"], place: ["place"], gear: ["suit", "tank", "weight", "gear"] } as const)[kind];
     const changed = <T extends Partial<Record<Named, string>> & { suit?: string; changed: number }>(one: T): T => {
-      const next = Object.fromEntries(keys.flatMap((key) => { const old = (one as Record<string, unknown>)[key] as string | undefined; if (!old) return []; const now = kind === "buddy" ? [...new Set(peopleOf(old).map((name) => (plain(name) === plain(from) ? to : name)))].join(", ") : plain(old) === plain(from) ? to : old; return now === old ? [] : [[key, now]]; }));
+      const next = Object.fromEntries(keys.flatMap((key) => { const old = (one as Record<string, unknown>)[key] as string | undefined; if (!old) return []; const now = kind === "buddy" ? [...new Set(peopleOf(old).map((name) => (plain(name) === plain(from) ? to : name)))].join(", ") : key === "gear" ? piecesOf(old).map((name) => (plain(name) === plain(from) ? to : name)).join(", ") : plain(old) === plain(from) ? to : old; return now === old ? [] : [[key, now]]; }));
       return Object.keys(next).length ? { ...one, ...next, changed: Date.now() } : one;
     };
     const [before, groupsBefore, cardsBefore] = [latest.current, latestGroups.current, latestProfile.current.cards];

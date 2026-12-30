@@ -17,6 +17,7 @@ import { MOST_STOPS, type Halt } from "../ascent";
 import { agencyOf, courseOf, modulesOf, isRefresher, trainedOn } from "../training";
 import { cleanGroup, choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
 import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
+import { isEmpty, kitOf, waterOf, waters } from "../kits";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
 import { moves, type Field } from "../settings";
 import { knownAnimals } from "../wildlife";
@@ -91,6 +92,15 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
     if (log.save(next)) saved(next.id);
     saving.current = false;
   };
+
+  // Nothing filled in yet, and a kit for this water? Then it goes in with one tap.
+  const usual = (() => {
+    if (!has("gear") || text.suit || text.tank || text.weight || text.gear) return undefined;
+    const kits = waters.map(([water, name]) => ({ name: water === "any" ? "What you usually have" : `What you usually have in ${name.toLowerCase()}`, water, kit: kitOf(water, log.dives.filter((one) => one.id !== dive?.id), log.profile.kits).fill })).filter(({ kit }) => !isEmpty(kit));
+    // Without a temperature it is the water of your last dive.
+    const here = waterOf({ temp: toNumber(text.temp, "temp") });
+    return kits.find(({ water }) => water === here) || (here === "any" && kits.find(({ water }) => last && water === waterOf(last))) || undefined;
+  })();
 
   const shut = () => setOpen("");
   const line = (id: string, icon: IconName, name: string, value: string, menu: ReactNode) => <Line id={id} icon={icon} name={name} value={value} open={open} setOpen={setOpen}>{menu}</Line>;
@@ -198,6 +208,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
           <Air night={night} entry={text.entry} />
           <h2><em>0 m</em>Back up</h2>
           {(has("gear") || has("air")) && <p className="sub">Your gear and your air</p>}
+          {usual && <button type="button" className="same" onClick={() => setText((now) => ({ ...now, ...usual.kit }))}>{usual.name}</button>}
           <div className="lines-list">
             {has("gear") && <>{line("suit", "suit", "Suit", text.suit, <Options list={suits.map((suit) => ({ value: suit, label: suit }))} value={text.suit} onPick={(value) => { put("suit", value); shut(); }} />)}{typing("tank", "tank", "Tank", "Aluminium, 11 l")}{typing("weight", "weight", "Weights", "6 kg, just right")}{typing("gear", "plus", "Other gear", "Hood, gloves, a torch")}</>}
             {has("air") && <>{number("airIn", "gauge")}{number("airOut", "gauge")}</>}

@@ -2,6 +2,7 @@
 import { spotOf } from "./atlas";
 import { cardId, isPassing, peopleOf, type Card, type CardKind } from "./cards";
 import { countBy, met, type Dive } from "./dives";
+import { piecesOf } from "./kits";
 import { plain, settle } from "./names";
 import { isLight, pictureOf } from "./wildlife";
 
@@ -11,7 +12,7 @@ const namesIn: Record<CardKind, (dive: Dive) => Array<[name: string, sort: strin
   school: (dive) => [[dive.school, ""]],
   buddy: (dive) => peopleOf(dive.buddy).map((name) => [name, ""]),
   place: (dive) => [[dive.place, ""]],
-  gear: (dive) => (Object.keys(gearWords) as Array<keyof typeof gearWords>).map((key) => [dive[key] === "none" ? "" : dive[key], gearWords[key]]),
+  gear: (dive) => (Object.keys(gearWords) as Array<keyof typeof gearWords>).flatMap((key): Array<[string, string]> => (key === "gear" ? piecesOf(dive.gear) : [dive[key] === "none" ? "" : dive[key]]).map((name) => [name, gearWords[key]])),
 };
 const countryOf = (dive: Dive) => spotOf(dive)?.country || dive.area.split(",").pop()!.trim();
 

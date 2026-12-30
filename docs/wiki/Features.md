@@ -205,12 +205,12 @@ With the **+** **(3)** you add a school or a buddy before your first dive togeth
 
 <p align="center">
   <img src="images/library-places.png" align="top" width="32%" alt="Places: the world map, and your countries with their dive sites">
-  <img src="images/library-gear.png" align="top" width="32%" alt="Gear: what you wore and what was left in your tank">
+  <img src="images/library-gear.png" align="top" width="32%" alt="Gear: what you usually have in warm and cold water">
   <img src="images/library-filter.png" align="top" width="32%" alt="Filter and sort: 1 the order, 2 where, 3 your own notes">
   <br><i>The map, your gear, and the filters every shelf has</i>
 </p>
 
-**Places** has a world map with a bubble for each country, and your countries below it. Open one, on the map or in the list, and the map flies there. You see your dive sites, how deep you went, and who you met. **Gear** has what you wore, what was left in your tank, and every piece you used. Each has a page with room for notes, like where to park, or when your regulator needs its service.
+**Places** has a world map with a bubble for each country, and your countries below it. Open one, on the map or in the list, and the map flies there. You see your dive sites, how deep you went, and who you met. **Gear** has what you usually have: your suit, weights, tank and the rest, from your dives. Did you use 3 kg once and 6 kg another time? Then it says 3 to 6 kg. Tap the card for every weight, suit and tank with its dives, and what you wrote behind it, like "too light". There you also set your usual gear yourself, and one tap puts it in a new dive. If you fill in the water temperature, warm, cool and cold water each get their own card. Every place and every piece has a page with room for notes, like where to park, or when your regulator needs its service.
 
 You can search, filter and sort every shelf. Was a name wrong? **Change the name** at the bottom of a page changes it in all your dives. If the new name is already there, the two become one.
 
