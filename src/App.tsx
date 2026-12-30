@@ -6,6 +6,7 @@ import { Visitor } from "./components/Visitor";
 import { listenForBack, pushScreen } from "./components/layers";
 import { DiveForm } from "./screens/DiveForm";
 import { read } from "./storage";
+import { BeforeYouGo } from "./screens/BeforeYouGo";
 import { DiveSheet } from "./screens/DiveSheet";
 import { DiveStory } from "./screens/DiveStory";
 import { GroupForm } from "./screens/GroupForm";
@@ -64,6 +65,7 @@ export function App() {
     }, 800);
   };
 
+  const [going, setGoing] = useState(false);
   const openDive = (dive: Dive) => setOpenId(dive.id);
   const add = () => setForm({});
   // Settings has the choice: the whole dive again, or straight into your logbook.
@@ -71,8 +73,8 @@ export function App() {
   return (
     <main className="shell">
       <div className="sea" aria-hidden="true"><i className="rays" /><i className="rays two" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
-      {tab === "home" && <Home log={log} add={add} open={openDive} />}
-      {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} />}
+      {tab === "home" && <Home log={log} add={add} open={openDive} plan={() => setGoing(true)} />}
+      {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={() => setGoing(true)} />}
       {tab === "wildlife" && <Library log={log} open={openDive} openGroup={setGroupId} />}
       {tab === "stats" && <Stats log={log} open={openDive} />}
       {tab === "settings" && <Settings log={log} sync={sync} />}
@@ -87,6 +89,7 @@ export function App() {
               onPointerDown={hold} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo} onContextMenu={(event) => event.preventDefault()}><Compass /></button>)}
       </nav>
 
+      {going && <BeforeYouGo log={log} close={() => setGoing(false)} open={(dive) => { setGoing(false); openDive(dive); }} />}
       {group && <GroupSheet log={log} group={group} close={() => setGroupId("")} open={openDive} add={() => setForm({ group: group.id })} edit={() => setGroupForm({ group })} />}
       {groupForm && <GroupForm log={log} group={groupForm.group} course={groupForm.course} close={() => setGroupForm(null)} saved={(id) => { setGroupForm(null); setGroupId(id); }} />}
       {open && <OneDive key={open.id} log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} />}

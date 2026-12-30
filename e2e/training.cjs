@@ -22,7 +22,10 @@ module.exports = async function training(browser, address, ok, errors) {
   const fresh = p.locator(".pop-card.fresh");
   await path.locator(".fresh-card").click();
   await fresh.locator("[data-line=going] > button").click();
-  await p.getByLabel("Date you go diving").fill("2030-01-01");
+  await p.locator(".before [data-line=when] > button").click();
+  await p.getByLabel("Day you go").fill("2030-01-01");
+  await p.keyboard.press("Escape");
+  await path.locator(".fresh-card").click();
   ok("it tells what that means for the day you go", await fresh.getByText("5 years by then. Do a refresher first.").isVisible());
   await fresh.locator("[data-line=again] > button").click();
   ok("a refresher from a note is in the list, with the break before it", await fresh.getByText("8 Oct 2024 · back after 2 years").isVisible());

@@ -15,6 +15,7 @@ const paths = {
   dive: <><path d="M3 5h3.500c2 0 2 11 5 11s2.500-6 5-6 1.500-5 3-5H21M3 20.500h18" /><circle cx="11.500" cy="16" r="1.400" fill="currentColor" /></>,
   sliders: <><path d="M4 7h7M17 7h3M4 17h3M13 17h7" /><circle cx="14" cy="7" r="2.700" /><circle cx="10" cy="17" r="2.700" /></>,
   again: <path d="M19 12a7 7 0 1 1-2.200-5.100M19 3.500v4h-4" />,
+  card: <><rect x="3" y="5.500" width="18" height="13" rx="2.500" /><circle cx="8.500" cy="11" r="2" /><path d="M5.500 15.500q3-3 6 0M14 10h4M14 13.500h4" /></>,
   // The tabs of the logbook.
   found: <><path d="M3 12s3.500-5 9-5c4 0 6 3 7 5-1 2-3 5-7 5-5.500 0-9-5-9-5zM19 12l3-3v6z" /><circle cx="8" cy="11" r=".8" fill="currentColor" /></>,
   medal: <><circle cx="12" cy="9" r="5.500" /><path d="M9 14l-1.500 7L12 18.500 16.500 21 15 14" /></>,

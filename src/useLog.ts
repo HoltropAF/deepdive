@@ -16,7 +16,7 @@ import { secrets } from "./secrets";
 import { makeBackup, nameTurtles, saveFile, type Backup } from "./backup";
 
 // Something to celebrate: animals you never met before, and a level or a badge.
-export type Party = { id: number; animals: string[]; prize?: { animal: string; title: string; text: string } };
+export type Party = { id: number; animals: string[]; hoped?: number; prize?: { animal: string; title: string; text: string } };
 export type Toast = { text: string; undo?: () => void };
 export type Log = ReturnType<typeof useLog>;
 
@@ -128,7 +128,10 @@ export function useLog() {
     const newcomers = firstTimes(before, seenBefore);
     const up = level.at > levelBefore;
     const celebrate = moves() && Boolean(newcomers.length || fresh.length || up);
-    if (celebrate) setParty({ id: Date.now(), animals: newcomers, ...(up ? { prize: { animal: level.name, title: level.name, text: `Level ${level.at + 1}` } } : fresh.length ? { prize: { animal: animalOf(fresh[0]), title: fresh[0], text: fresh.length > 1 ? `A new badge, and ${fresh.length - 1} more` : "A new badge" } } : {}) });
+    // One you hoped for: that makes it a little more special, and it can go from the list.
+    const hopes = latestProfile.current.hopes || [], hoped = newcomers.filter((name) => hopes.includes(name));
+    if (hoped.length) setProfile({ ...latestProfile.current, hopes: hopes.filter((name) => !hoped.includes(name)) });
+    if (celebrate) setParty({ id: Date.now(), animals: newcomers, hoped: hoped.length, ...(up ? { prize: { animal: level.name, title: level.name, text: `Level ${level.at + 1}` } } : fresh.length ? { prize: { animal: animalOf(fresh[0]), title: fresh[0], text: fresh.length > 1 ? `A new badge, and ${fresh.length - 1} more` : "A new badge" } } : {}) });
     if (keeps && !celebrate && (fresh.length || up)) { say(level.at > levelBefore ? `Level ${level.at + 1}: ${level.name}!${fresh.length ? ` And a new badge: ${fresh[0]}` : ""}` : `New ${fresh.length === 1 ? "badge" : "badges"}: ${fresh.slice(0, 2).join(" and ")}${fresh.length > 2 ? `, and ${fresh.length - 2} more` : ""}`); return true; }
     say(keeps ? (isNew ? "Dive logged" : "Changes saved") : "Logged, but this preview forgets it when you close it");
     return true;

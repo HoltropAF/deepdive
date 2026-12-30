@@ -33,7 +33,7 @@ function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log
 }
 
 type View = "sets" | "all" | "training" | "calendar";
-export function Logs({ log, add, open, openGroup, newGroup, newCourse }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string) => void }) {
+export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string) => void; plan: () => void }) {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   // The calendar is only there for who switched it on in Settings.
@@ -61,7 +61,7 @@ export function Logs({ log, add, open, openGroup, newGroup, newCourse }: { log: 
       {wanted && !list.length && <p className="empty">Nothing found. Try another word.</p>}
       {view === "all" && list.length > 0 && <><Filters dives={list} picked={picked} setPicked={setPicked} /><DiveTable log={log} dives={list.filter((dive) => passes(dive, picked))} sort={sort} setSort={(next) => { setSort(next); write("dd-sort", next); }} open={open} /></>}
       {view === "calendar" && list.length > 0 && <DiveCalendar log={log} dives={list} open={open} />}
-      {view === "training" && !wanted && <Training log={log} open={open} openGroup={openGroup} newCourse={newCourse} />}
+      {view === "training" && !wanted && <Training log={log} open={open} openGroup={openGroup} newCourse={newCourse} plan={plan} />}
       {view === "sets" && <>
       {!wanted && empty.length > 0 && <div className="dive-list first">{empty.map(({ group }) => <GroupCard key={group.id} log={log} group={group} dives={[]} startOpen={false} open={open} openGroup={openGroup} />)}</div>}
       {years.map((year) => {

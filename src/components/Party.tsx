@@ -18,7 +18,7 @@ export function Party({ party, done }: { party: Guest; done: () => void }) {
     <div className="party" role="status" key={String(prize)}>
       <div className="confetti" aria-hidden="true">{Array.from({ length: 14 }, (_, one) => <i key={one} style={{ "--x": `${(one * 37) % 100}%`, "--b": `${8 + ((one * 7) % 15)}px`, animationDelay: `${((one * 5) % 12) * 0.09}s` } as React.CSSProperties} />)}</div>
       {prize && party.prize ? <div className="prize"><span><Animal name={party.prize.animal} /></span><small>{party.prize.text}</small><b>{party.prize.title}</b></div>
-        : <div className="newcomers" data-many={shown.length}><div>{shown.map((name, index) => <span key={name} style={{ "--late": `${index * 0.28}s` } as React.CSSProperties}><Animal name={name} /><i>MET</i></span>)}</div><small>{party.animals.length === 1 ? "First time you met" : `${party.animals.length} new animals`}</small><b>{shown.join(", ")}{more > 0 && ` and ${more} more`}</b></div>}
+        : <div className="newcomers" data-many={shown.length}><div>{shown.map((name, index) => <span key={name} style={{ "--late": `${index * 0.28}s` } as React.CSSProperties}><Animal name={name} /><i>MET</i></span>)}</div><small>{party.animals.length === 1 ? (party.hoped ? "The one you hoped for" : "First time you met") : `${party.animals.length} new animals${party.hoped ? `, ${party.hoped} you hoped for` : ""}`}</small><b>{shown.join(", ")}{more > 0 && ` and ${more} more`}</b></div>}
     </div>
   );
 }

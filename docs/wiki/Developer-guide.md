@@ -58,6 +58,7 @@ pnpm e2e
 | `src/families.ts`, `kinds.ts`, `sightings.ts` | Groups of animals, what you decide about your own ones, and sightings without a dive |
 | `src/cards.ts`, `src/library.ts`, `src/names.ts` | Your notes about schools, buddies, places and gear (kept with the profile), the shelves of the Library, and names: spelling, typos, and dives of the same week |
 | `src/training.ts` | The courses and modules of PADI and SSI, refreshers, and what could come next |
+| `src/trip.ts` | Before you go: counting down, who lives there, and the weight you had |
 | `src/ascent.ts` | The stops on the way up, and the line they make |
 | `src/found.ts` | What you found on a dive, for the page in the logbook: how often you had met each animal by then, and where it goes in the picture |
 | `src/atlas.ts` | Dive areas and countries, found by the words in a place name |

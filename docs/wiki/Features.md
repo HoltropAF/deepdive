@@ -97,6 +97,24 @@ You see **PADI** or **SSI**, one at a time. You choose in **Settings**, **Profil
 
 The numbers stay in your own log and are never in a picture you share. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
 
+### Before you go
+
+<p align="center">
+  <img src="images/before.png" align="top" width="32%" alt="Before you go: 1 how long it still is, 2 your card, 3 a refresher, 4 how much weight, 5 who you could meet">
+  <img src="images/before-card.png" align="top" width="32%" alt="Your card to show at the dive school">
+  <img src="images/before-meet.png" align="top" width="32%" alt="Who you could meet: 1 a heart for who you hope for">
+  <br><i>Before you go, the card to show, and who you could meet</i>
+</p>
+
+Fill in when and where you go diving next: tap the card in **Training**, and then **Going diving on**. Home counts down with you **(1)**, and the rest comes from your own dives.
+
+- **Your card** **(2)** has your certificate, how many dives you made, how deep, and when the last one was. Tap it for a bright page to show at the dive school, also without internet. The small card in **Training** opens it any time. It's your own overview, so a school can still ask for the official one.
+- **A refresher** **(3)**: whether you need one by then.
+- **How much weight** **(4)** you had last time, for every suit you wore. It's a place to start, so do a weight check.
+- **Who you could meet** **(5)** are animals that live around there and that you haven't met yet. Tap a heart for the ones you hope for, and it's a little party when you log one.
+
+The day passes, and it's gone by itself. Your trip and your card stay in your own log.
+
 ### A dive, long or short
 
 <p align="center">

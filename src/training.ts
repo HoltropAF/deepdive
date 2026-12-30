@@ -149,5 +149,8 @@ export function aheadOf(stops: Stop[], elsewhere: Stop[], dives: number, agency 
   // While a course is going on, that is what comes next.
   return stops.some((one) => one.group && !one.done) ? { later: list } : { next: list[0], later: list.slice(1) };
 }
+// The highest certificate you have, for the card you show.
+const ranks = ["scuba", "open", "adventure", "advanced", "rescue", "specialist", "master", "guide", "divemaster"];
+export const bestOf = (dives: Dive[], groups: Group[], agency: Agency) => stopsOf(dives, groups, agency).filter((one) => one.done && one.group && ranks.includes(one.course.id)).sort((a, b) => ranks.indexOf(b.course.id) - ranks.indexOf(a.course.id))[0];
 // The deepest you may go with what you have.
 export const mayGo = (stops: Stop[]) => Math.max(0, ...stops.filter((one) => one.done && one.course.id !== "try").map((one) => one.to || 0));

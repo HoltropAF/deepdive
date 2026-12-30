@@ -1,0 +1,113 @@
+// Before you go diving: how long it still is, a card to show at the school, whether you need a refresher, how much weight to
+// ask for, and who you could meet there. You fill in a day and a country; the rest comes from your own dives.
+import { useState } from "react";
+import { AnimalCard } from "../components/AnimalCard";
+import { Animal } from "../components/Bits";
+import { Shop } from "../components/Deep";
+import { Dialog } from "../components/Dialog";
+import { Icon } from "../components/Icon";
+import { Line, Typed } from "../components/Lines";
+import { Popup } from "../components/Popup";
+import puffer from "../assets/logo/puffer.svg?url";
+import { spellDate, titleOf, today, type Dive } from "../dives";
+import { knownNames, world } from "../names";
+import { agencyNow, bestOf, freshness, limitOf, names, refreshersOf, type Agency } from "../training";
+import { countdown, livesAt, pickOf, weightsOf } from "../trip";
+import type { Log } from "../useLog";
+
+const short = (date: string) => spellDate(date, date.slice(0, 4) !== today().slice(0, 4));
+// What a school wants to know at a glance.
+function factsFor(log: Log) {
+  const groups = log.groups.filter((group) => !group.example || log.examples), now = agencyNow(), other: Agency = now === "padi" ? "ssi" : "padi";
+  const mine = bestOf(log.dives, groups, now), best = mine || bestOf(log.dives, groups, other), agency = mine || !best ? now : other;
+  return {
+    title: best ? `${best.course.name} · ${names[agency]}` : log.profile.level, group: best?.group, date: best?.date, limit: best?.group && limitOf(best.group),
+    number: best?.group?.number || log.profile.numbers?.[agency] || "", dives: log.dives.length + log.profile.before,
+    deepest: Math.max(0, ...log.dives.map((dive) => dive.depth || 0)), last: log.dives.map((dive) => dive.date).sort().at(-1),
+    again: refreshersOf(log.dives, groups)[0]?.date, nights: log.dives.filter((dive) => dive.night).length,
+  };
+}
+const Pass = ({ log }: { log: Log }) => {
+  const facts = factsFor(log);
+  return <span className="pass">
+    <img src={puffer} alt="" /><strong>{log.profile.name || "Your diver card"}</strong><small>{facts.title || "Add your course in Training"}</small>
+    <span className="pass-facts"><span><b>{facts.dives}</b>{facts.dives === 1 ? "dive" : "dives"}</span><span><b>{facts.deepest ? `${facts.deepest} m` : "–"}</b>deepest</span><span><b>{facts.last ? short(facts.last) : "–"}</b>last dive</span></span>
+    {facts.number && <span className="pass-number">Number<b>{facts.number}</b></span>}
+  </span>;
+};
+
+export function ToShow({ log, close }: { log: Log; close: () => void }) {
+  const facts = factsFor(log);
+  const lines = [["Certificate", facts.date && spellDate(facts.date)], ["School", facts.group?.school], ["May go to", facts.limit && `${facts.limit} m`], ["Last refresher", facts.again && spellDate(facts.again)], ["Night dives", facts.nights > 0 && String(facts.nights)]].filter(([, value]) => value);
+  return (
+    <div className="backdrop">
+      <Dialog as="article" className="sheet to-show" onClose={close} aria-label="Your card to show">
+        <button type="button" className="close" onClick={close} aria-label="Close"><Icon name="close" size={18} /></button>
+        <h1>To show</h1>
+        <Pass log={log} />
+        <dl>{lines.map(([name, value]) => <div key={String(name)}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        <p>{!log.profile.name && "Your name comes from Settings, Profile. "}This is your own overview. A school can always ask for the official card.</p>
+      </Dialog>
+    </div>
+  );
+}
+
+function CouldMeet({ log, area, list, close, open }: { log: Log; area: string; list: string[]; close: () => void; open: (dive: Dive) => void }) {
+  const [card, setCard] = useState("");
+  // The order is made once, so nothing jumps away when you tap a heart.
+  const [few] = useState(() => pickOf(list, log.profile.hopes || []));
+  const [all, setAll] = useState(false);
+  const hopes = log.profile.hopes || [], has = (name: string) => hopes.includes(name);
+  const hope = (name: string) => log.setProfile({ ...log.profile, hopes: has(name) ? hopes.filter((one) => one !== name) : [...hopes, name] });
+  return (
+    <div className="backdrop">
+      <Dialog as="article" className="sheet could-meet" onClose={close} aria-label="Who you could meet">
+        <button type="button" className="close" onClick={close} aria-label="Close"><Icon name="close" size={18} /></button>
+        <h1>Who you could meet</h1>
+        <p>{area}: they live around there, and you haven’t met them yet. Tap a heart for the ones you hope for.</p>
+        <ul>{(all ? [...few, ...list.filter((name) => !few.includes(name))] : few).map((name) => <li key={name}><button type="button" onClick={() => setCard(name)}><Animal name={name} /><b>{name}</b></button><button type="button" className="hope" aria-pressed={has(name)} aria-label={`I hope for ${name}`} onClick={() => hope(name)}><Icon name="heart" size={20} /></button></li>)}</ul>
+        {!all && list.length > few.length && <button type="button" className="plain wide" onClick={() => setAll(true)}>All {list.length} kinds</button>}
+      </Dialog>
+      {card && <AnimalCard name={card} log={log} close={() => setCard("")} open={(dive) => { setCard(""); open(dive); }} />}
+    </div>
+  );
+}
+
+export function BeforeYouGo({ log, close, open }: { log: Log; close: () => void; open: (dive: Dive) => void }) {
+  const kept = log.profile.trip, trip = kept && kept.date >= today() ? kept : undefined;
+  const [editing, setEditing] = useState(!trip);
+  const [line, setLine] = useState("");
+  const [shown, setShown] = useState<"" | "card" | "weights" | "who">("");
+  const put = (part: Partial<NonNullable<typeof trip>>) => log.setProfile({ ...log.profile, trip: { date: "", area: "", ...trip, ...part } });
+  const facts = factsFor(log), last = [facts.last, facts.again].filter((one): one is string => Boolean(one)).sort().at(-1);
+  const left = trip && countdown(today(), trip.date), then = last && trip ? freshness(last, trip.date) : undefined;
+  const weights = weightsOf(log.dives), usual = weights[0];
+  const met = new Set(log.animals.map((one) => one.name.toLowerCase()));
+  const living = trip?.area ? livesAt(trip.area) : [], who = living.filter((name) => !met.has(name.toLowerCase())), hoped = who.filter((name) => log.profile.hopes?.includes(name));
+  return (
+    <div className="backdrop">
+      <Dialog as="article" className="sheet dive-down before" onClose={close} aria-label="Before you go">
+        <div className="form-bar"><button type="button" className="close" onClick={close} aria-label="Close"><Icon name="close" size={18} /></button></div>
+        <section className="start">
+          <Shop />
+          <h1>Before you go</h1>
+          {left && !editing && <button type="button" className="to-go" onClick={() => setEditing(true)} aria-label="Change the day or the place"><b>{left.count || "Now"}</b><span>{left.count ? `${left.unit} to go` : "Have a good dive"}<small>{[spellDate(trip.date), trip.area].filter(Boolean).join(" · ")}</small></span><Icon name="pen" size={17} /></button>}
+          {editing && <div className="lines-list">
+            <Line id="when" icon="day" name="When" value={trip ? spellDate(trip.date) : ""} open={line} setOpen={setLine}><input type="date" aria-label="Day you go" value={trip?.date || ""} min={today()} onChange={(event) => { if (event.target.value >= today()) put({ date: event.target.value }); }} /></Line>
+            {trip && <Line id="where" icon="globe" name="Where" value={trip.area} open={line} setOpen={setLine}><Typed name="Where" hint="A country or an island" value={trip.area} known={knownNames(log.dives, log.groups, "area")} more={world} onChange={(area) => put({ area })} close={() => setLine("")} keep={() => setLine("")} /></Line>}
+            {trip && <div className="little"><button type="button" onClick={() => { const next = { ...log.profile }; delete next.trip; log.setProfile(next); setLine(""); }}>I’m not going</button><button type="button" onClick={() => { setLine(""); setEditing(false); }}>Done</button></div>}
+          </div>}
+          <button type="button" className="pass-button" onClick={() => setShown("card")} aria-label="Your card, to show at the school"><Pass log={log} /></button>
+          <ul className="to-do">
+            {then && <li data-level={then.level}><Icon name="again" size={22} /><span><b>{then.level === "fresh" ? "Still fresh" : then.level === "rusty" ? "A refresher is a good idea" : "Do a refresher first"}</b><small>{then.count} {then.unit} by then</small></span></li>}
+            {usual && <li><button type="button" onClick={() => setShown("weights")}><Icon name="weight" size={22} /><span><b>Ask for {usual.weight}</b><small>{usual.suit ? `Last time, with your ${usual.suit} suit` : "What you had last time"}</small></span><i aria-hidden="true">›</i></button></li>}
+            {who.length > 0 && <li><button type="button" onClick={() => setShown("who")}><Icon name="found" size={22} /><span><b>Who you could meet</b><small>{hoped.length ? `You hope for ${hoped.slice(0, 2).join(" and ").toLowerCase()}${hoped.length > 2 ? ` and ${hoped.length - 2} more` : ""}` : `${who.length} kinds you haven’t met yet`}</small></span><i aria-hidden="true">›</i></button></li>}
+          </ul>
+        </section>
+      </Dialog>
+      {shown === "card" && <ToShow log={log} close={() => setShown("")} />}
+      {shown === "who" && trip && <CouldMeet log={log} area={trip.area} list={who} close={() => setShown("")} open={open} />}
+      {shown === "weights" && <Popup title="How much weight" onClose={() => setShown("")}><div className="rows">{weights.map(({ suit, weight, dive }) => <button type="button" className="row" key={suit} onClick={() => open(dive)}><b>{weight}<small>{suit ? `${suit} suit` : "No suit written down"}</small></b><em>{titleOf(dive).split(",")[0]}, {spellDate(dive.date)} ›</em></button>)}</div><p>A place to start. Fresh water, another tank or another suit changes it, so do a weight check.</p><button type="button" className="plain" onClick={() => setShown("")}>Close</button></Popup>}
+    </div>
+  );
+}
