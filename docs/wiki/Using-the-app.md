@@ -63,14 +63,14 @@ Open a dive and you make it again: from the dive shop to the reef and back up, w
 <p align="center">
   <img src="images/dive-cover.png" align="top" width="32%" alt="The cover of your logbook">
   <img src="images/dive-logbook.png" align="top" width="32%" alt="What you found: 1 the tabs, 2 change something">
-  <img src="images/dive-badges.png" align="top" width="32%" alt="The badges you earned on this dive, and where you dived">
+  <img src="images/dive-badges.png" align="top" width="32%" alt="The badges you earned on this dive, and where it was">
   <br><i>The cover, what you found, and your badges</i>
 </p>
 
 The dive ends with your logbook. It opens by itself, and with the tabs on the side **(1)** or a swipe you turn the page.
 
 - **Found**: a picture of the place, with the line of your dive and the animals where they live. Below it are six highlights, each with its scientific name and why it's there: a first time, critically endangered, rare for you, the biggest, or an old friend. Did you meet more? **All animals** opens the whole list. Tap one for its card. Your photos are on this page too.
-- **Badges**: what you earned on this dive, how you got it, and which one is next. Below it is everywhere you dived.
+- **Badges**: what you earned on this dive, how you got it, and which one is next. Below it is where this dive was, and if it was your first, second or tenth time there.
 
 Something wrong? **Edit** **(2)** is at the top. One more swipe up closes the dive.
 

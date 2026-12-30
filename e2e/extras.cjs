@@ -71,6 +71,15 @@ module.exports = async function extras(browser, address, ok, errors) {
   await p.getByRole("radio", { name: "Night" }).click();
   for (let step = 0; step < 24; step++) await p.mouse.move(40 + step * 13, 500 + (step % 5) * 14);
   ok("the water lights up at night", (await p.locator(".night-lights i").count()) > 5);
+  // Moving things take graphics memory. What is out of sight has to rest, and what is done moving has to let go.
+  await nav("Library");
+  await p.getByRole("tab", { name: "Wildlife", exact: true }).click();
+  await p.waitForTimeout(900);
+  const busy = await p.evaluate(() => document.getAnimations().filter((one) => { const at = one.effect.target?.getBoundingClientRect(); return at && one.playState !== "idle" && (at.top > innerHeight + 400 || at.bottom < -400); }).length);
+  await nav("Logs");
+  await p.waitForTimeout(1000);
+  const kept = await p.evaluate(() => [...document.querySelectorAll(".stairs i")].filter((bar) => bar.getAnimations().length).length);
+  ok("nothing moves out of sight, and the bars are part of the page", busy === 0 && kept === 0);
   await nav("Stats");
   await p.getByRole("tab", { name: "Badges" }).click();
   await p.getByRole("radio", { name: /^Secrets/ }).click();

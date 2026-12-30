@@ -1,5 +1,7 @@
 // The animals the app knows, each with its picture in ./assets/animals. Any other name you type
 // works just as well: it gets its first letter.
+import { familyOf } from "./families";
+
 const pictures = import.meta.glob<string>("./assets/animals/*.webp", { eager: true, import: "default", query: "?url" });
 
 const known: Array<[name: string, picture?: string]> = [
@@ -14,7 +16,13 @@ const known: Array<[name: string, picture?: string]> = [
 
 export const knownAnimals = known.map(([name]) => name);
 const pictureOfName = new Map(known.flatMap(([name, picture]) => (picture ? [[name.toLowerCase(), pictures[`./assets/animals/${picture}.webp`]] as const] : [])));
-export const pictureOf = (name: string) => pictureOfName.get(name.toLowerCase());
+// Whose drawing it is: its own, or that of the first in its family, so "Sea turtle" is never an empty spot.
+export const drawnAs = (name: string): string | undefined => {
+  if (pictureOfName.get(name.toLowerCase())) return name;
+  const family = familyOf(name);
+  return family ? known.find(([other, picture]) => picture && familyOf(other) === family)?.[0] : undefined;
+};
+export const pictureOf = (name: string) => { const as = drawnAs(name); return as && pictureOfName.get(as.toLowerCase()); };
 // Ostracods are too small to see: they are never drawn as animals, only as lights in the dark.
 const listed = new Set(knownAnimals.map((name) => name.toLowerCase()));
 export const isKnown = (name: string) => listed.has(name.toLowerCase());

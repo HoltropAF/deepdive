@@ -1,3 +1,4 @@
+import { drawnAs, pictureOf } from "./wildlife";
 import { describe, expect, it } from "vitest";
 import { prompt, readAnswer } from "./aiDives";
 import { markOf } from "./badges";
@@ -79,4 +80,8 @@ it("counts the badges you lost, and keeps that in your profile", () => {
   expect(trial(3).how).toContain("3 times");
   expect(cleanProfile({ tries: 2.2 }).tries).toBe(2);
   expect(cleanProfile({ tries: -4 }).tries).toBeUndefined();
+});
+it("borrows the drawing of a relative, and never of a stranger", () => {
+  expect([drawnAs("Sea turtle"), drawnAs("Lemon shark"), drawnAs("Octopus"), drawnAs("Something odd")]).toEqual(["Green turtle", "Reef shark", "Octopus", undefined]);
+  expect(pictureOf("Sea turtle")).toBe(pictureOf("Green turtle"));
 });

@@ -11,7 +11,7 @@ import type { Sighting } from "../sightings";
 import type { Log } from "../useLog";
 import { moves } from "../settings";
 import { trickOf } from "../tricks";
-import { isKnown, isLight, pictureOf } from "../wildlife";
+import { drawnAs, isKnown, isLight, pictureOf } from "../wildlife";
 import { AnimalForm } from "./AnimalForm";
 import { Dialog } from "./Dialog";
 import { Depth, Size } from "./Figures";
@@ -64,6 +64,7 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
             {met && <span className="met"><b>MET</b>{many} {many === 1 ? "dive" : "dives"}</span>}
           </div>
           {facts && <p className="how-big">{facts.size}</p>}
+          {drawnAs(name) && drawnAs(name) !== name && <p className="how-big">Drawn as a relative, the {drawnAs(name)!.toLowerCase()}</p>}
         </header>
         {tabs.length > 1 && <div className="line-tabs" role="tablist" aria-label={name}>{tabs.map(([id, title]) => <button type="button" role="tab" key={id} aria-selected={id === page} onClick={() => setPage(id)}>{title}{id === "mine" && many > 0 && <small> {many}</small>}</button>)}</div>}
         <div className="animal-text" {...swipe}>

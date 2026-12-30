@@ -81,7 +81,7 @@ export function App() {
   const OneDive = read("dd-story", true) ? DiveStory : DiveSheet;
   return (
     <main className="shell">
-      <div className="sea" aria-hidden="true"><i className="rays" /><i className="rays two" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
+      <div className="sea" aria-hidden="true"><i className="rays two" /><i className="rays" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
       {tab === "home" && <Home log={log} add={add} open={openDive} plan={plan} />}
       {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={plan} />}
       {tab === "wildlife" && <Library log={log} open={openDive} />}

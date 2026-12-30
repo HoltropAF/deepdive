@@ -3,7 +3,7 @@ html{background:var(--page);-webkit-text-size-adjust:100%}
 body{margin:0;isolation:isolate;color:var(--ink);font:400 .95rem/1.45 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overscroll-behavior-y:contain}
 /* The sea behind every screen: light at the top, dark below, with rays that sway. It stays put when you scroll. */
 .sea{position:fixed;z-index:-1;inset:0;margin:auto;max-width:480px;overflow:hidden;pointer-events:none;background:radial-gradient(130% 62% at 50% -6%,var(--top) 0,color-mix(in srgb,var(--top) 48%,var(--deep)) 38%,var(--deep) 100%)}
-.rays{position:absolute;inset:-90px -90px 14%;background:repeating-conic-gradient(from 166deg at 42% -4%,var(--ray) 0 1.8deg,transparent 3.4deg 7deg,color-mix(in srgb,var(--ray) 55%,transparent) 8deg 9.4deg,transparent 11deg 15deg);-webkit-mask:linear-gradient(#000,transparent 86%);mask:linear-gradient(#000,transparent 86%);filter:blur(7px);transform-origin:42% 0}.rays.two{opacity:.5;transform:rotate(3deg)}
+.rays{position:absolute;inset:-90px -90px 14%;background:repeating-conic-gradient(from 166deg at 42% -4%,var(--ray) 0 1.8deg,transparent 3.4deg 7deg,color-mix(in srgb,var(--ray) 55%,transparent) 8deg 9.4deg,transparent 11deg 15deg);-webkit-mask:linear-gradient(#000,transparent 86%);mask:linear-gradient(#000,transparent 86%);transform-origin:42% 0}.rays.two{opacity:.4;transform:rotate(3deg)}
 h1,h2,p,dl,dd,fieldset{margin:0;padding:0;border:0;min-width:0}
 h1,h2{font-family:Gelasio,Georgia,serif;font-weight:700;color:var(--strong);overflow-wrap:anywhere;line-height:1.2}
 h1{font-size:2rem}h2{font-size:1.05rem}

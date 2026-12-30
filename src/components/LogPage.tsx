@@ -12,7 +12,7 @@ import { secretsOf } from "../secrets";
 import { moves } from "../settings";
 import type { Log } from "../useLog";
 import { Animal } from "./Bits";
-import { stampsOf } from "../stamps";
+import { stampsOf, whereOn } from "../stamps";
 import { Face } from "./Face";
 import { Icon } from "./Icon";
 import { Mark } from "./Mark";
@@ -77,8 +77,7 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
   const six = highlights(found);
   const number = log.numbers.get(dive.id);
   const mates = log.dives.filter((one) => one.group === group?.id).sort(byDate);
-  const places = stampsOf(log.dives).sort((a, b) => b.count - a.count);
-  const here = places.find((one) => plain(one.area) === plain(dive.area))?.area;
+  const here = whereOn(log.dives, dive);
   const stamp = group ? <Stamp group={group} dives={mates} /> : place && <PlaceStamp {...place} />;
   const title = <p>{number && <b>Dive {number}</b>}<span>{titleOf(dive)}</span><small>{spellDate(dive.date)}{dive.example && " · example"}</small></p>;
   const room = !dive.note && <button type="button" className="page-room" onClick={edit}>Room for your story. Tap to write…</button>;
@@ -111,7 +110,7 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
           <h3>{patches.length ? "Earned on this dive" : "No badges on this dive"}</h3>
           {patches.length > 0 && <ul className="patches">{patches.map(({ name, mark, under, how }) => <li key={name} data-metal={under}><span><Mark of={mark} /></span><div><b>{name}</b><small>{how}</small>{under && <small><strong>{under}</strong></small>}</div></li>)}</ul>}
           {next && <p className="page-next">Next one up: <b>{next.left} more {next.unit[next.left === 1 ? 0 : 1]}</b> for {metals[next.at + 1].toLowerCase()} in {next.name.toLowerCase()}.</p>}
-          {places.length > 0 && <><h4>Where you dived</h4><dl className="page-places">{places.map(({ area, count }) => <div key={area} data-here={area === here || undefined}><dt>{area}</dt><dd>{count} {count === 1 ? "dive" : "dives"}</dd></div>)}</dl></>}
+          {here.length > 0 && <><h4>Where you were</h4><dl className="page-places">{here.map(({ name, time }) => <div key={name}><dt>{name}</dt><dd>{time === 1 ? "first time here" : `${spellNth(time)} here`}</dd></div>)}</dl></>}
         </>}
       </>
   ); };

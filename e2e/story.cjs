@@ -30,7 +30,7 @@ module.exports = async function story(browser, address, ok, errors) {
   await turn("Badges");
   const earned = await p.locator("[role=tabpanel].log-page .patches").innerText();
   ok("the logbook has a page with the badges of this dive, and how you got them", earned.includes("Found Nemo") && earned.includes("First bubbles") && earned.includes("Meet a clownfish"));
-  ok("with the places where you dived below", await p.locator(".log-page").getByText("Where you dived").isVisible());
+  ok("with where this dive was below, and no other place", (await p.locator(".log-page").getByText("Where you were").isVisible()) && (await p.locator(".page-places > div").count()) <= 2);
   // A swipe to the right turns a page back.
   await p.locator(".log-book").evaluate((book) => { const at = book.getBoundingClientRect(); for (const [type, x] of [["pointerdown", 90], ["pointerup", 230]]) book.querySelector(".log-page").dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: x, clientY: at.top + 100 })); });
   ok("a swipe turns the page", (await p.locator(".book-tabs [aria-selected=true]").innerText()) === "Found");
