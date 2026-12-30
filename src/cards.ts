@@ -2,8 +2,9 @@
 import { plain } from "./names";
 
 export type CardKind = "school" | "buddy" | "place" | "gear";
+// `photo`: the name of your own photo with a buddy, see photos.ts.
 // `passing`: someone you dived with once. `look`: which drawing a buddy or a school has.
-export type Card = { kind: CardKind; name: string; changed: number; site?: string; contact?: string; note?: string; again?: true; passing?: boolean; look?: number; gone?: true };
+export type Card = { kind: CardKind; name: string; changed: number; site?: string; contact?: string; note?: string; again?: true; passing?: boolean; look?: number; photo?: string; gone?: true };
 export const cardId = (kind: CardKind, name: string) => `${kind}/${plain(name)}`;
 const idOf = (card: Card) => cardId(card.kind, card.name);
 
@@ -16,7 +17,7 @@ export function cleanCard(raw: unknown): Card | null {
   const card: Card = { kind, name, changed: Number(from.changed) || 0 };
   if (from.gone === true) return { ...card, gone: true };
   const [site, contact, note, look] = [text(from.site, 200), text(from.contact, 120), text(from.note, 1000), Math.floor(Number(from.look))];
-  return { ...card, ...(site && { site }), ...(contact && { contact }), ...(note && { note }), ...(from.again === true && { again: true as const }), ...(typeof from.passing === "boolean" && { passing: from.passing }), ...(look > 0 && { look: look % 1000 }) };
+  return { ...card, ...(site && { site }), ...(contact && { contact }), ...(note && { note }), ...(from.again === true && { again: true as const }), ...(typeof from.passing === "boolean" && { passing: from.passing }), ...(look > 0 && { look: look % 1000 }), ...(typeof from.photo === "string" && /^[\w-]{6,60}$/.test(from.photo) && { photo: from.photo }) };
 }
 // Two lists as one: of the same card, the one changed last stays. A card that is gone leaves a mark, so it does not come back.
 export function mergeCards(...lists: Array<Card[] | undefined>): Card[] {

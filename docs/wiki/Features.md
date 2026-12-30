@@ -191,7 +191,7 @@ Every dive school and every buddy has a page: how many dives, when, where, and w
 
 Every school has its own jetty, with the country on the sign, the course you did there, and who you met with them in the water. There's a heart on the sign if you'd **dive with them again**, and it's night when you mostly dived in the dark. With more than six schools it becomes a list by country.
 
-Your buddies are photos in a logbook. Each photo says how often you dived together and in which countries, and shows who you met most. Tap one for everywhere you dived together. No two buddies get the same face by themselves, and a face you chose stays.
+Your buddies are each in the water, with how often and where you dived together and who you met. Tap one for everything about your dives together. With **Your own photo** you put a picture of the two of you there instead: one from your dives together, or another one from your device. No two buddies get the same face by themselves, and a face you chose stays.
 
 You don't always know who you dive with. When you log a dive, choose **Someone I don't know** or **A group**. They come under **Met along the way** **(2)**, below your own buddies, and with a switch on their page you can put anyone there you only dived with once.
 

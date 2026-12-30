@@ -1,8 +1,9 @@
 // A school, a buddy, a place or a piece of gear up close: what your dives say about it, and what you want to remember.
 import { useState } from "react";
-import { cardId, linkOf, type Card } from "../cards";
+import { cardId, isGroup, isStranger, linkOf, type Card } from "../cards";
 import { AnimalCard } from "../components/AnimalCard";
 import { Animal } from "../components/Bits";
+import { BuddyPhoto } from "../components/BuddyPhoto";
 import { Switch } from "../components/Choice";
 import { Dialog } from "../components/Dialog";
 import { Icon, type IconName } from "../components/Icon";
@@ -11,6 +12,7 @@ import { Portrait, SHOPS, shopOf, Shopfront } from "../components/Portraits";
 import { countBy, spellDate, spellSpan, spellTime, titleOf, type Dive } from "../dives";
 import { nextLook } from "../faces";
 import { animalsWith, type Shelved } from "../library";
+import { usePhotos } from "../photos";
 import type { Log } from "../useLog";
 
 const Fact = ({ icon, name, value }: { icon: IconName; name: string; value: string }) => <div className="know"><Icon name={icon} size={21} /><span>{name}</span><b>{value}</b></div>;
@@ -22,6 +24,8 @@ export function CardSheet({ log, one, look, close, open }: { log: Log; one: Shel
   const { kind, name, dives, card } = one;
   const [animal, setAnimal] = useState("");
   const [naming, setNaming] = useState<string>();
+  const [picking, setPicking] = useState(false);
+  const [photo] = usePhotos(card?.photo ? [card.photo] : []);
   const [every, setEvery] = useState(false);
   const save = (change: Partial<Card>) => log.saveCard({ kind, name, changed: 0, ...card, ...change });
   const oldest = dives.at(-1), newest = dives[0];
@@ -41,7 +45,9 @@ export function CardSheet({ log, one, look, close, open }: { log: Log; one: Shel
           <h1>{name}</h1>
           {under && <p>{one.passing && oldest ? `You met on ${spellDate(oldest.date)}` : under}</p>}
           {kind === "school" && <button type="button" className="art shop-art" aria-label="Another building" title="Tap for another building" onClick={() => save({ look: (shopOf(one) + 5) % SHOPS || SHOPS })}><Shopfront look={shopOf(one)} /></button>}
-          {kind === "buddy" && <button type="button" className="art face" aria-label="Another look" title="Tap for another look" onClick={() => save({ look: nextLook(look ?? 0) })}><Portrait name={name} look={look} /></button>}
+          {photo && <div className="own-photo"><img src={photo.data} alt={`You and ${name}`} /></div>}
+          {kind === "buddy" && !photo && <button type="button" className="art face" aria-label="Another look" title="Tap for another look" onClick={() => save({ look: nextLook(look ?? 0) })}><Portrait name={name} look={look} /></button>}
+          {kind === "buddy" && !isGroup(name) && !isStranger(name) && <button type="button" className="add-own" onClick={() => setPicking(true)}><Icon name={photo ? "pen" : "plus"} size={16} />{photo ? "Another photo" : "Your own photo"}</button>}
         </header>
         <div className="knows">
           {newest ? <Fact icon="day" name={count} value={kind === "buddy" ? `last on ${spellDate(newest.date)}` : spellSpan(oldest!.date, newest.date)} /> : <p className="sub">No dives yet. It is here for later.</p>}
@@ -61,6 +67,7 @@ export function CardSheet({ log, one, look, close, open }: { log: Log; one: Shel
         <div className="little"><button type="button" onClick={() => setNaming(name)}><Icon name="pen" size={17} />Change the name</button>{!dives.length && <button type="button" onClick={() => { save({ gone: true }); close(); }}>Delete</button>}</div>
       </Dialog>
       {naming !== undefined && <div onClick={(event) => event.stopPropagation()}><Popup title="Change the name" onClose={() => setNaming(undefined)} className="form"><p className="sub">It changes in all {dives.length > 1 ? `${dives.length} dives` : "your dives"}. If the new name is already there, the two become one.</p><input aria-label="Name" value={naming} maxLength={120} onChange={(event) => setNaming(event.target.value)} autoFocus /><div className="actions"><button type="button" className="plain" onClick={() => setNaming(undefined)}>Cancel</button><button type="button" className="primary" disabled={!naming.trim()} onClick={() => { const next = naming.trim(); if (log.rename(kind, name, next)) close(cardId(kind, next)); }}>Save</button></div></Popup></div>}
+      {picking && <div onClick={(event) => event.stopPropagation()}><BuddyPhoto name={name} dives={dives} photo={card?.photo} close={() => setPicking(false)} save={(next) => { save({ photo: next }); setPicking(false); }} /></div>}
       {animal && <div onClick={(event) => event.stopPropagation()}><AnimalCard name={animal} log={log} close={() => setAnimal("")} open={(dive) => { setAnimal(""); open(dive); }} /></div>}
     </div>
   );

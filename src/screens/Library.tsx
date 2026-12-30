@@ -1,8 +1,8 @@
 // Everything you collect: the animals, and then the schools, buddies, places and gear from your dives.
 import { useState } from "react";
 import { cardId, type CardKind } from "../cards";
+import { Crew } from "../components/Crew";
 import { Tanks } from "../components/MoreStats";
-import { Album } from "../components/Album";
 import { Places, Trips } from "../components/Places";
 import { Popup } from "../components/Popup";
 import { Harbours } from "../components/Harbour";
@@ -33,8 +33,8 @@ export function Library({ log, open, openGroup }: { log: Log; open: (dive: Dive)
   const choose = (item: Shelved) => setChosen({ kind: item.kind, id: cardId(item.kind, item.name) });
   const tabs = <div className="line-tabs" role="tablist" aria-label="Library">{pages.map((name) => <button type="button" role="tab" key={name} aria-selected={page === name} onClick={() => setPage(name)}>{name}</button>)}</div>;
   const faces = facesOf(listOf("buddy"));
-  const face = (item: Shelved) => <Portrait name={item.name} look={faces.get(cardId("buddy", item.name))} />;
-  const tile = (item: Shelved) => <button type="button" className="portrait" key={item.name} onClick={() => choose(item)}>{face(item)}<b>{item.name}</b><small>{dived(item)}</small></button>;
+  const lookOf = (item: Shelved) => faces.get(cardId("buddy", item.name));
+  const tile = (item: Shelved) => <button type="button" className="portrait" key={item.name} onClick={() => choose(item)}><Portrait name={item.name} look={lookOf(item)} /><b>{item.name}</b><small>{dived(item)}</small></button>;
   const rows = (list: Shelved[]) => <section className="chart-card"><div className="rows">{list.map((item) => <button type="button" className="row" key={item.name} onClick={() => choose(item)}><b>{item.name}<small>{item.kind === "gear" ? item.sort : item.dives[0]?.area}</small></b><em>{dived(item)} ›</em></button>)}</div></section>;
   if (page === "Wildlife") return <Wildlife log={log} open={open} tabs={tabs} />;
   return (
@@ -42,7 +42,7 @@ export function Library({ log, open, openGroup }: { log: Log; open: (dive: Dive)
       <header className="head"><h1>Library</h1></header>
       {tabs}
       {page === "Schools" && <Shelf key={page} list={listOf("school")} label="Find a dive school" one="school" more="schools" add={() => setAdding({ kind: "school", name: "" })} empty="The dive schools from your log come here.">{(list) => <Harbours list={list} groups={log.groups} choose={choose} />}</Shelf>}
-      {page === "Buddies" && <Shelf key={page} list={listOf("buddy")} label="Find a buddy" one="buddy" more="buddies" add={() => setAdding({ kind: "buddy", name: "" })} empty="Everyone you dive with comes here.">{(list) => { const [own, passing] = [list.filter((item) => !item.passing), list.filter((item) => item.passing)]; return <>{own.length > 0 && <Album people={own} face={face} choose={choose} />}{passing.length > 0 && <><h2 className="next-head">Met along the way</h2><div className="tiles small">{passing.map(tile)}</div></>}</>; }}</Shelf>}
+      {page === "Buddies" && <Shelf key={page} list={listOf("buddy")} label="Find a buddy" one="buddy" more="buddies" add={() => setAdding({ kind: "buddy", name: "" })} empty="Everyone you dive with comes here.">{(list) => { const [own, passing] = [list.filter((item) => !item.passing), list.filter((item) => item.passing)]; return <>{own.length > 0 && <Crew people={own} lookOf={lookOf} choose={choose} />}{passing.length > 0 && <><h2 className="next-head">Met along the way</h2><div className="tiles small">{passing.map(tile)}</div></>}</>; }}</Shelf>}
       {page === "Places" && <Shelf key={page} list={listOf("place")} label="Find a dive site" one="place" more="places" empty="Fill in where you dived, and it appears here and on the map." above={<><WorldMap log={log} open={open} /><Places dives={log.dives} open={open} /><Trips log={log} openGroup={openGroup} /><h2 className="next-head">Your dive sites</h2></>}>{rows}</Shelf>}
       {page === "Gear" && <Shelf key={page} list={listOf("gear")} label="Find a piece of gear" one="piece" more="pieces" empty="Fill in your suit, tank or weights when you log a dive." above={<><Rack dives={log.dives} /><Tanks dives={log.dives} open={open} /><h2 className="next-head">Everything you used</h2></>}>{rows}</Shelf>}
       {one && <CardSheet look={one && faces.get(cardId("buddy", one.name))} key={cardId(one.kind, one.name)} log={log} one={one} close={(id) => setChosen(id ? { kind: one.kind, id } : undefined)} open={(dive) => { setChosen(undefined); open(dive); }} />}

@@ -88,6 +88,18 @@ module.exports = async function sync(browser, address, ok, errors) {
   await look(other);
   ok("and arrives on the other device", await until(() => put(other, () => new Promise((done) => { const asked = indexedDB.open("deepdive", 1); asked.onsuccess = () => { const got = asked.result.transaction("photos").objectStore("photos").get("photo-one"); got.onsuccess = () => done(Boolean(got.result)); }; }))));
 
+  // A photo with a buddy belongs to no dive, and still goes along.
+  await put(guest, (data) => new Promise((done) => {
+    const profile = JSON.parse(localStorage.getItem("dd-profile"));
+    localStorage.setItem("dd-profile", JSON.stringify({ ...profile, changed: Date.now(), cards: [{ kind: "buddy", name: "Sam", changed: Date.now(), photo: "photo-sam" }] }));
+    const asked = indexedDB.open("deepdive", 1);
+    asked.onsuccess = () => { const step = asked.result.transaction("photos", "readwrite"); step.objectStore("photos").put(data, "photo-sam"); step.oncomplete = () => done(); };
+  }), photo);
+  await look(guest);
+  ok("a photo with a buddy goes to the database", await until(() => table.get("photo/photo-sam")?.data.image === photo));
+  await look(other);
+  ok("and arrives too", await until(() => put(other, () => new Promise((done) => { const asked = indexedDB.open("deepdive", 1); asked.onsuccess = () => { const got = asked.result.transaction("photos").objectStore("photos").get("photo-sam"); got.onsuccess = () => done(Boolean(got.result)); }; }))));
+
   await put(other, () => localStorage.setItem("dd-dives", "[]"));
   await look(other);
   ok("deleted here is deleted there", await until(() => table.get("dive/one").deleted));
@@ -140,5 +152,6 @@ module.exports = async function sync(browser, address, ok, errors) {
   await guest.getByText("That link has expired").waitFor();
   ok("an old link says so", !guest.url().includes("error"));
   await until(() => !table.has("photo/photo-one"));
+  ok("the photo with a buddy stays", table.has("photo/photo-sam"));
   ok("a photo without a dive leaves the database, and nothing else does", !table.has("photo/photo-one") && table.has("dive/two") && !wide);
 };

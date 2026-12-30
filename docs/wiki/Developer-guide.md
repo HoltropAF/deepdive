@@ -51,7 +51,7 @@ pnpm e2e
 | `src/App.tsx` | The frame: the tabs, the sheets on top of them, and the compass |
 | `src/useLog.ts` | The one place where the log is read and changed, with Undo, parties and backups |
 | `src/dives.ts` | What a dive and a group are, and how anything is cleaned into one. A dive leaves a field empty to follow its group (`fill`, `strip`) |
-| `src/storage.ts`, `src/photos.ts` | Browser storage, and photos in IndexedDB. A dive only knows the names of its photos |
+| `src/storage.ts`, `src/photos.ts` | Browser storage, and photos in IndexedDB. A dive or a buddy only knows the names of its photos |
 | `src/sync.ts`, `src/remote.ts`, `src/useSync.ts` | The rules, the Supabase calls, and when to sync |
 | `src/backup.ts`, `src/aiDives.ts` | The backup file, and the prompt and reader for dives from an AI |
 | `src/wildlife.ts`, `facts.ts`, `spots.ts`, `plates.json` | The animals: which there are, their facts, where to spot them, and the plates |

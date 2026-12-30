@@ -271,9 +271,10 @@ export function useLog() {
   const showExamples = () => keep([...latest.current.filter((dive) => !dive.example), ...exampleDives().filter((one) => !latest.current.some((dive) => dive.id === one.id && !dive.example))], [...latestGroups.current.filter((group) => !group.example && !exampleGroups.some((one) => one.id === group.id)), ...exampleGroups.map((group) => latestGroups.current.find((one) => one.id === group.id) || group)]);
   const dropExamples = () => { if (keep(latest.current.filter((dive) => !dive.example), latestGroups.current.filter((group) => !group.example))) say("The examples are gone"); };
 
-  const photosOf = (list: Dive[]) => [...new Set(list.flatMap((dive) => (dive.example ? [] : dive.photos || [])))];
+  // Every photo that is still needed: those of your dives, and the ones with a buddy.
+  const photosOf = () => [...new Set([...latest.current.flatMap((dive) => (dive.example ? [] : dive.photos || [])), ...(latestProfile.current.cards || []).flatMap((card) => card.photo || [])])];
   const backup = async () => {
-    const photos = (await Promise.all(photosOf(latest.current).map(async (name) => ({ name, data: (await photoOf(name)) || "" })))).filter((one) => one.data);
+    const photos = (await Promise.all(photosOf().map(async (name) => ({ name, data: (await photoOf(name)) || "" })))).filter((one) => one.data);
     saveFile(makeBackup(latest.current, latestGroups.current, latestKinds.current, latestSightings.current, latestProfile.current, photos));
     const now = new Date().toISOString().slice(0, 10);
     write("dd-backup", now);
@@ -288,13 +289,14 @@ export function useLog() {
     if (!keepAll({ dives: next, kinds: names, groups: merge(latestGroups.current, found.groups), sightings: tidy(merge(latestSightings.current, found.sightings).map((one) => sighting(other.get(one.name.toLowerCase()) || one.name, one.group, one.changed))) })) return;
     protect();
     if (!profile.name && !profile.level && !profile.before) { setProfile({ ...found.profile, birthday: profile.birthday || found.profile.birthday, secrets: [...(profile.secrets || []), ...(found.profile.secrets || [])], tries: Math.max(profile.tries || 0, found.profile.tries || 0), cards: mergeCards(profile.cards, found.profile.cards) }); setRestored(restored + 1); }
+    else if (found.profile.cards?.length) setProfile({ ...latestProfile.current, cards: mergeCards(latestProfile.current.cards, found.profile.cards) });
     const added = next.length - before;
     say(`${added} ${added === 1 ? "dive" : "dives"} added${found.skipped ? `, ${found.skipped} could not be read` : ""}`);
   };
   const deleteAll = () => { wipe(); void wipePhotos().finally(() => window.location.reload()); };
 
   // Photos nobody needs any more leave when the app opens, so that Undo still finds them.
-  useEffect(() => { void photoNames().then((names) => { const used = new Set(photosOf(latest.current)); return dropPhotos(names.filter((name) => !used.has(name))); }).catch(() => undefined); }, []);
+  useEffect(() => { void photoNames().then((names) => { const used = new Set(photosOf()); return dropPhotos(names.filter((name) => !used.has(name))); }).catch(() => undefined); }, []);
 
   // Every screen sees dives with what they follow from their group filled in.
   const dives = useMemo(() => all.map((dive) => fill(dive, groups.find((group) => group.id === dive.group))).sort(byDate).reverse(), [all, groups]);
@@ -303,5 +305,5 @@ export function useLog() {
   const everything = [all, groups, kinds, sightings, profile] as const;
   // Whose courses it is about, for everything drawn after this.
   setAgency(profile.agency);
-  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf: () => photosOf(latest.current), saveAnimal, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
+  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf, saveAnimal, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
 }
