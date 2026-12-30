@@ -37,7 +37,13 @@ const Mask = ({ x }: { x: number }) => <g transform={`translate(${x} 36) scale(.
 export const Shop = () => (
   <div className="shop" aria-hidden="true">
     <svg className="lamp" viewBox="0 0 120 90"><path d="M60 0V34" stroke="#0d1f26" strokeWidth="3" /><path d="M34 60Q38 34 60 34T86 60Z" fill="#e2654f" /><path d="M50 60a10 8 0 0 0 20 0z" className="bulb-glass" /></svg>
-    <svg className="gear-wall" viewBox="0 0 384 180">
+  </div>
+);
+
+// It stands on the floor, and takes the room that the list above it leaves.
+export const Gear = () => (
+  <div className="gear-room" aria-hidden="true">
+    <svg className="gear-wall" viewBox="0 0 384 180" preserveAspectRatio="xMidYMax meet">
       <path d="M14 4H250M268 50H376" stroke="#c79a6e" strokeWidth="7" strokeLinecap="round" />
       <Suit x={54} dark="#14252d" sleeve="#3f95a7" /><Suit x={124} dark="#23363f" sleeve="#e2654f" /><Suit x={194} dark="#14252d" sleeve="#c77bb0" />
       <Mask x={296} /><Mask x={350} /><Tank x={284} colour="#b98cc4" /><Tank x={320} colour="#4c93a3" /><Tank x={356} colour="#e2654f" />

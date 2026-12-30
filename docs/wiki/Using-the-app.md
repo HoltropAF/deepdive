@@ -52,13 +52,13 @@ Tap **Log this dive**. If you met someone for the first time, you'll notice.
 <p align="center">
   <img src="images/dive-reef.png" align="top" width="32%" alt="A dive on the reef: 1 share, 2 the animals you met">
   <img src="images/dive-told.png" align="top" width="32%" alt="The safety stop: 1 how it was, 2 your story">
-  <img src="images/dive-logbook.png" align="top" width="32%" alt="The last page: 1 the stamp of the trip, 2 the badges you earned on this dive, 3 edit this dive">
+  <img src="images/dive-logbook.png" align="top" width="32%" alt="The last page: 1 the stamp of the trip, 2 the badges you earned on this dive, 3 change something">
   <br><i>On the reef, at the safety stop, and in your logbook</i>
 </p>
 
 Open a dive and you make it again: from the dive shop to the reef and back up, with the weather and the water of that day. A wreck, a wall, a pier, a night dive or a lesson each have their own place, and the animals you met **(2)** swim in it. Tap one to read more about it.
 
-The last page is the one in your logbook. The stamp of the trip is on it **(1)**, and so are the badges you earned on this dive **(2)**. Something wrong? **Edit this dive** **(3)** is below it.
+The last page is the one in your logbook: the line of your dive, who you met, how it was and a photo, with the stamp of the trip **(1)** and the badges you earned **(2)**. Not much filled in yet? Then there's room for your story. Something wrong? **Edit** **(3)** is at the top, and one more swipe closes the dive.
 
 Would you rather see everything at a glance? Switch off **Dive again** in **Settings**, **Logs**, and a dive opens on one short page.
 

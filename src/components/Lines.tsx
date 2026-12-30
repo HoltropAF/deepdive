@@ -44,7 +44,7 @@ export const Typed = ({ name, value, known, more, hint, onChange, close, keep }:
 export function People({ value, known, onChange, close }: { value: string; known: string[]; onChange: (value: string) => void; close: () => void }) {
   const [typed, setTyped] = useState("");
   const [chosen, setChosen] = useState(() => peopleOf(value));
-  const put = (list: string[], text = "") => { setChosen(list); setTyped(text); onChange([...list, text.trim()].filter(Boolean).join(", ")); };
+  const put = (list: string[], text = "") => { setChosen(list); setTyped(text); onChange([...list, ...(list.some((name) => plain(name) === plain(text)) ? [] : [text.trim()])].filter(Boolean).join(", ")); };
   const has = (name: string) => chosen.some((one) => plain(one) === plain(name));
   const toggle = (name: string) => put(has(name) ? chosen.filter((one) => plain(one) !== plain(name)) : [...chosen, name]);
   const own = known.filter((name) => !nobodies.some((one) => plain(one) === plain(name)));

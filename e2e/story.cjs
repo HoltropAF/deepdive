@@ -20,7 +20,7 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.locator(".party").waitFor();
   // An animal, a badge, a medal: tap through all of them.
   while (await p.locator(".party").count()) { await p.locator(".party").click({ timeout: 800 }).catch(() => {}); await p.waitForTimeout(80); }
-  ok("a dive opens as a dive, with all its screens", (await screens()) === "start surface going-down reef coming-up back-up");
+  ok("a dive opens as a dive, with all its screens", (await screens()) === "start surface going-down reef coming-up table");
   ok("with the weather of that day", (await p.locator(".recap").getAttribute("data-weather")) === "rain" && (await p.locator(".recap .surface").getByText("rain").isVisible()));
   ok("your story is in it", await p.locator(".recap .told").getByText("Nemo said hello.").isVisible());
   ok("the page of the logbook has the badges of this dive", (await p.locator(".log-page .patches").innerText()).includes("Found Nemo") && (await p.locator(".log-page .patches").innerText()).includes("First bubbles"));
@@ -34,20 +34,31 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.locator(".met-there").getByText("Clownfish").click();
   ok("an animal opens its card", await p.locator(".animal-card").isVisible());
   await p.keyboard.press("Escape");
-  await p.getByText("Edit this dive").click();
+  await p.locator(".recap .table-head").getByText("Edit").click();
   await p.getByLabel("Dive site").fill("Coral corner");
   await p.locator(".form-bar").getByText("Save").click();
   ok("edit works from here", (await p.locator(".recap h1").innerText()) === "Coral corner");
   await p.keyboard.press("Escape");
   ok("Escape closes it", (await p.locator(".recap").count()) === 0);
+  await nav("Logs");
+  await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
+  await p.locator(".recap").evaluate((sheet) => sheet.scrollTo({ top: sheet.querySelector(".table").offsetTop, behavior: "instant" }));
+  await p.waitForTimeout(200);
+  ok("the logbook is a page you can stay on", (await p.locator(".recap").count()) === 1);
+  await p.mouse.move(190, 400);
+  await p.mouse.wheel(0, 900);
+  await p.locator(".recap").waitFor({ state: "detached" });
+  ok("one more swipe closes the dive", await p.locator(".page h1").getByText("Logs").isVisible());
 
   // A dive with only a date has nothing to say about the weather or the reef.
   await p.locator(".home-button").click();
   await p.getByText("Log a dive").click();
   await p.getByText("Log this dive").click();
-  ok("empty screens are left out", (await screens()) === "start back-up");
-  await p.locator(".recap").getByText("Delete").click();
-  await p.locator(".recap").waitFor({ state: "detached" });
+  ok("empty screens are left out", (await screens()) === "start table");
+  ok("an empty page leaves room for a story", await p.locator(".log-page").getByText("Room for your story").isVisible());
+  await p.locator(".recap .table-head").getByText("Edit").click();
+  await p.getByText("Delete this dive").click();
+  await p.locator(".dive-down").waitFor({ state: "detached" });
 
   await nav("Settings");
   await p.getByRole("tab", { name: "Logs" }).click();

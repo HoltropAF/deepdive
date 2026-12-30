@@ -8,14 +8,16 @@ export const useDescent = () => useCallback((event: React.UIEvent<HTMLElement>) 
   const top = (name: string) => sheet.querySelector<HTMLElement>(name)?.offsetTop;
   // The diver is at two thirds of the page, and comes up where the last water ends.
   const spot = sheet.scrollTop + sheet.clientHeight * 0.66;
-  const [reef, end] = [top(".reef") ?? top(".coming-up") ?? top(".back-up")!, top(".back-up")!];
-  // Above the water there is no diver yet.
-  const surface = sheet.querySelector<HTMLElement>(".surface"), water = surface ? surface.offsetTop + sheet.clientHeight * 0.4 : 0;
+  const [reef, end] = [top(".reef") ?? top(".coming-up") ?? top(".back-up") ?? top(".table")!, top(".back-up") ?? top(".table")!];
+  const surface = sheet.querySelector<HTMLElement>(".surface, .back-up");
+  // Where the water starts, on the screens with sky. Above it there is no diver yet.
+  const line = (surface ? parseFloat(getComputedStyle(surface).paddingTop) : 190) - 40;
+  const water = surface?.matches(".surface") ? surface.offsetTop + line : 0;
   const down = top(".going-down") ?? reef;
   const bottom = reef + ((top(".coming-up") ?? end) - reef) * 0.85;
   const deep = spot < bottom ? ease((spot - down + 120) / (bottom - down + 120)) : 1 - ease((spot - bottom) / (end - bottom));
   sheet.style.setProperty("--down", deep.toFixed(3));
-  sheet.style.setProperty("--off", `${Math.max(water - spot, Math.min(0, end + 150 - spot)).toFixed(0)}px`);
+  sheet.style.setProperty("--off", `${Math.max(water - spot, Math.min(0, end + line - spot)).toFixed(0)}px`);
   sheet.toggleAttribute("data-rising", spot > bottom);
 }, []);
 

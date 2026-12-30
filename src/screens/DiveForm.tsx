@@ -5,7 +5,7 @@ import { Animal } from "../components/Bits";
 import { Switch } from "../components/Choice";
 import { Dialog } from "../components/Dialog";
 import { Face } from "../components/Face";
-import { Air, Seabed, Shoal, Shop, View } from "../components/Deep";
+import { Air, Gear, Seabed, Shoal, Shop, View } from "../components/Deep";
 import { Pick, withTyped } from "../components/Fields";
 import { Descent, stops, useDescent } from "../components/Descent";
 import { Icon, type IconName } from "../components/Icon";
@@ -27,7 +27,7 @@ const words = ["time", "place", "group", "note", ...shared, ...(Object.keys(choi
 type Key = (typeof words)[number] | "date";
 const once = (list: string[]) => [...new Set(list.filter(Boolean))];
 
-export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; dive?: Dive; group?: string; close: () => void; saved: (id: string) => void }) {
+export function DiveForm({ log, dive, group: into, close, saved, remove }: { log: Log; dive?: Dive; group?: string; close: () => void; saved: (id: string) => void; remove?: () => void }) {
   const groupOf = (id: string) => log.groups.find((one) => one.id === id);
   const [start] = useState(() => {
     const text = { ...Object.fromEntries(words.map((key) => [key, dive?.[key] === undefined ? "" : String(dive[key])])), date: dive?.date || today() } as Record<Key, string>;
@@ -129,6 +129,7 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
             {has("buddy") && <>{line("buddy", "buddy", "Buddy", text.buddy, <People value={text.buddy} known={known("buddy")} onChange={(value) => put("buddy", value)} close={shut} />)}{doubt("buddy")}</>}
             {group?.kind !== "course" && choosing("led", "guide", "Guide")}
           </div>
+          <Gear />
           {deeper(surface ? "To the water" : "Dive deeper")}
         </section>
         {surface && <section className="surface">
@@ -174,6 +175,7 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
             {has("air") && <>{number("airIn", "gauge")}{number("airOut", "gauge")}</>}
           </div>
           <button type="submit" className="primary big">{dive ? "Save" : "Log this dive"}</button>
+          {remove && <div className="little"><button type="button" onClick={remove}>Delete this dive</button></div>}
           <p className="tip">{group ? `The school, gear and buddy come from ${group.name}. What you change here is only for this dive.` : "You choose what this form asks in Settings, under Logs."}</p>
         </section>
       </Dialog>
