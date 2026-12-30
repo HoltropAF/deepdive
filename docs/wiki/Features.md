@@ -79,21 +79,23 @@ Search **(1)** looks through places, buddies, animals and your stories.
 ### Training
 
 <p align="center">
-  <img src="images/training.png" align="top" width="32%" alt="Training: 1 a course, 2 a course that is still going on, 3 keeping it fresh">
+  <img src="images/training.png" align="top" width="32%" alt="Training: 1 how fresh you are, 2 a course, 3 what comes next">
   <img src="images/training-course.png" align="top" width="32%" alt="A course up close: the modules you did, and what is still open">
   <img src="images/training-module.png" align="top" width="32%" alt="Choosing a module when you log a dive">
   <br><i>Your training, a course up close, and the module of a dive</i>
 </p>
 
-**Training** is everything you learned, as one line going down: the courses you did **(1)** and what is still going on **(2)**. At the top is how deep you can go with what you have, and at the bottom what could come next. **After that** shows the rest of the way, with how far you are.
+**Training** is what you learned, as one line going down, with how deep you can go next to it. The card on top **(1)** says how fresh you still are.
 
-- **A course** is a group, like a trip. Choose which one it is, and add the date of your certificate when you have it. Courses you already logged are here by themselves.
+- **A course** **(2)** is a group, like a trip. Tap it for its dives, the date of your certificate and, if you like, its number. Courses you already logged are here by themselves.
 - **Modules**: in a course like Advanced, every dive can have its own, such as deep, navigation or night. The course shows which ones you did, on which dive, and how many are left. Is yours not in the list? Type it.
-- **Keeping it fresh** **(3)** counts how long ago your last dive or refresher was, and says from when a new refresher is a good idea. Fill in when you go diving, and it tells you whether you need one by then. Under **Refreshers** is the list, and you can add one: on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself. Your certificate stays valid; half a year and a year are only what schools often go by.
+- **What comes next** **(3)**: tap it for the rest of the way, with what each level asks and how far you are. You add a course here too, also one from before.
 
-You see **PADI** or **SSI**, one at a time, and choose in **Settings**, **Profile**. Each has its own line, with its own courses, what they ask, and what you have or don't have yet. Switch back, and the other one is there as you left it. Is a course on the wrong line? Change it under **Edit group**.
+**Keeping it fresh** opens when you tap the card. It counts how long ago your last dive or refresher was, and says from when a new refresher is a good idea. Fill in when you go diving, and it tells you whether you need one by then. Under **Refreshers** is the list, and you can add one: on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself. Your certificate stays valid; half a year and a year are only what schools often go by.
 
-If you like, you can keep your diver number here, and a number for each certificate. They stay in your own log and are never in a picture you share. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
+You see **PADI** or **SSI**, one at a time. You choose in **Settings**, **Profile**, and your diver number is there too. Each has its own line, with its own courses and what they ask. Switch back, and the other one is there as you left it. Is a course on the wrong line? Change it under **Edit group**.
+
+The numbers stay in your own log and are never in a picture you share. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
 
 ### A dive, long or short
 

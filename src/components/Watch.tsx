@@ -1,6 +1,6 @@
 // The dive watch in Stats. It goes to the next screen by itself, or right away when you tap it; the coloured part of the ring is the minutes of your last dive.
 import { useEffect, useState } from "react";
-import { spellTime } from "../dives";
+import { spellTime, today } from "../dives";
 import { moves } from "../settings";
 import type { Log } from "../useLog";
 
@@ -17,7 +17,7 @@ export function Watch({ log }: { log: Log }) {
   }, [screen]);
   const { dives, animals, profile } = log;
   const [last] = dives;
-  const days = Math.max(0, Math.floor((Date.now() - new Date(`${last.date}T12:00`).getTime()) / 864e5));
+  const days = Math.max(0, Math.round((Date.parse(today()) - Date.parse(last.date)) / 864e5));
   const total = dives.reduce((sum, dive) => sum + (dive.minutes || 0), 0);
   const ring = Math.min(58, last.minutes || 0);
   const screens: Array<[string, string | number, string, string]> = [

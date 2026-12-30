@@ -17,19 +17,23 @@ module.exports = async function training(browser, address, ok, errors) {
   await nav("Logs");
   await view("Training");
   const path = p.locator(".training");
-  ok("a course you already had is on the path", (await path.getByText("Open Water course").isVisible()) && (await path.getByText("to 18 m", { exact: true }).isVisible()));
-  ok("a refresher stands apart from the courses", (await path.locator("li").count()) === 2 && (await path.getByText("1, last 8 Oct 2024").isVisible()));
-  ok("a count of how long ago, and what to do", (await path.locator(".count").innerText()).includes("since your last dive") && (await path.locator(".fresh").getByText(/refresher before your next dive|good idea/).count()) > 0);
-  await path.locator("[data-line=again] > button").click();
-  ok("the list opens, with the break before it", await path.getByText("8 Oct 2024 · back after 2 years").isVisible());
-  await path.locator("[data-line=again] > button").click();
-  await path.locator("[data-line=going] > button").click();
+  ok("a course you already had is on the path", (await path.getByText("Open Water course").isVisible()) && (await path.locator(".whose").innerText()).includes("18 m"));
+  ok("one calm card says how fresh you are", (await path.locator(".fresh-card").innerText()).includes("since your last dive") && (await path.locator("li").count()) === 2);
+  const fresh = p.locator(".pop-card.fresh");
+  await path.locator(".fresh-card").click();
+  await fresh.locator("[data-line=going] > button").click();
   await p.getByLabel("Date you go diving").fill("2030-01-01");
-  ok("it tells what that means for the day you go", await path.getByText("5 years by then. Do a refresher first.").isVisible());
+  ok("it tells what that means for the day you go", await fresh.getByText("5 years by then. Do a refresher first.").isVisible());
+  await fresh.locator("[data-line=again] > button").click();
+  ok("a refresher from a note is in the list, with the break before it", await fresh.getByText("8 Oct 2024 · back after 2 years").isVisible());
+  await p.keyboard.press("Escape");
   ok("no sideways scroll", await p.evaluate(() => document.documentElement.scrollWidth <= 360));
 
   // The next course, with its modules.
   await path.locator(".next button").click();
+  const ahead = p.locator(".courses");
+  ok("the whole way ahead, with how far you are", await ahead.getByText("0 of 5 specialties, 6 of 50 dives").isVisible());
+  await ahead.getByText("Advanced Open Water").click();
   ok("the next course is filled in", (await p.getByLabel("Name", { exact: true }).inputValue()) === "Advanced Open Water");
   await p.getByText("Make this group").click();
   ok("a course shows its modules", (await p.locator(".sheet").getByText("0 of 5 modules").isVisible()) && (await p.locator(".modules li").count()) === 5);
@@ -42,27 +46,32 @@ module.exports = async function training(browser, address, ok, errors) {
   ok("the module is in the logbook", await p.locator(".log-page").getByText("Deep", { exact: true }).isVisible());
   await p.keyboard.press("Escape");
   await p.keyboard.press("Escape");
-  ok("while a course is going on, nothing comes next", (await path.locator(".next").count()) === 0);
+  ok("while a course is going on, nothing comes next", (await path.locator(".next").innerText()).includes("Add a course"));
   ok("and on the path", await path.getByText("1 of 5 modules").isVisible());
 
   // A refresher without a dive.
-  await path.locator("[data-line=again] > button").click();
-  await path.getByText("Add a refresher").click();
+  await path.locator(".fresh-card").click();
+  await fresh.locator("[data-line=again] > button").click();
+  await fresh.getByText("Add a refresher").click();
   await p.getByText("No, without a dive").click();
   await p.locator("[data-line=passed] > button").click();
   await p.getByLabel("Date", { exact: true }).fill("2023-05-05");
   await p.getByText("Make this group").click();
   await p.keyboard.press("Escape");
-  ok("a refresher without a dive counts too", (await path.getByText("5 May 2023 · back after 8 months").isVisible()) && (await path.locator("li").count()) === 2);
+  await path.locator(".fresh-card").click();
+  await fresh.locator("[data-line=again] > button").click();
+  ok("a refresher without a dive counts too", (await fresh.getByText("5 May 2023 · back after 8 months").isVisible()) && (await path.locator("li").count()) === 3);
 
   // A refresher that was not one, and one on another dive.
-  await path.locator(".option").filter({ hasText: "8 Oct 2024" }).click();
+  await fresh.locator(".option").filter({ hasText: "8 Oct 2024" }).click();
   await p.locator(".table-head").getByText("Edit").click();
   await p.locator("[data-line=module] > button").click();
   await p.locator("[data-line=module] .option[aria-pressed=true]").click();
   await p.locator(".form-bar").getByText("Save").click();
   await p.keyboard.press("Escape");
-  ok("what was not training can go", (await path.getByText("8 Oct 2024").count()) === 0);
+  await path.locator(".fresh-card").click();
+  ok("what was not a refresher can go", await fresh.getByText("1, last 5 May 2023").isVisible());
+  await p.keyboard.press("Escape");
 
   // More than one stop on the way up.
   await p.getByLabel("Log a dive").click();
@@ -77,16 +86,17 @@ module.exports = async function training(browser, address, ok, errors) {
   await p.keyboard.press("Escape");
 
   // PADI and SSI each have their own line, and their own number.
-  const number = async (words) => { await path.locator("[data-line=number] > button").click(); await p.getByLabel("Diver number", { exact: true }).fill(words); await p.keyboard.press("Enter"); };
-  const choose = async (name) => { await nav("Settings"); await p.getByRole("tab", { name: "Profile" }).click(); await p.getByRole("radio", { name }).click(); await nav("Logs"); };
-  await number("P-123");
-  await path.locator("[data-line=later] > button").click();
-  ok("the whole way ahead, with how far you are", await path.getByText(/0 of 5 specialties, \d+ of 50 dives/).isVisible());
+  const choose = async (name) => { await nav("Settings"); await p.getByRole("tab", { name: "Profile" }).click(); await p.getByRole("radio", { name }).click(); };
+  const number = p.getByLabel("Diver number", { exact: true });
+  await choose("PADI");
+  await number.fill("P-123");
   await choose("SSI");
-  ok("SSI starts its own line", (await path.locator(".whose").innerText()).startsWith("SSI") && (await path.getByText("Open Water course").count()) === 0 && (await path.getByText("2 courses with PADI").isVisible()));
-  ok("without the number of PADI", (await path.getByText("P-123").count()) === 0);
+  ok("each has its own number", (await number.inputValue()) === "");
+  await nav("Logs");
+  ok("SSI starts its own line", (await path.locator(".whose").innerText()).startsWith("SSI") && (await path.getByText("Open Water course").count()) === 0);
   ok("a ReActivate stays a ReActivate", (await path.getByText("Scuba Skills Update").count()) === 0);
-  await path.getByText("Add a course", { exact: true }).click();
+  await path.locator(".next button").click();
+  await ahead.getByText("Another course").click();
   ok("SSI has its own names", (await p.locator(".courses").getByText("Diver Stress & Rescue").isVisible()) && (await p.locator(".courses").getByText("Adventure Diver").count()) === 0);
   await p.locator(".courses").getByText("Diver Stress & Rescue").click();
   await p.locator(".form [data-line=number] > button").click();
@@ -99,6 +109,8 @@ module.exports = async function training(browser, address, ok, errors) {
   await nav("Logs");
   ok("the choice is kept", (await path.locator(".whose").innerText()).startsWith("SSI"));
   await choose("PADI");
-  ok("and PADI comes back as it was", (await path.getByText("Open Water course").isVisible()) && (await path.getByText("P-123").isVisible()) && (await path.getByText("Diver Stress & Rescue").count()) === 0);
+  ok("and so does the number", (await number.inputValue()) === "P-123");
+  await nav("Logs");
+  ok("and PADI comes back as it was", (await path.getByText("Open Water course").isVisible()) && (await path.getByText("Diver Stress & Rescue").count()) === 0);
   await c.close();
 };
