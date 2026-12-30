@@ -60,6 +60,7 @@ async function run(address) {
   await p.getByLabel("Search, or type any animal").fill("Ghost pipefish");
   await p.getByText("Log this dive").click();
   ok("the device is asked to keep the dives", await p.evaluate(() => window.asked === true));
+  ok("the picture of the dive fills its place", await p.locator(".sheet .scene").evaluate((scene) => Math.abs(scene.clientHeight - scene.querySelector("svg").getBoundingClientRect().height) < 4));
   ok("opens after logging", (await p.locator(".sheet h1").innerText()) == "Test reef");
   ok("comma depth", (await p.locator(".profile b").first().innerText()) == "12.5 m");
   ok("typed animal kept", await p.locator(".sheet").getByText("Ghost pipefish").isVisible());
