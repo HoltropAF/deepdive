@@ -1,4 +1,4 @@
-// The end of a dive: your logbook, with a page for what you found, and one for the badges you earned that day and your stamps.
+// The end of a dive: your logbook, with a page for what you found, and one for the badges you earned that day.
 import { useEffect, useRef, useState } from "react";
 import puffer from "../assets/logo/puffer.svg?url";
 import { earnedOn, medalsOf, metals } from "../badges";
@@ -72,7 +72,8 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
   const six = highlights(found);
   const number = log.numbers.get(dive.id);
   const mates = log.dives.filter((one) => one.group === group?.id).sort(byDate);
-  const stamps = stampsOf(log.dives);
+  const places = stampsOf(log.dives).sort((a, b) => b.count - a.count);
+  const here = places.find((one) => plain(one.area) === plain(dive.area))?.area;
   const stamp = group ? <Stamp group={group} dives={mates} /> : place && <PlaceStamp {...place} />;
   const title = <p>{number && <b>Dive {number}</b>}<span>{titleOf(dive)}</span><small>{spellDate(dive.date)}{dive.example && " · example"}</small></p>;
   const room = !dive.note && <button type="button" className="page-room" onClick={edit}>Room for your story. Tap to write…</button>;
@@ -105,7 +106,7 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
           <h3>{patches.length ? "Earned on this dive" : "No badges on this dive"}</h3>
           {patches.length > 0 && <ul className="patches">{patches.map(({ name, animal, under, how }) => <li key={name} data-metal={under}><span><Animal name={animal} /></span><div><b>{name}</b><small>{how}</small>{under && <small><strong>{under}</strong></small>}</div></li>)}</ul>}
           {next && <p className="page-next">Next one up: <b>{next.left} more {next.unit[next.left === 1 ? 0 : 1]}</b> for {metals[next.at + 1].toLowerCase()} in {next.name.toLowerCase()}.</p>}
-          {stamps.length > 0 && <><h4>Where you dived</h4><div className="more-stamps">{stamps.map((one) => <PlaceStamp key={one.area} {...one} />)}</div></>}
+          {places.length > 0 && <><h4>Where you dived</h4><dl className="page-places">{places.map(({ area, count }) => <div key={area} data-here={area === here || undefined}><dt>{area}</dt><dd>{count} {count === 1 ? "dive" : "dives"}</dd></div>)}</dl></>}
         </>}
       </>
   ); };
