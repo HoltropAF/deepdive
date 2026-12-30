@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AnimalCard } from "../components/AnimalCard";
 import { Segmented } from "../components/Choice";
 import { Rays, Sky } from "../components/Daylight";
@@ -18,7 +18,7 @@ import { startled } from "../tricks";
 import { knownAnimals } from "../wildlife";
 import type { Log } from "../useLog";
 
-export function Wildlife({ log, open }: { log: Log; open: (dive: Dive) => void }) {
+export function Wildlife({ log, open, tabs }: { log: Log; open: (dive: Dive) => void; tabs: ReactNode }) {
   const [page, setPage] = useState<"met" | "yet">("met");
   const [chosen, setChosen] = useState("");
   // The animal you just touched does its trick first, and then its card opens.
@@ -55,7 +55,8 @@ export function Wildlife({ log, open }: { log: Log; open: (dive: Dive) => void }
       <Rays />
       <header className="up-here">
         <Sky night={moment === "night"} boat={log.dives.some((dive) => /boat|liveaboard/.test(dive.entry))} season={season} />
-        <h1>Wildlife</h1>
+        <h1>Library</h1>
+        {tabs}
         <Search value={query} onChange={setQuery} label="Find an animal">{every.length > 0 && <FilterButton names={named.map((one) => one.name)} wanted={wanted} setWanted={setWanted} sort={page === "met" ? sort : undefined} setSort={(next) => { setSort(next); write("dd-wild-sort", next); }} />}</Search>
         <div className="toggles">
           <div className="segmented" role="tablist" aria-label="Wildlife">

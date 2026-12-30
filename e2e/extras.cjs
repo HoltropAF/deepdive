@@ -63,7 +63,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   for (let tap = 0; tap < 3; tap++) await p.locator(".puffer").click();
   await p.getByText("Secret badge: Pop!").waitFor();
 
-  await nav("Wildlife");
+  await nav("Library");
   await p.locator(".long-reef button", { hasText: "Octopus" }).click();
   ok("an animal does its trick", (await p.locator('.long-reef [data-trick="ink"]').count()) === 1);
   await p.locator(".animal-card").waitFor();

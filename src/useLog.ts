@@ -9,7 +9,8 @@ import { keeps, protect, read, wipe, write } from "./storage";
 import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kinds";
 import type { Item, Of } from "./sync";
 import { dropPhotos, keepPhotos, photoNames, photoOf, wipePhotos } from "./photos";
-import { knownNames, settle, type Named } from "./names";
+import { cardId, mergeCards, peopleOf, type Card, type CardKind } from "./cards";
+import { knownNames, plain, settle, type Named } from "./names";
 import { secrets } from "./secrets";
 import { makeBackup, nameTurtles, saveFile, type Backup } from "./backup";
 
@@ -102,7 +103,7 @@ export function useLog() {
 
   const spelled = <T extends Partial<Record<Named, string>>>(from: T, id: string): T => {
     const [dives, all] = [filled(latest.current).filter((one) => one.id !== id), latestGroups.current.filter((one) => one.id !== id)];
-    return { ...from, ...Object.fromEntries((["place", "area", "school", "buddy"] as const).filter((key) => from[key]).map((key) => [key, settle(from[key]!, knownNames(dives, all, key))])) };
+    return { ...from, ...Object.fromEntries((["place", "area", "school", "buddy"] as const).filter((key) => from[key]).map((key) => { const known = knownNames(dives, all, key); return [key, key === "buddy" ? peopleOf(from.buddy!).map((name) => settle(name, known)).join(", ") : settle(from[key]!, known)]; })) };
   };
   const save = (dive: Dive) => {
     const [before, seenBefore] = [latest.current, latestSightings.current];
@@ -198,6 +199,27 @@ export function useLog() {
     say(`${more.length} ${more.length === 1 ? "dive" : "dives"} added`, () => { if (keepAll({ dives, groups: before })) say("As it was before"); });
     return true;
   };
+  // A card for the Library. `fresh` is one you add by hand: that keeps what is already on it.
+  const saveCard = (card: Card, fresh = false) => {
+    const now = latestProfile.current, old = now.cards?.find((one) => cardId(one.kind, one.name) === cardId(card.kind, card.name));
+    return setProfile({ ...now, cards: mergeCards(now.cards, [{ ...(fresh && !old?.gone ? old : {}), ...card, changed: Date.now() }]) });
+  };
+  // Another name for a school, a buddy, a place or a piece of gear, in every dive and trip at once.
+  const rename = (kind: CardKind, from: string, to: string) => {
+    const keys = ({ school: ["school"], buddy: ["buddy"], place: ["place"], gear: ["suit", "tank", "weight", "gear"] } as const)[kind];
+    const changed = <T extends Partial<Record<Named, string>> & { suit?: string; changed: number }>(one: T): T => {
+      const next = Object.fromEntries(keys.flatMap((key) => { const old = (one as Record<string, unknown>)[key] as string | undefined; if (!old) return []; const now = kind === "buddy" ? [...new Set(peopleOf(old).map((name) => (plain(name) === plain(from) ? to : name)))].join(", ") : plain(old) === plain(from) ? to : old; return now === old ? [] : [[key, now]]; }));
+      return Object.keys(next).length ? { ...one, ...next, changed: Date.now() } : one;
+    };
+    const [before, groupsBefore, cardsBefore] = [latest.current, latestGroups.current, latestProfile.current.cards];
+    if (!keep(before.map(changed), groupsBefore.map(changed))) return false;
+    const old = cardsBefore?.find((one) => cardId(one.kind, one.name) === cardId(kind, from));
+    const there = cardsBefore?.find((one) => !one.gone && cardId(one.kind, one.name) === cardId(kind, to));
+    const at = Date.now(), same = cardId(kind, from) === cardId(kind, to);
+    setProfile({ ...latestProfile.current, cards: mergeCards(cardsBefore, [...(old && !old.gone ? [{ ...old, ...(same ? {} : there), name: to, changed: at }] : []), ...(old && !same ? [{ kind, name: from, changed: at, gone: true as const }] : [])]) });
+    say(`Now called ${to}`, () => { if (keep(before, groupsBefore)) { setProfile({ ...latestProfile.current, cards: cardsBefore }); say("The old name is back"); } });
+    return true;
+  };
   const setProfile = (next: Profile) => { const tidy = cleanProfile(next); if (!write("dd-profile", tidy)) return false; latestProfile.current = tidy; setProfileState(tidy); return true; };
 
   // A secret badge, the first time you find it.
@@ -225,7 +247,7 @@ export function useLog() {
     reread();
     const me = latestProfile.current;
     const items = (kind: Of, from: Array<{ id: string; example?: true }>) => from.flatMap((one) => (one.example ? [] : [{ kind, id: one.id, data: { ...one } }]));
-    return [...items("dive", latest.current), ...items("group", latestGroups.current), ...items("animal", latestKinds.current), ...items("sighting", latestSightings.current), ...(me.name || me.level || me.before || me.birthday || me.secrets || me.tries ? [{ kind: "profile" as const, id: "me", data: { ...me } }] : [])];
+    return [...items("dive", latest.current), ...items("group", latestGroups.current), ...items("animal", latestKinds.current), ...items("sighting", latestSightings.current), ...(me.name || me.level || me.before || me.birthday || me.secrets || me.tries || me.cards ? [{ kind: "profile" as const, id: "me", data: { ...me } }] : [])];
   };
   const accept = (take: Item[], drop: Item[]) => {
     const mix = <T extends { id: string }>(kind: Of, mine: T[]) => {
@@ -261,7 +283,7 @@ export function useLog() {
     const next = merge(latest.current, found.dives).map((dive) => (dive.animals.some((name) => other.has(name.toLowerCase())) ? { ...dive, animals: [...new Set(dive.animals.map((name) => other.get(name.toLowerCase()) || name))] } : dive));
     if (!keepAll({ dives: next, kinds: names, groups: merge(latestGroups.current, found.groups), sightings: tidy(merge(latestSightings.current, found.sightings).map((one) => sighting(other.get(one.name.toLowerCase()) || one.name, one.group, one.changed))) })) return;
     protect();
-    if (!profile.name && !profile.level && !profile.before) { setProfile({ ...found.profile, birthday: profile.birthday || found.profile.birthday, secrets: [...(profile.secrets || []), ...(found.profile.secrets || [])], tries: Math.max(profile.tries || 0, found.profile.tries || 0) }); setRestored(restored + 1); }
+    if (!profile.name && !profile.level && !profile.before) { setProfile({ ...found.profile, birthday: profile.birthday || found.profile.birthday, secrets: [...(profile.secrets || []), ...(found.profile.secrets || [])], tries: Math.max(profile.tries || 0, found.profile.tries || 0), cards: mergeCards(profile.cards, found.profile.cards) }); setRestored(restored + 1); }
     const added = next.length - before;
     say(`${added} ${added === 1 ? "dive" : "dives"} added${found.skipped ? `, ${found.skipped} could not be read` : ""}`);
   };
@@ -275,5 +297,5 @@ export function useLog() {
   const numbers = useMemo(() => numbered(all, profile.before), [all, profile.before]);
   const animals = useMemo(() => met(dives, sightings), [dives, sightings]);
   const everything = [all, groups, kinds, sightings, profile] as const;
-  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf: () => photosOf(latest.current), saveAnimal, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
+  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf: () => photosOf(latest.current), saveAnimal, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
 }

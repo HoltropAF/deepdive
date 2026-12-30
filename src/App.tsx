@@ -14,7 +14,7 @@ import { Home } from "./screens/Home";
 import { Logs } from "./screens/Logs";
 import { Settings } from "./screens/Settings";
 import { Stats } from "./screens/Stats";
-import { Wildlife } from "./screens/Wildlife";
+import { Library } from "./screens/Library";
 import { titleOf, type Dive, type Group } from "./dives";
 import { seasonNow } from "./seasons";
 import { moves } from "./settings";
@@ -22,7 +22,7 @@ import { useLog } from "./useLog";
 import { useSync } from "./useSync";
 
 export type Tab = "logs" | "wildlife" | "home" | "stats" | "settings";
-const tabs: Array<[Tab, IconName | null, string]> = [["logs", "logs", "Logs"], ["wildlife", "wildlife", "Wildlife"], ["home", null, "Home"], ["stats", "stats", "Stats"], ["settings", "settings", "Settings"]];
+const tabs: Array<[Tab, IconName | null, string]> = [["logs", "logs", "Logs"], ["wildlife", "wildlife", "Library"], ["home", null, "Home"], ["stats", "stats", "Stats"], ["settings", "settings", "Settings"]];
 
 export function App() {
   const log = useLog();
@@ -73,8 +73,8 @@ export function App() {
       <div className="sea" aria-hidden="true"><i className="rays" /><i className="rays two" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
       {tab === "home" && <Home log={log} add={add} open={openDive} />}
       {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} />}
-      {tab === "wildlife" && <Wildlife log={log} open={openDive} />}
-      {tab === "stats" && <Stats log={log} open={openDive} openGroup={setGroupId} />}
+      {tab === "wildlife" && <Library log={log} open={openDive} openGroup={setGroupId} />}
+      {tab === "stats" && <Stats log={log} open={openDive} />}
       {tab === "settings" && <Settings log={log} sync={sync} />}
 
       {(tab === "home" || tab === "wildlife") && moves() && <Visitor key={tab} found={() => log.find("shadow")} />}

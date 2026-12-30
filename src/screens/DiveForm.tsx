@@ -11,7 +11,7 @@ import { Descent, stops, useDescent } from "../components/Descent";
 import { Icon, type IconName } from "../components/Icon";
 import { PhotoPick } from "../components/Photos";
 import { Popup } from "../components/Popup";
-import { Hint, Line, Names, NumberLine, Options, Typed } from "../components/Lines";
+import { Hint, Line, Names, NumberLine, Options, People, Typed } from "../components/Lines";
 import { choices, cleanDive, fill, shared, spellDate, strip, titleOf, today, toNumber, type Choice, type Dive } from "../dives";
 import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
@@ -126,7 +126,7 @@ export function DiveForm({ log, dive, group: into, close, saved }: { log: Log; d
             {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
             {belongs}
             {typing("school", "school", "School")}
-            {has("buddy") && typing("buddy", "buddy", "Buddy")}
+            {has("buddy") && <>{line("buddy", "buddy", "Buddy", text.buddy, <People value={text.buddy} known={known("buddy")} onChange={(value) => put("buddy", value)} close={shut} />)}{doubt("buddy")}</>}
             {group?.kind !== "course" && choosing("led", "guide", "Guide")}
           </div>
           {deeper(surface ? "To the water" : "Dive deeper")}

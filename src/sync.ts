@@ -1,6 +1,7 @@
 // Decides what goes to the database and what comes from it. For everything in the log it
 // compares three things: what this device has, what the database has, and what both had
 // after the last sync. That last one tells a new dive from one that was deleted.
+import { mergeCards, type Card } from "./cards";
 import { cleanDive, cleanGroup } from "./dives";
 import { cleanKind } from "./kinds";
 import { cleanProfile } from "./settings";
@@ -50,6 +51,12 @@ export function plan(local: Item[], before: Base, rows: Row[]): Plan {
     if (H === T) { next.base[key] = T; continue; }
     const movedHere = B === undefined ? Boolean(H) : H !== B;
     const movedThere = T !== B;
+    // Your profile holds many small cards: changed on both sides, they go together.
+    if (here && there && here.kind === "profile" && movedHere && movedThere) {
+      const both = tidyItem({ ...here, data: { ...here.data, ...there.data, cards: mergeCards(here.data.cards as Card[], there.data.cards as Card[]) } })!;
+      next.take.push(both); next.send.push({ ...both, deleted: false }); next.base[key] = markOf(both);
+      continue;
+    }
     // Changed on both sides: a dive wins from its deletion, and otherwise the last change.
     const sending = movedHere && (!movedThere || !there || Boolean(here && changed(here) > changed(there)));
     if (sending) next.send.push(here ? { ...here, deleted: false } : { kind: row.kind, id: row.id, data: {}, deleted: true });

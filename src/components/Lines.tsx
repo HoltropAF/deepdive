@@ -1,5 +1,6 @@
 // The quiet way to fill in a dive: lines, with a menu under each.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { nobodies, peopleOf } from "../cards";
 import { offers, plain } from "../names";
 import { moves } from "../settings";
 import { Icon, type IconName } from "./Icon";
@@ -38,6 +39,25 @@ export const Typed = ({ name, value, known, more, hint, onChange, close, keep }:
   <input aria-label={name} value={value} onChange={(event) => onChange(event.target.value)} placeholder={hint || "Type, or pick one"} autoFocus autoComplete="off" />
   <Names value={value} known={known} more={more} onPick={(next) => { onChange(next); close(); }} keep={() => { keep(); close(); }} />
 </>;
+
+// Who came along: one, more, or somebody whose name you never got.
+export function People({ value, known, onChange, close }: { value: string; known: string[]; onChange: (value: string) => void; close: () => void }) {
+  const [typed, setTyped] = useState("");
+  const [chosen, setChosen] = useState(() => peopleOf(value));
+  const put = (list: string[], text = "") => { setChosen(list); setTyped(text); onChange([...list, text.trim()].filter(Boolean).join(", ")); };
+  const has = (name: string) => chosen.some((one) => plain(one) === plain(name));
+  const toggle = (name: string) => put(has(name) ? chosen.filter((one) => plain(one) !== plain(name)) : [...chosen, name]);
+  const own = known.filter((name) => !nobodies.some((one) => plain(one) === plain(name)));
+  const { names, guess } = offers(typed, own.filter((name) => !typed || !has(name)));
+  const isNew = typed.trim() && !own.some((name) => plain(name) === plain(typed));
+  return <>
+    <input aria-label="Buddy" value={typed} onChange={(event) => put(chosen, event.target.value)} placeholder="Type a name, or pick them" autoFocus autoComplete="off" />
+    {guess && <p className="guess">Did you mean</p>}
+    {[...new Set([...(typed ? [] : chosen.filter((name) => !nobodies.includes(name))), ...names])].map((name) => <button type="button" className="option" key={name} aria-pressed={has(name)} onClick={() => toggle(name)}><Icon name="buddy" size={20} />{name}</button>)}
+    {isNew && <button type="button" className="option new" onClick={() => { put([...chosen, typed.trim()]); close(); }}><Icon name="plus" size={18} />{guess ? "No, it is" : "New:"} “{typed.trim()}”</button>}
+    {!typed && nobodies.map((name) => <button type="button" className="option" key={name} aria-pressed={has(name)} onClick={() => toggle(name)}><Icon name={name === "A group" ? "buddy" : "other"} size={20} />{name}</button>)}
+  </>;
+}
 
 // A small question under a line. Nothing happens when you leave it.
 export const Hint = ({ children, yes, onYes, onNo }: { children: ReactNode; yes: string; onYes: () => void; onNo: () => void }) => <div className="hint-row" role="status"><p>{children}</p><button type="button" className="yes" onClick={onYes}>{yes}</button><button type="button" onClick={onNo}>No</button></div>;

@@ -25,7 +25,7 @@ module.exports = async function names(browser, address, ok, errors) {
   await p.locator(".hint-row").filter({ hasText: "Did you mean" }).getByText("Yes", { exact: true }).click();
   ok("and one tap puts it right", (await said("school")) === "Blue Bay Divers");
   await line("buddy").click();
-  await p.getByLabel("Buddy", { exact: true }).fill("Robin");
+  await p.getByRole("textbox", { name: "Buddy" }).fill("Robin");
   await p.locator(".menu").getByText("New: “Robin”").click();
   ok("a new name is new without a question", (await said("buddy")) === "Robin" && (await p.getByText("Did you mean").count()) === 0);
 

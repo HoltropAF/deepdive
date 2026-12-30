@@ -2,6 +2,8 @@
 import { allSpots, spotOf } from "./atlas";
 import type { Dive, Group } from "./dives";
 
+const split = (text: string) => text.split(/\s*(?:[,;&+]|\band\b)\s*/i);
+
 export type Named = "place" | "area" | "school" | "buddy" | "tank" | "weight" | "gear";
 // Without capitals, accents and commas.
 export const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -14,7 +16,7 @@ const nicest = (names: string[]) => names.reduce((best, name) => (care(name) > c
 export function knownNames(dives: Dive[], groups: Group[], key: Named): string[] {
   const seen = new Map<string, string[]>();
   const shared = key === "place" ? [] : groups.map((group) => group[key]);
-  for (const name of [...dives.map((dive) => dive[key]), ...shared]) { const id = plain(name); if (id) seen.set(id, [...(seen.get(id) || []), name.trim()]); }
+  for (const name of [...dives.map((dive) => dive[key]), ...shared].flatMap((name) => (key === "buddy" ? split(name) : [name]))) { const id = plain(name); if (id) seen.set(id, [...(seen.get(id) || []), name.trim()]); }
   return [...seen.values()].sort((a, b) => b.length - a.length).map(nicest);
 }
 

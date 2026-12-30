@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { Foam } from "../components/Foam";
-import { Curve, Records, Tanks, Threatened } from "../components/MoreStats";
-import { WorldMap } from "../components/WorldMap";
-import { Places, Trips } from "../components/Places";
+import { Curve, Records, Threatened } from "../components/MoreStats";
 import { countBy, spellDate, titleOf, type Dive } from "../dives";
 import { factsOf } from "../facts";
 import type { Log } from "../useLog";
 import { knownAnimals } from "../wildlife";
 import { Watch } from "../components/Watch";
-import { Rack } from "../components/Rack";
 import { Badges } from "./Badges";
 import { lookOf } from "./words";
 
@@ -65,22 +62,19 @@ function Families({ met }: { met: string[] }) {
   );
 }
 
-const pages = ["Diving", "Places", "Animals", "Gear", "Badges"] as const;
-export function Stats({ log, open, openGroup }: { log: Log; open: (dive: Dive) => void; openGroup: (id: string) => void }) {
+// Places and gear are in the Library.
+const pages = ["Diving", "Animals", "Badges"] as const;
+export function Stats({ log, open }: { log: Log; open: (dive: Dive) => void }) {
   const [page, setPage] = useState<(typeof pages)[number]>("Diving");
   const { dives, animals } = log;
   const years = countBy(dives, (dive) => dive.date.slice(0, 4));
   const starts = countBy(dives, (dive) => lookOf("entry", dive.entry)?.label || "").sort((a, b) => b[1] - a[1]);
-  const geared = starts.length > 0 || dives.some((dive) => dive.suit || dive.tank || dive.weight) || dives.filter((dive) => dive.airIn && dive.airOut).length > 1;
-  const placed = dives.some((dive) => dive.area || log.groups.some((group) => group.id === dive.group));
   return (
     <section className="page">
       <header className="head"><h1>Stats</h1></header>
       <div className="line-tabs" role="tablist" aria-label="Stats">{pages.map((name) => <button type="button" role="tab" key={name} aria-selected={page === name} onClick={() => setPage(name)}>{name}</button>)}</div>
       {page === "Badges" ? <Badges log={log} open={open} /> : !dives.length ? <p className="empty">After your first dive there is something to count.</p>
-      : page === "Diving" ? <><Watch log={log} /><Depths dives={dives} open={open} /><Records dives={dives} open={open} />{years.length > 1 && <Bars title="Dives a year" rows={years} />}</>
-      : page === "Gear" ? (geared ? <><Tanks dives={dives} open={open} />{starts.length > 0 && <Bars title="How you went in" rows={starts} />}<Rack dives={dives} /></> : <p className="empty">Fill in your suit, tank or air when you log a dive, and your gear hangs here.</p>)
-      : page === "Places" ? (placed ? <><WorldMap log={log} open={open} /><Places dives={dives} open={open} /><Trips log={log} openGroup={openGroup} /></> : <p className="empty">Fill in the area when you log a dive, and its stamp comes here.</p>)
+      : page === "Diving" ? <><Watch log={log} /><Depths dives={dives} open={open} /><Records dives={dives} open={open} />{starts.length > 0 && <Bars title="How you went in" rows={starts} />}{years.length > 1 && <Bars title="Dives a year" rows={years} />}</>
       : animals.length ? <><Foam log={log} animals={animals} open={open} /><Curve dives={dives} open={open} /><Threatened log={log} open={open} /><Families met={animals.map((one) => one.name)} /></> : <p className="empty">Add animals when you log a dive, and they float in here.</p>}
     </section>
   );

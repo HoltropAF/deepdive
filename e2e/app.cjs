@@ -47,7 +47,7 @@ async function run(address) {
     if (message.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(message.text())) errors.push(message.text());
   });
   // These have their own pages, so they run next to the rest.
-  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs"].map((name) => require(name)(b, address, ok, errors)));
+  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs", "./library.cjs"].map((name) => require(name)(b, address, ok, errors)));
   others.catch(() => undefined);
   const nav = (name) => p.locator(".bottom-nav").getByText(name).click();
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "deepdive-")), "backup.json");
@@ -224,11 +224,12 @@ async function run(address) {
   await p.waitForTimeout(1600);
   ok("the watch turns by itself", (await watch()) !== second);
   const filled = [];
-  for (const name of ["Diving", "Places", "Animals", "Gear", "Badges"]) {
+  for (const name of ["Diving", "Animals", "Badges"]) {
     await p.getByRole("tab", { name }).click();
     filled.push(await p.locator(".chart-card, .level").count());
   }
   ok("every tab of Stats has something in it", filled.every((many) => many > 0));
+  await nav("Library");
   await p.getByRole("tab", { name: "Places" }).click();
   await p.locator(".places button").first().click();
   ok("a trip stamp opens the trip", await p.locator(".sheet").isVisible());
@@ -238,7 +239,7 @@ async function run(address) {
   await fresh.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   await fresh.goto(p.url());
   await fresh.getByText(/example/i).first().click();
-  await fresh.locator("nav").getByText("Stats").click();
+  await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Places" }).click();
   const stamp = fresh.locator(".places button").first();
   const many = Number((await stamp.getAttribute("aria-label")).match(/(\d+) dives?$/)?.[1]);
@@ -282,7 +283,8 @@ async function run(address) {
   ok("a dive opens from the calendar", await fresh.locator(".sheet").isVisible());
   await fresh.keyboard.press("Escape");
   await fresh.waitForTimeout(400);
-  await fresh.locator("nav").getByText("Wildlife").click();
+  await fresh.locator("nav").getByText("Library").click();
+  await fresh.getByRole("tab", { name: "Wildlife" }).click();
   await fresh.getByRole("tab", { name: "Not yet" }).click();
   await fresh.locator(".long-reef .family", { hasText: "Sea slugs" }).click();
   const slugs = await fresh.locator(".family-card section button").count();
@@ -326,10 +328,12 @@ async function run(address) {
   await fresh.locator(".medals button", { hasText: "Countries" }).click();
   ok("a medal tells how far the next one is", (await fresh.locator(".badge-card .metals li").count()) === 5);
   await fresh.keyboard.press("Escape");
+  await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Places" }).click();
   await fresh.locator(".world button", { hasText: "3" }).first().click();
   ok("the map comes closer, and shows who you met there", (await fresh.locator(".world .whole").isVisible()) && (await fresh.locator(".chart-card .often button").count()) > 0);
-  await fresh.locator("nav").getByText("Wildlife").click();
+  await fresh.locator("nav").getByText("Library").click();
+  await fresh.getByRole("tab", { name: "Wildlife" }).click();
   await fresh.getByText("Who else?").click();
   ok("the card to add an animal fits on the screen", await fresh.locator(".animal-form").evaluate((card) => card.scrollWidth <= card.clientWidth));
   await fresh.keyboard.press("Escape");
@@ -346,13 +350,15 @@ async function run(address) {
   // Closing goes through Back, and a reload in the same instant would be cut off by it.
   await fresh.waitForTimeout(300);
   await fresh.reload();
-  await fresh.locator("nav").getByText("Wildlife").click();
+  await fresh.locator("nav").getByText("Library").click();
+  await fresh.getByRole("tab", { name: "Wildlife" }).click();
   ok("an animal without a dive counts as met", await fresh.locator(".long-reef button", { hasText: "Ornate wrasse" }).isVisible());
   await fresh.context().close();
   await c.setOffline(true);
   await p.reload();
   ok("opens offline", await p.locator(".home-button").isVisible());
-  await nav("Wildlife");
+  await nav("Library");
+  await p.getByRole("tab", { name: "Wildlife" }).click();
   await p.getByRole("tab", { name: "Not yet" }).click();
   await p.waitForTimeout(400);
   ok(
