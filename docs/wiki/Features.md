@@ -187,7 +187,9 @@ It does what the real one might do. The pufferfish puffs up, the octopus leaves 
   <br><i>Your dive schools, one of them up close, and your buddies</i>
 </p>
 
-Every dive school and every buddy has a page: how many dives, when, where, and who you met there. The rest is yours to fill in, such as a website, a contact, and what you want to remember. Tap the drawing of a buddy for another look.
+Every dive school and every buddy has a page: how many dives, when, where, and who you met there. The rest is yours to fill in, such as a website, a contact, and what you want to remember. Tap the drawing of a school or a buddy for another one.
+
+Every school has its own jetty, with the country on the sign, the course you did there, and who you met with them in the water. There's a heart on the sign if you'd **dive with them again**, and it's night when you mostly dived in the dark. With more than six schools it becomes a list by country.
 
 You don't always know who you dive with. When you log a dive, choose **Someone I don't know** or **A group**. They come under **Met along the way** **(2)**, below your own buddies, and with a switch on their page you can put anyone there you only dived with once.
 

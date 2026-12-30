@@ -4,7 +4,8 @@ import { cardId, type CardKind } from "../cards";
 import { Tanks } from "../components/MoreStats";
 import { Places, Trips } from "../components/Places";
 import { Popup } from "../components/Popup";
-import { Portrait, Shopfront } from "../components/Portraits";
+import { Harbours } from "../components/Harbour";
+import { Portrait } from "../components/Portraits";
 import { Rack } from "../components/Rack";
 import { Shelf } from "../components/Shelf";
 import { WorldMap } from "../components/WorldMap";
@@ -29,14 +30,14 @@ export function Library({ log, open, openGroup }: { log: Log; open: (dive: Dive)
   const one = chosen && listOf(chosen.kind).find((item) => cardId(item.kind, item.name) === chosen.id);
   const choose = (item: Shelved) => setChosen({ kind: item.kind, id: cardId(item.kind, item.name) });
   const tabs = <div className="line-tabs" role="tablist" aria-label="Library">{pages.map((name) => <button type="button" role="tab" key={name} aria-selected={page === name} onClick={() => setPage(name)}>{name}</button>)}</div>;
-  const tile = (item: Shelved) => <button type="button" className={item.kind === "buddy" ? "portrait" : ""} key={item.name} onClick={() => choose(item)}>{item.kind === "buddy" ? <Portrait name={item.name} look={item.card?.look} /> : <Shopfront name={item.name} />}<b>{item.name}</b><small>{dived(item)}{item.kind === "school" && item.where && ` · ${item.where}`}</small></button>;
+  const tile = (item: Shelved) => <button type="button" className="portrait" key={item.name} onClick={() => choose(item)}><Portrait name={item.name} look={item.card?.look} /><b>{item.name}</b><small>{dived(item)}</small></button>;
   const rows = (list: Shelved[]) => <section className="chart-card"><div className="rows">{list.map((item) => <button type="button" className="row" key={item.name} onClick={() => choose(item)}><b>{item.name}<small>{item.kind === "gear" ? item.sort : item.dives[0]?.area}</small></b><em>{dived(item)} ›</em></button>)}</div></section>;
   if (page === "Wildlife") return <Wildlife log={log} open={open} tabs={tabs} />;
   return (
     <section className="page library">
       <header className="head"><h1>Library</h1></header>
       {tabs}
-      {page === "Schools" && <Shelf key={page} list={listOf("school")} label="Find a dive school" one="school" more="schools" add={() => setAdding({ kind: "school", name: "" })} empty="The dive schools from your log come here.">{(list) => <div className="tiles">{list.map(tile)}</div>}</Shelf>}
+      {page === "Schools" && <Shelf key={page} list={listOf("school")} label="Find a dive school" one="school" more="schools" add={() => setAdding({ kind: "school", name: "" })} empty="The dive schools from your log come here.">{(list) => <Harbours list={list} groups={log.groups} choose={choose} />}</Shelf>}
       {page === "Buddies" && <Shelf key={page} list={listOf("buddy")} label="Find a buddy" one="buddy" more="buddies" add={() => setAdding({ kind: "buddy", name: "" })} empty="Everyone you dive with comes here.">{(list) => { const [own, passing] = [list.filter((item) => !item.passing), list.filter((item) => item.passing)]; return <>{own.length > 0 && <div className="tiles">{own.map(tile)}</div>}{passing.length > 0 && <><h2 className="next-head">Met along the way</h2><div className="tiles small">{passing.map(tile)}</div></>}</>; }}</Shelf>}
       {page === "Places" && <Shelf key={page} list={listOf("place")} label="Find a dive site" one="place" more="places" empty="Fill in where you dived, and it appears here and on the map." above={<><WorldMap log={log} open={open} /><Places dives={log.dives} open={open} /><Trips log={log} openGroup={openGroup} /><h2 className="next-head">Your dive sites</h2></>}>{rows}</Shelf>}
       {page === "Gear" && <Shelf key={page} list={listOf("gear")} label="Find a piece of gear" one="piece" more="pieces" empty="Fill in your suit, tank or weights when you log a dive." above={<><Rack dives={log.dives} /><Tanks dives={log.dives} open={open} /><h2 className="next-head">Everything you used</h2></>}>{rows}</Shelf>}

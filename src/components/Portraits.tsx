@@ -4,9 +4,26 @@ import { plain } from "../names";
 
 const pick = (name: string, many: number) => [...plain(name)].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7) % many;
 const shops = [["#e2654f", "#f4ede3"], ["#4c93a3", "#dfeef0"], ["#b98cc4", "#f4e6ec"], ["#5f9a7a", "#e8efe2"], ["#d98a5f", "#f6e9e0"], ["#5d78b0", "#e4e9f3"]];
-export function Shopfront({ name }: { name: string }) {
-  const [awning, wall] = shops[pick(name, shops.length)];
-  return <svg viewBox="0 0 160 124" aria-hidden="true"><path d="M0 112Q40 102 80 110T160 106V124H0z" fill="#e9d9bd" /><path d="M20 44H140V113H20z" fill={wall} /><path d="M20 62H140M20 80H140M20 98H140" stroke="#02141a" strokeOpacity=".1" strokeWidth="1.500" /><path d="M92 62h30v51H92z" fill="#17404c" /><circle cx="98" cy="88" r="2" fill="#e9d9bd" /><path d="M34 62h44v28H34z" fill="#8fd6e2" /><path d="M56 62v28M34 76h44" stroke="#fff" strokeWidth="2.500" />{[0, 1, 2, 3, 4, 5, 6].map((one) => <path key={one} d={`M${14 + one * 18.9} 34h18.900v14a9.400 8 0 0 1-18.900 0z`} fill={one % 2 ? "#fdf3e4" : awning} />)}<path d="M10 28H150V36H10z" fill="#8a5a3c" /><path d="M128 28V4" stroke="#8b939a" strokeWidth="3" /><path d="M128 4h22v14h-22z" fill="#e2503f" /><path d="M128 4l22 14" stroke="#fff" strokeWidth="4" /></svg>;
+const Flag = ({ x = 128, y = 28 }: { x?: number; y?: number }) => <><path d={`M${x} ${y}V${y - 24}`} stroke="#8b939a" strokeWidth="3" /><path d={`M${x} ${y - 24}h22v14h-22z`} fill="#e2503f" /><path d={`M${x} ${y - 24}l22 14`} stroke="#fff" strokeWidth="4" /></>;
+const Planks = ({ from, to }: { from: number; to: number }) => <path d={[62, 80, 98].map((y) => `M${from} ${y}H${to}`).join("")} stroke="#02141a" strokeOpacity=".1" strokeWidth="1.500" />;
+const Pane = ({ x, y, w = 28, h = 24 }: { x: number; y: number; w?: number; h?: number }) => <><path d={`M${x} ${y}h${w}v${h}h-${w}z`} fill="#8fd6e2" /><path d={`M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}`} stroke="#fff" strokeWidth="2.500" /></>;
+// A beach hut, a boathouse, a house at the harbour, and a boat you live on.
+const buildings = [
+  (paint: string, wall: string) => <><path d="M20 44H140V113H20z" fill={wall} /><Planks from={20} to={140} /><path d="M92 62h30v51H92z" fill="#17404c" /><circle cx="98" cy="88" r="2" fill="#e9d9bd" /><Pane x={34} y={62} w={44} h={28} />{[0, 1, 2, 3, 4, 5, 6].map((one) => <path key={one} d={`M${14 + one * 18.9} 34h18.900v14a9.400 8 0 0 1-18.900 0z`} fill={one % 2 ? "#fdf3e4" : paint} />)}<path d="M10 28H150V36H10z" fill="#8a5a3c" /><Flag /></>,
+  (paint: string, wall: string) => <><path d="M26 54L80 18l54 36V113H26z" fill={paint} /><Planks from={26} to={134} /><path d="M14 58L80 13l66 45-6 7L80 25 20 65z" fill="#5d4030" /><path d="M48 66h64v47H48z" fill={wall} /><path d="M80 66v47M48 66l32 47M112 66L80 113M80 66L48 113M80 66l32 47" stroke="#8a5a3c" strokeWidth="2.500" opacity=".55" /><circle cx="80" cy="45" r="8" fill="#8fd6e2" stroke="#fff" strokeWidth="2.500" /><path d="M36 113V80q4-10 8 0v33z" fill="#f3c9a0" /><Flag x={118} y={38} /></>,
+  (paint: string, wall: string) => <><path d="M34 22H126V113H34z" fill={wall} /><path d="M28 14H132V24H28z" fill={paint} /><Pane x={44} y={32} /><Pane x={88} y={32} /><path d="M34 66H126v7H34z" fill={paint} /><path d="M30 73h100l5 10H25z" fill="#fdf3e4" /><path d="M42 73h14l-2 10H38zM70 73h14v10H69zM98 73h14l4 10h-16z" fill={paint} /><path d="M46 86h26v27H46z" fill="#17404c" /><path d="M84 88h34v17H84z" fill="#8fd6e2" /><Flag x={112} y={16} /></>,
+  (paint: string, wall: string) => <><path d="M6 86H156L142 118H24z" fill={wall} /><path d="M6 86H156l-4 9H10z" fill={paint} /><path d="M34 58h92v28H34z" fill="#fdf8ee" /><path d="M50 34h58v24H50z" fill="#fdf8ee" /><path d="M44 30h70v6H44zM28 55h104v5H28z" fill={paint} /><path d="M56 41h12v11H56zM73 41h12v11H73zM90 41h12v11H90z" fill="#8fd6e2" />{[46, 66, 86, 106].map((x) => <circle key={x} cx={x} cy={72} r="6" fill="#8fd6e2" stroke="#c9b89a" strokeWidth="2" />)}<path d="M136 86V62M146 86V66" stroke="#8b939a" strokeWidth="2" /><Flag x={80} y={30} /></>,
+];
+// Which one a school gets, until you choose: a liveaboard is a boat, and the others are spread out by their name.
+export const SHOPS = buildings.length * shops.length;
+export function shopOf({ name, dives, card }: { name: string; dives: Array<{ entry: string }>; card?: { look?: number } }) {
+  if (card?.look) return card.look;
+  const own = pick(name, SHOPS), boat = dives.filter((dive) => dive.entry === "liveaboard").length * 2 > dives.length;
+  return boat ? own - (own % 4) + 3 : own % 4 === 3 ? own - 3 : own;
+}
+export function Shopfront({ look }: { look: number }) {
+  const [paint, wall] = shops[Math.floor(look / 4) % shops.length], boat = look % 4 === 3;
+  return <svg className={`shopfront ${boat ? "afloat" : ""}`} viewBox="0 0 160 124" aria-hidden="true">{!boat && <path className="beach" d="M0 112Q40 102 80 110T160 106V124H0z" fill="#e9d9bd" />}{buildings[look % 4](paint, wall)}</svg>;
 }
 
 const suits = ["#e2654f", "#4c93a3", "#b98cc4", "#5f9a7a", "#d98a5f", "#5d78b0"], skins = ["#f0c6a2", "#d9a07a", "#a86f4c", "#7a4c34"], hairs = ["#4a3126", "#1f1a1c", "#a5643a", "#c99a62", "#8d8f94"];

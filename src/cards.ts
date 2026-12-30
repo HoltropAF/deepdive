@@ -2,7 +2,7 @@
 import { plain } from "./names";
 
 export type CardKind = "school" | "buddy" | "place" | "gear";
-// `passing`: someone you dived with once. `look`: which drawing a buddy has.
+// `passing`: someone you dived with once. `look`: which drawing a buddy or a school has.
 export type Card = { kind: CardKind; name: string; changed: number; site?: string; contact?: string; note?: string; again?: true; passing?: boolean; look?: number; gone?: true };
 export const cardId = (kind: CardKind, name: string) => `${kind}/${plain(name)}`;
 const idOf = (card: Card) => cardId(card.kind, card.name);

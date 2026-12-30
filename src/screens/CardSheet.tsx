@@ -7,7 +7,7 @@ import { Switch } from "../components/Choice";
 import { Dialog } from "../components/Dialog";
 import { Icon, type IconName } from "../components/Icon";
 import { Popup } from "../components/Popup";
-import { LOOKS, lookOfName, Portrait, Shopfront } from "../components/Portraits";
+import { LOOKS, lookOfName, Portrait, SHOPS, shopOf, Shopfront } from "../components/Portraits";
 import { countBy, spellDate, spellSpan, spellTime, titleOf, type Dive } from "../dives";
 import { animalsWith, type Shelved } from "../library";
 import type { Log } from "../useLog";
@@ -39,7 +39,7 @@ export function CardSheet({ log, one, close, open }: { log: Log; one: Shelved; c
           <button type="button" className="close" onClick={() => close()} aria-label="Close"><Icon name="close" size={18} /></button>
           <h1>{name}</h1>
           {under && <p>{one.passing && oldest ? `You met on ${spellDate(oldest.date)}` : under}</p>}
-          {kind === "school" && <div className="art"><Shopfront name={name} /></div>}
+          {kind === "school" && <button type="button" className="art shop-art" aria-label="Another building" title="Tap for another building" onClick={() => save({ look: (shopOf(one) + 5) % SHOPS || SHOPS })}><Shopfront look={shopOf(one)} /></button>}
           {kind === "buddy" && <button type="button" className="art face" aria-label="Another look" title="Tap for another look" onClick={() => save({ look: ((card?.look ?? lookOfName(name)) + 7) % LOOKS || LOOKS })}><Portrait name={name} look={card?.look} /></button>}
         </header>
         <div className="knows">

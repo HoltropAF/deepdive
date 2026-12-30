@@ -11,7 +11,7 @@ module.exports = async function library(browser, address, ok, errors) {
   p.on("pageerror", (error) => errors.push(`library: ${error.message}`));
   p.on("console", (message) => message.type() === "error" && errors.push(`library: ${message.text()}`));
   const tab = (name) => p.getByRole("tab", { name, exact: true }).click();
-  const names = () => p.locator(".tiles b").allInnerTexts();
+  const names = () => p.locator(".harbour .name b, .tiles b").allInnerTexts();
 
   await p.goto(address);
   await p.locator(".bottom-nav").getByText("Library").click();
@@ -24,7 +24,12 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".wild-filter").getByRole("button", { name: /Curaçao/ }).click();
   await p.locator(".wild-filter").getByText("Show 1 school").click();
   ok("a filter leaves the schools of one country", (await names()).join() === "Blue Bay Divers");
-  await p.locator(".tiles button").first().click();
+  ok("a school has its country, and who you met there", (await p.locator(".harbour .sign").first().isVisible()) && (await p.locator(".harbour .friends img").count()) > 0);
+  await p.locator(".harbour").first().click();
+  const building = () => p.locator(".shop-art svg").innerHTML();
+  const first = await building();
+  await p.getByLabel("Another building").click();
+  ok("a tap gives it another building", (await building()) !== first);
   await p.getByLabel("Website").fill("bluebay.example");
   await p.getByLabel("Website").press("Enter");
   ok("a website becomes a link", (await p.getByLabel("Open website").getAttribute("href")) === "https://bluebay.example/");
