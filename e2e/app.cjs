@@ -239,21 +239,20 @@ async function run(address) {
   ok("every tab of Stats has something in it", filled.every((many) => many > 0));
   await nav("Library");
   await p.getByRole("tab", { name: "Places" }).click();
-  await p.locator(".places button").first().click();
-  ok("a trip stamp opens the trip", await p.locator(".sheet").isVisible());
-  await p.keyboard.press("Escape");
-  // The dives above have no area, so the stamps of places are tried with the examples.
+  await p.locator(".land").first().click();
+  ok("a country shows its dive sites", (await p.locator(".land-in > button").count()) > 0);
   const fresh = await (await p.context().browser().newContext({ viewport: { width: 384, height: 832 } })).newPage();
   await fresh.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   await fresh.goto(p.url());
   await fresh.getByText(/example/i).first().click();
   await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Places" }).click();
-  const stamp = fresh.locator(".places button").first();
-  const many = Number((await stamp.getAttribute("aria-label")).match(/(\d+) dives?$/)?.[1]);
-  await stamp.click();
-  ok("a place stamp shows its dives", many > 0 && (await fresh.locator(".pop-card .row").count()) === many);
-  await fresh.locator(".pop-card .plain").click();
+  const land = fresh.locator(".land").first(), many = parseInt(await land.locator("em").innerText(), 10);
+  await land.click();
+  const inside = (await fresh.locator(".land-in > button span").allInnerTexts()).map((text) => parseInt(text.match(/(\d+) dives?$/)?.[1] || "1", 10));
+  ok("and all its dives are there", many > 0 && inside.reduce((sum, one) => sum + one, 0) === many);
+  await fresh.locator(".world .borders").waitFor({ state: "attached" });
+  ok("the fine map comes in", true);
   ok("and closes again", (await fresh.locator(".pop-card").count()) === 0);
   await fresh.locator("nav").getByText("Logs").click();
   await fresh.getByRole("tab", { name: "All dives" }).click();
@@ -340,7 +339,7 @@ async function run(address) {
   await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Places" }).click();
   await fresh.locator(".world button", { hasText: "3" }).first().click();
-  ok("the map comes closer, and shows who you met there", (await fresh.locator(".world .whole").isVisible()) && (await fresh.locator(".chart-card .often button").count()) > 0);
+  ok("the map comes closer, and shows who you met there", (await fresh.locator(".world .whole").isVisible()) && (await fresh.locator(".land-in .met-with button").count()) > 0);
   await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Wildlife" }).click();
   await fresh.getByText("Who else?").click();

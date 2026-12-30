@@ -8,7 +8,7 @@ import { Icon } from "./Icon";
 import { Popup } from "./Popup";
 
 const keys = Object.keys(questions) as Question[];
-export function Shelf({ list, label, one, more, add, children, empty, above }: { list: Shelved[]; label: string; one: string; more: string; add?: () => void; children: (list: Shelved[]) => ReactNode; empty: string; above?: ReactNode }) {
+export function Shelf({ list, label, one, more, add, children, empty, above }: { list: Shelved[]; label: string; one: string; more: string; add?: () => void; children: (list: Shelved[]) => ReactNode; empty: string; above?: ReactNode | ((order: Order) => ReactNode) }) {
   const id = `dd-shelf-${list[0]?.kind || label}`;
   const [query, setQuery] = useState("");
   const [wanted, setWanted] = useState<Wanted>({});
@@ -22,7 +22,7 @@ export function Shelf({ list, label, one, more, add, children, empty, above }: {
       {add && <button type="button" className="round" aria-label={`Add a ${one}`} onClick={add}><Icon name="plus" size={20} /></button>}
     </div>}
     {many > 0 && <div className="chips chosen">{keys.map((key) => wanted[key] && <button type="button" className="chip on" key={key} aria-label={`Take away ${wanted[key]}`} onClick={() => setWanted({ ...wanted, [key]: "" })}>{wanted[key]}<Icon name="close" size={14} /></button>)}</div>}
-    {!busy && above}
+    {!busy && (typeof above === "function" ? above(order) : above)}
     {!list.length ? <><p className="empty">{empty}</p>{add && <button type="button" className="plain wide" onClick={add}><Icon name="plus" size={18} />Add a {one}</button>}</> : found.length ? children(found) : <p className="empty">Nothing fits. Take something away above.</p>}
     {asking && <Popup title="Filter and sort" onClose={() => setAsking(false)} className="wild-filter">
       <div className="questions">

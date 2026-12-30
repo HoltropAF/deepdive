@@ -82,7 +82,7 @@ export function App() {
       <div className="sea" aria-hidden="true"><i className="rays" /><i className="rays two" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
       {tab === "home" && <Home log={log} add={add} open={openDive} plan={plan} />}
       {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={plan} />}
-      {tab === "wildlife" && <Library log={log} open={openDive} openGroup={setGroupId} />}
+      {tab === "wildlife" && <Library log={log} open={openDive} />}
       {tab === "stats" && <Stats log={log} open={openDive} />}
       {tab === "settings" && <Settings log={log} sync={sync} />}
 

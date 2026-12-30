@@ -204,13 +204,13 @@ With the **+** **(3)** you add a school or a buddy before your first dive togeth
 ### Places and gear
 
 <p align="center">
-  <img src="images/library-places.png" align="top" width="32%" alt="Places: the world map, your stamps and your dive sites">
+  <img src="images/library-places.png" align="top" width="32%" alt="Places: the world map, and your countries with their dive sites">
   <img src="images/library-gear.png" align="top" width="32%" alt="Gear: what you wore and what was left in your tank">
   <img src="images/library-filter.png" align="top" width="32%" alt="Filter and sort: 1 the order, 2 where, 3 your own notes">
   <br><i>The map, your gear, and the filters every shelf has</i>
 </p>
 
-**Places** has a world map with a bubble for each country, your stamps, and every dive site. **Gear** has what you wore, what was left in your tank, and every piece you used. Each has a page with room for notes, like where to park, or when your regulator needs its service.
+**Places** has a world map with a bubble for each country, and your countries below it. Open one, on the map or in the list, and the map flies there. You see your dive sites, how deep you went, and who you met. **Gear** has what you wore, what was left in your tank, and every piece you used. Each has a page with room for notes, like where to park, or when your regulator needs its service.
 
 You can search, filter and sort every shelf. Was a name wrong? **Change the name** at the bottom of a page changes it in all your dives. If the new name is already there, the two become one.
 

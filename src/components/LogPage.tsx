@@ -12,7 +12,7 @@ import { secretsOf } from "../secrets";
 import { moves } from "../settings";
 import type { Log } from "../useLog";
 import { Animal } from "./Bits";
-import { stampsOf } from "./Places";
+import { stampsOf } from "../stamps";
 import { Face } from "./Face";
 import { Icon } from "./Icon";
 import { PhotoStrip } from "./Photos";
