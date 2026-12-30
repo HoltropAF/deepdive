@@ -36,7 +36,7 @@ const risk = ["VU", "EN", "CR"];
 // The six to remember of a dive, each there for its own reason. With six or fewer, everyone is in it.
 export function highlights(found: Found[], many = 6): Highlight[] {
   const left = [...found], picked: Highlight[] = [];
-  const state = (one: Found) => factsOf(realName(one.name))?.state || "", danger = (one: Found) => risk.indexOf(state(one)), size = (one: Found) => reach(one.name) ?? 0, met = (one: Found) => one.time ?? 0;
+  const state = (one: Found) => factsOf(realName(one.name))?.state || "", danger = (one: Found) => risk.indexOf(state(one)), size = (one: Found) => (one.species && reach(one.name)) || 0, met = (one: Found) => one.time ?? 0;
   const why = (one: Found) => (one.time === 1 ? "First time" : danger(one) >= 0 ? states[state(one) as keyof typeof states] : one.time ? spellNth(one.time) : "");
   // Takes the best of who is left, if anyone fits.
   const pick = (fits: (one: Found) => boolean, score: (one: Found) => number, told: string | ((one: Found) => string)) => {
@@ -47,14 +47,14 @@ export function highlights(found: Found[], many = 6): Highlight[] {
   };
   pick((one) => one.time === 1, danger, "First time");
   pick((one) => danger(one) >= 0, danger, (one) => states[state(one) as keyof typeof states]);
-  // These only say something when there is a choice.
+  // These only say something when there is a choice. A card about a whole group, like crabs, has no size of its own.
   if (found.length > 3) {
     const least = Math.min(...found.filter((one) => met(one) > 1).map(met)), most = Math.max(...found.map(met));
     if (least < most) pick((one) => met(one) === least, danger, (one) => `Rare for you, ${spellNth(one.time!)}`);
     pick((one) => size(one) > 0 && size(one) === Math.max(...found.map(size)), size, "Biggest");
     pick((one) => size(one) > 0 && size(one) === Math.min(...found.map(size).filter(Boolean)), size, "Smallest");
     if (most > 2) pick((one) => met(one) === most, danger, (one) => `Old friend, ${spellNth(one.time!)}`);
-    pick((one) => activeOf(one.name) === "night", danger, "Out at night");
+    pick((one) => activeOf(one.name) === "night", danger, "Nocturnal");
   }
   // Is there room left? New ones, then threatened ones, then who you rarely meet.
   while (left.length && picked.length < many) pick(() => true, (one) => (one.time === 1 ? 1000 : 0) + (danger(one) + 1) * 100 - met(one), why);

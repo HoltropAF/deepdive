@@ -1,11 +1,7 @@
 // The two drawings of water: one dive as a line, and the dives of a group next to each other.
 import { titleOf, type Dive } from "../dives";
-import { isLight } from "../wildlife";
-import { Animal } from "./Bits";
 
 // The line goes as deep as the dive did, with 30 metres as the bottom. When you were where is not known, so its shape is a sketch.
-// Ostracods write strings of blue lights in the dark.
-const strings = [[74, 22, 6], [104, 30, 9], [138, 20, 7], [205, 34, 8], [228, 22, 5]];
 type Curve = [x1: number, y1: number, x2: number, y2: number, x: number, y: number];
 export const heightAt = (curves: Curve[], x: number) => {
   let [fromX, fromY] = [0, curves[0][1]];
@@ -32,20 +28,6 @@ export function lineOf(dive: Dive, often: (name: string) => number) {
   const spots = animals.length === 1 ? [150] : animals.length === 2 ? [104, 206] : [72, 150, 226];
   return { path, curves, bottom, animals, spots, stop, stopAt: at(stop), depth };
 }
-export function Profile({ dive, often, choose }: { dive: Dive; often: (name: string) => number; choose: (name: string) => void }) {
-  const { path: line, curves, bottom, animals, spots, stop, stopAt } = lineOf(dive, often);
-  const lights = dive.animals.some(isLight);
-  const height = bottom + (animals.length ? 42 : 26);
-  return (
-    <div className="profile" role="group" aria-label={`${dive.depth === undefined ? "A drawing of the dive" : `Down to ${dive.depth} metres`}${stop ? ", with a safety stop" : ""}`}>
-      <svg viewBox={`0 0 320 ${height}`} aria-hidden="true"><path d={`${line}V${height}H0z`} className="under" /><path d={line} className="line" pathLength={1} />{lights && strings.map(([x, y, count], one) => Array.from({ length: count }, (_, index) => <circle key={`${x}-${index}`} className="light" cx={x + Math.sin(index) * 1.5} cy={y + index * (6.5 - index * 0.25)} r={1.7 - index * 0.1} style={{ animationDelay: `${one * 0.7 + index * 0.16}s` }} />))}</svg>
-      {dive.depth !== undefined && <b style={{ left: "47%", top: `${((bottom + (animals.length ? 22 : 5)) / height) * 100}%` }}>{dive.depth} m</b>}
-      {stop > 0 && <b className="stop" style={{ top: `${((stopAt + 5) / height) * 100}%` }}>safety stop</b>}
-      {animals.map((name, index) => <button type="button" className="bead" key={name} aria-label={name} onClick={() => choose(name)} style={{ "--when": `${0.25 + (spots[index] / 320) * 1.35}s`, left: `${spots[index] / 3.2}%`, top: `${(heightAt(curves, spots[index]) / height) * 100}%` } as React.CSSProperties}><Animal name={name} /></button>)}
-    </div>
-  );
-}
-
 // The dives of a group, the first on the left, each hanging down as far as it went.
 export function Stairs({ dives, numbers, open }: { dives: Dive[]; numbers?: boolean; open: (dive: Dive) => void }) {
   const list = dives.map((dive, index) => ({ dive, index })).filter(({ dive }) => dive.depth).slice(-10);

@@ -6,13 +6,11 @@
 .badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .badge,.badges>*{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 13px;border-radius:99px;background:var(--trail-2);color:var(--on-glow);font-size:.82rem;font-weight:700;text-align:left}
 .badges span{background:var(--glow);color:var(--on-glow)}
-.profile{position:relative;margin:12px -22px 0}.profile svg{display:block;width:100%}.profile .under{fill:#ffffff1c}.profile .line{fill:none;stroke:var(--glow);stroke-width:2.5;stroke-dasharray:1}
-.profile b{position:absolute;translate:-50%;font-size:.84rem}.profile .stop{left:90%;font-size:.75rem;line-height:1.15;text-align:center}
+
 .three{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:10px;text-align:center}.three dd{font:700 1.12rem Gelasio,Georgia,serif;white-space:nowrap}.three dt{font-size:.8rem}
-.felt{display:flex;align-items:center;gap:13px;padding:12px 15px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.felt p{min-width:0;font:700 1.12rem/1.35 Gelasio,Georgia,serif;color:var(--strong);white-space:pre-wrap;overflow-wrap:anywhere}.felt .long{font:inherit;color:var(--ink)}
-.signs{display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px 12px;margin-top:16px;color:var(--strong)}.signs span{display:grid;justify-items:center;gap:2px;font-size:.82rem}
+
 .skills{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 0;padding:0;list-style:none}.skills li{display:flex;align-items:center;gap:5px;min-height:33px;padding:4px 12px;border-radius:99px;background:var(--pale);color:var(--on-pale);font-size:.84rem;font-weight:600}.skills button{min-height:44px;margin:-8px 0}
-.lines{margin-top:18px}.lines div{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:8px 2px;border-top:1px solid var(--line)}.lines dt{color:var(--muted)}.lines dd{font-weight:600;overflow-wrap:anywhere}
+
 .below .primary.big{margin-top:20px}
 .night{--w1:hsl(var(--h) 34% 20%);--w1b:hsl(var(--h) 38% 16%);--w2:hsl(var(--h) 50% 13%);--w2b:hsl(var(--h) 55% 8%);--w3:hsl(var(--h) 60% 4%)}
 .light{fill:#7fd4ff;filter:drop-shadow(0 0 2.5px #39a9ff)}

@@ -77,13 +77,13 @@ Search **(1)** looks through places, buddies, animals and your stories.
 ### A dive, long or short
 
 <p align="center">
-  <img src="images/dive.png" align="top" width="32%" alt="The short version: 1 share, 2 the trip it belongs to, 3 the line with the animals, 4 the main numbers">
-  <img src="images/dive-below.png" align="top" width="32%" alt="The rest of the short version">
+  <img src="images/dive.png" align="top" width="32%" alt="Straight into the logbook: 1 share, 2 change something, 3 the trip it belongs to, 4 the tabs">
+  <img src="images/dive-below.png" align="top" width="32%" alt="The rest of the page about the dive">
   <img src="images/share.png" align="top" width="32%" alt="Sharing: 1 the picture, 2 story or square, 3 save or share">
-  <br><i>The short version of a dive, and the picture you can share</i>
+  <br><i>A dive straight in your logbook, and the picture you can share</i>
 </p>
 
-A dive opens [screen by screen](Using-the-app.md#look-back), and leaves out the screens without anything on them. With **Dive again** off, in **Settings**, **Logs**, it opens like this. On the line **(3)** hang the three that made this dive special: the ones you met least often.
+A dive opens [screen by screen](Using-the-app.md#look-back), and leaves out the screens without anything on them. In a hurry? Turn off **Dive again** in **Settings**, **Logs**, and a dive opens straight in your logbook. It then has an extra tab at the front, **Dive**, with everything you filled in on one page. The other tabs are the same.
 
 Did you dive before you had this app? Fill in how often under **Settings**, **Profile**, and new dives are numbered on from there.
 

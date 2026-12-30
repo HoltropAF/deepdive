@@ -1,4 +1,4 @@
-// The end of a dive: your logbook, with a page for what you found, the badges you earned that day, and your stamps.
+// The end of a dive: your logbook, with a page for what you found, and one for the badges you earned that day and your stamps.
 import { useEffect, useRef, useState } from "react";
 import puffer from "../assets/logo/puffer.svg?url";
 import { earnedOn, medalsOf, metals } from "../badges";
@@ -13,7 +13,10 @@ import { moves } from "../settings";
 import type { Log } from "../useLog";
 import { Animal } from "./Bits";
 import { stampsOf } from "./Places";
+import { Face } from "./Face";
 import { Icon } from "./Icon";
+import { PhotoStrip } from "./Photos";
+import { linesOf, tells, Told } from "../screens/told";
 import { PlaceStamp, Stamp } from "./Stamp";
 import { useTabSwipe } from "./useTabSwipe";
 
@@ -44,56 +47,68 @@ const Line = ({ dive, most, found, group }: { dive: Dive; most: number; found: F
   return <Scene className="page-scene" place={placeOf([dive], group)} tall={backdropOf(dive, group)} crop="0 150 384 244" lights={hasLights(dive)}>{line}{shown.map(({ name, x, y, wide }) => <span key={name} style={{ left: `${x}%`, top: `${y}%`, width: `${wide}%` }}><Animal name={name} /></span>)}{told}</Scene>;
 };
 
-const tabs = [["found", "Found"], ["medal", "Badges"], ["stamp", "Stamps"]] as const;
+const pages = [["dive", "Dive"], ["found", "Found"], ["medal", "Badges"]] as const;
 // Your logbook lies on the table and opens when you get there. The tabs on its side turn the page, and so does a swipe.
-export function LogPage({ log, dive, edit, open }: { log: Log; dive: Dive; edit: () => void; open: (animal: string) => void }) {
+// With lines it also has a first page with everything about the dive, for who opens a dive straight into the logbook.
+export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive; edit: () => void; show: (animal: string) => void; lines?: ReturnType<typeof linesOf> }) {
+  const tabs = lines ? pages : pages.slice(1), last = tabs.length - 1, wait = lines ? 250 : 650;
   const { group, place, patches, next } = pageOf(log, dive);
   // The page you are on, and the one that is still turning.
   const [{ page, from }, setAt] = useState<{ page: number; from?: number }>({ page: 0 });
-  const turn = (to: (now: number) => number) => setAt((now) => { const next = Math.min(2, Math.max(0, to(now.page))); return next === now.page ? now : { page: next, from: moves() ? now.page : undefined }; });
+  const turn = (to: (now: number) => number) => setAt((now) => { const next = Math.min(last, Math.max(0, to(now.page))); return next === now.page ? now : { page: next, from: moves() ? now.page : undefined }; });
   const [all, setAll] = useState(false);
   const [shut, setShut] = useState(moves);
   const book = useRef<HTMLDivElement>(null);
   const swipe = useTabSwipe((by) => turn((now) => now + by));
   useEffect(() => {
     if (!shut || !book.current) return;
-    let wait = 0;
-    const eye = new IntersectionObserver(([seen]) => { window.clearTimeout(wait); if (seen.isIntersecting) wait = window.setTimeout(() => setShut(false), 650); }, { threshold: 0.5 });
+    let timer = 0;
+    const eye = new IntersectionObserver(([seen]) => { window.clearTimeout(timer); if (seen.isIntersecting) timer = window.setTimeout(() => setShut(false), wait); }, { threshold: 0.5 });
     eye.observe(book.current);
-    return () => { eye.disconnect(); window.clearTimeout(wait); };
-  }, [shut]);
+    return () => { eye.disconnect(); window.clearTimeout(timer); };
+  }, [shut, wait]);
   const photos = usePhotos(dive.photos);
   const found = foundOn(log.dives, dive, log.sightings, log.groups);
   const six = highlights(found);
   const number = log.numbers.get(dive.id);
   const mates = log.dives.filter((one) => one.group === group?.id).sort(byDate);
-  const others = stampsOf(log.dives).filter((one) => group || one.area !== place?.area);
+  const stamps = stampsOf(log.dives);
   const stamp = group ? <Stamp group={group} dives={mates} /> : place && <PlaceStamp {...place} />;
-  const leaf = (shown: number) => (
+  const title = <p>{number && <b>Dive {number}</b>}<span>{titleOf(dive)}</span><small>{spellDate(dive.date)}{dive.example && " · example"}</small></p>;
+  const room = !dive.note && <button type="button" className="page-room" onClick={edit}>Room for your story. Tap to write…</button>;
+  const big = (value: number | undefined, unit: string, name: string) => value !== undefined && <p><b>{value}</b> {unit}<small>{name}</small></p>;
+  const leaf = (index: number) => { const shown = tabs[index][1]; return (
       <>
-        {shown === 0 && <>
-          <p>{number && <b>Dive {number}</b>}<span>{titleOf(dive)}</span><small>{spellDate(dive.date)}</small></p>
+        {shown === "Dive" && lines && <>
+          {title}
+          {stamp}
+          <div className="page-numbers">{big(dive.depth, "m", "deepest")}{big(dive.minutes, "min", "under water")}{dive.feel && <Face feel={dive.feel} size={54} quiet />}</div>
+          {dive.note && <p className="page-story">{dive.note}</p>}
+          {room}
+          <PhotoStrip names={dive.photos} />
+          {tells(lines.start) && <Told lines={lines.start} />}
+          {tells([...lines.weather, ...lines.water]) && <><h4>Above and below</h4><Told lines={[...lines.weather, ...lines.water]} /></>}
+          {(tells(lines.gear) || dive.stop) && <><h4>Gear and air</h4><Told lines={[...lines.gear, ["done", "Safety stop", dive.stop && "made"]]} /></>}
+          {dive.skills.length > 0 && <><h4>Learned on this dive</h4><ul className="skills">{dive.skills.map((name) => <li key={name}><Icon name="done" size={15} />{name}</li>)}</ul></>}
+        </>}
+        {shown === "Found" && <>
+          {title}
           {stamp}
           <Line dive={dive} most={Math.max(...log.dives.map((one) => one.depth || 0))} found={six} group={group} />
           {found.length > 0 && <div className="page-found">{(all ? [...six, ...found.filter((one) => !six.some((other) => other.name === one.name)).map((one) => ({ ...one, why: one.time === 1 ? "First time" : one.time ? spellNth(one.time) : "" }))] : six).map(({ name, latin, species, time, why }) => (
-            <button type="button" key={name} onClick={() => open(name)}><Animal name={name} /><span><b>{name}</b>{latin && (species ? <i>{latin}</i> : <small>{latin}</small>)}</span><span className="why">{time === 1 && <strong>new</strong>}{why && why !== "First time" && <small>{why}</small>}</span></button>
+            <button type="button" key={name} onClick={() => show(name)}><Animal name={name} /><span><b>{name}</b>{latin && (species ? <i>{latin}</i> : <small>{latin}</small>)}</span><span className="why">{time === 1 && <strong>new</strong>}{why && why !== "First time" && <small>{why}</small>}</span></button>
           ))}{found.length > six.length && <button type="button" className="rest" onClick={() => setAll(!all)}>{all ? "Only the highlights" : `All ${found.length} animals`}</button>}</div>}
-          {photos.length > 0 && <div className="page-photos">{photos.map((photo) => <span className="taped" key={photo.data}><img src={photo.data} alt="" /></span>)}</div>}
-          {!dive.note && <button type="button" className="page-room" onClick={edit}>Room for your story. Tap to write…</button>}
+          {!lines && photos.length > 0 && <div className="page-photos">{photos.map((photo) => <span className="taped" key={photo.data}><img src={photo.data} alt="" /></span>)}</div>}
+          {!lines && room}
         </>}
-        {shown === 1 && <>
+        {shown === "Badges" && <>
           <h3>{patches.length ? "Earned on this dive" : "No badges on this dive"}</h3>
           {patches.length > 0 && <ul className="patches">{patches.map(({ name, animal, under, how }) => <li key={name} data-metal={under}><span><Animal name={animal} /></span><div><b>{name}</b><small>{how}</small>{under && <small><strong>{under}</strong></small>}</div></li>)}</ul>}
           {next && <p className="page-next">Next one up: <b>{next.left} more {next.unit[next.left === 1 ? 0 : 1]}</b> for {metals[next.at + 1].toLowerCase()} in {next.name.toLowerCase()}.</p>}
-        </>}
-        {shown === 2 && <>
-          <h3>{group?.name || place?.area || "No stamp yet"}</h3>
-          <small className="under">{group ? `Dive ${mates.findIndex((one) => one.id === dive.id) + 1} of ${mates.length} ${group.kind === "course" ? "on this course" : group.kind === "trip" ? "on this trip" : "with this school"}` : place ? `${place.count} ${place.count === 1 ? "dive" : "dives"} here so far` : "Fill in the country or area, and this dive gets its stamp."}</small>
-          {stamp && <div className="big-stamp">{stamp}</div>}
-          {others.length > 0 && <><h4>{group || !place ? "Where you dived" : "Where else you dived"}</h4><div className="more-stamps">{others.map((one) => <PlaceStamp key={one.area} {...one} />)}</div></>}
+          {stamps.length > 0 && <><h4>Where you dived</h4><div className="more-stamps">{stamps.map((one) => <PlaceStamp key={one.area} {...one} />)}</div></>}
         </>}
       </>
-  );
+  ); };
   return (
     <div className="log-book" ref={book} data-shut={shut || undefined} {...swipe}>
       <div className="book-tabs" role="tablist" aria-label="Pages of your logbook">{tabs.map(([icon, name], index) => <button type="button" role="tab" key={name} aria-selected={page === index} onClick={() => turn(() => index)}><Icon name={icon} size={17} />{name}</button>)}</div>

@@ -28,7 +28,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   ok("no more than three photos, and one can go", (await p.locator(".form .photos span").count()) === 2);
   await p.getByText("Log this dive").click();
   ok("a new animal gets a party", await p.locator(".party").getByText("Octopus").waitFor().then(() => true));
-  await p.locator(".below .photos img").nth(1).waitFor();
+  await p.locator(".log-page .photos img").nth(1).waitFor();
   await p.getByLabel("Photo 1 of 2").click();
   await p.getByRole("button", { name: "Next photo" }).click();
   ok("photos open large", await p.getByRole("heading", { name: "Photo 2 of 2" }).isVisible());
@@ -85,7 +85,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   await fresh.getByText("2 dives added").waitFor();
   await fresh.locator(".bottom-nav").getByText("Logs").click();
   await fresh.getByText("Photo reef").first().click();
-  await fresh.locator(".below .photos img").nth(1).waitFor();
+  await fresh.locator(".log-page .photos img").nth(1).waitFor();
   ok("a backup brings the photos back", true);
   await fresh.goto(`${address}?visitor&season=halloween`);
   await fresh.locator(".visitor").dispatchEvent("click");

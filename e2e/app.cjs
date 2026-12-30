@@ -62,10 +62,17 @@ async function run(address) {
   await p.getByLabel("Search, or type any animal").fill("Ghost pipefish");
   await p.getByText("Log this dive").click();
   ok("the device is asked to keep the dives", await p.evaluate(() => window.asked === true));
-  ok("the picture of the dive fills its place", await p.locator(".sheet .scene").evaluate((scene) => Math.abs(scene.clientHeight - scene.querySelector("svg").getBoundingClientRect().height) < 4));
-  ok("opens after logging", (await p.locator(".sheet h1").innerText()) == "Test reef");
-  ok("comma depth", (await p.locator(".profile b").first().innerText()) == "12.5 m");
-  ok("typed animal kept", await p.locator(".sheet").getByText("Ghost pipefish").isVisible());
+  const turn = async (page, name) => {
+    await page.locator(".log-book .cover").waitFor({ state: "hidden" });
+    await page.locator(".book-tabs").getByRole("tab", { name }).click();
+    await page.locator(".turning").waitFor({ state: "detached" });
+  };
+  const page = ".log-page[role=tabpanel]";
+  await turn(p, "Found");
+  ok("the picture of the dive fills its place", await p.locator(".page-scene").evaluate((scene) => Math.abs(scene.clientHeight - scene.querySelector("svg").getBoundingClientRect().height) < 4));
+  ok("opens after logging", (await p.locator(`${page}>p>span`).first().innerText()) == "Test reef");
+  ok("comma depth", (await p.locator(".page-scene>b").innerText()) == "12.5 m");
+  ok("typed animal kept", await p.locator(page).getByText("Ghost pipefish").isVisible());
   await p.goBack();
   await p.waitForTimeout(200);
   ok("Back closes sheet", (await p.locator(".sheet").count()) == 0);
@@ -73,8 +80,9 @@ async function run(address) {
   ok("still there after reload", await p.getByText("Test reef").isVisible());
   await p.getByText("Log a dive").click();
   await p.getByText("Log this dive").click();
-  ok("empty dive allowed", (await p.locator(".sheet h1").innerText()) == "Somewhere under water");
-  await p.getByText("Delete", { exact: true }).click();
+  ok("empty dive allowed", (await p.locator(`${page}>p>span`).first().innerText()) == "Somewhere under water");
+  await p.locator(".table-head").getByText("Edit").click();
+  await p.getByText("Delete this dive").click();
   await p.waitForTimeout(200);
   await nav("Logs");
   ok("deleted", (await p.locator(".dive-card").count()) == 1);
@@ -122,17 +130,17 @@ async function run(address) {
   await p.getByRole("switch", { name: "I made a safety stop" }).click();
   await p.locator(".faces").getByText("great").click();
   await p.getByText("Log this dive").click();
-  ok("own suit, group weights", await p.locator(".lines").getByText("7 mm, 6 kg").isVisible());
+  ok("own suit, group weights", (await p.locator(page).getByText("7 mm", { exact: true }).isVisible()) && (await p.locator(page).getByText("6 kg", { exact: true }).isVisible()));
   ok(
     "dark, stop, badge",
-    (await p.locator(".sheet.night").isVisible()) && (await p.locator(".profile .stop").isVisible()) && (await p.getByText("My course · 2 of 2").isVisible()),
+    (await p.locator(".sheet.night").isVisible()) && (await p.locator(page).getByText("Safety stop").isVisible()) && (await p.getByText("My course, 2 of 2").isVisible()),
   );
-  await p.getByText("My course · 2 of 2").click();
+  await p.getByText("My course, 2 of 2").click();
   await p.getByText("Edit group", { exact: true }).click();
   await p.getByLabel("Buddy").fill("Kim");
   await p.locator(".form").last().getByText("Save", { exact: true }).click();
   await p.locator(".sheet .in-group").first().click();
-  ok("group change reaches its dives", await p.locator(".lines").getByText("Kim").isVisible());
+  ok("group change reaches its dives", await p.locator(page).getByText("Kim").isVisible());
   await p.locator(".sheet").last().getByText("Edit", { exact: true }).click();
   await p.locator("[data-line=group] > button").click();
   await p.getByText("New group").click();
@@ -151,13 +159,13 @@ async function run(address) {
   );
   ok("form text still there", (await p.getByLabel("Dive site").inputValue()) == "Test reef");
   await p.locator(".form-bar").getByText("Save").click();
-  ok("moved", await p.getByText("Other · 1 of 1").isVisible());
-  await p.getByText("Other · 1 of 1").click();
+  ok("moved", await p.getByText("Other, 1 of 1").isVisible());
+  await p.getByText("Other, 1 of 1").click();
   await p.getByText("Delete", { exact: true }).click();
   await p.locator(".pop-card").getByText("Delete", { exact: true }).click();
   await p.waitForTimeout(200);
   await p.locator(".dive-card").filter({ hasText: "Test reef" }).click();
-  ok("dive keeps what the group gave", await p.locator(".lines").getByText("Kim").isVisible());
+  ok("dive keeps what the group gave", await p.locator(page).getByText("Kim").isVisible());
   await p.keyboard.press("Escape");
   await p.getByRole("button", { name: "Log a dive" }).click();
   await p.getByLabel("Dive site").fill("x");
@@ -312,12 +320,13 @@ async function run(address) {
   await fresh.locator(".add").click();
   await fresh.getByLabel("Search, or type any animal").fill("Nemo");
   await fresh.getByText("Log this dive").click();
-  await fresh.locator(".sheet .often").getByText("Nemo").click();
+  await turn(fresh, "Found");
+  await fresh.locator(page).getByText("Nemo").click();
   await fresh.getByText("Edit name or group").click();
   await fresh.locator(".animal-form input").first().fill("clownfish");
   await fresh.getByText("Make them one").click();
   await fresh.waitForTimeout(300);
-  const renamed = () => fresh.locator(".sheet .often").getByText("Clownfish").count();
+  const renamed = () => fresh.locator(`${page} .page-found`).getByText("Clownfish").count();
   ok("another name joins the animal it is", (await renamed()) === 1);
   await fresh.getByText("Undo").click();
   ok("and undo brings it back", (await renamed()) === 0);

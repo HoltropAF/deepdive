@@ -12,6 +12,9 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.goto(address);
   await p.getByText("Log a dive").click();
   await p.getByLabel("Dive site").fill("Coral garden");
+  await p.locator("[data-line=area] > button").click();
+  await p.locator("[data-line=area] input").fill("Curaçao");
+  await p.locator("[data-line=area] input").press("Enter");
   await choose("weather", "rain");
   await p.getByLabel("Deepest, m", { exact: true }).fill("14");
   await p.getByLabel("Search, or type any animal").fill("Clownfish");
@@ -27,12 +30,10 @@ module.exports = async function story(browser, address, ok, errors) {
   await turn("Badges");
   const earned = await p.locator("[role=tabpanel].log-page .patches").innerText();
   ok("the logbook has a page with the badges of this dive, and how you got them", earned.includes("Found Nemo") && earned.includes("First bubbles") && earned.includes("Meet a clownfish"));
-  await turn("Stamps");
-  ok("and a page with stamps", await p.locator("[role=tabpanel].log-page h3").isVisible());
+  ok("with the stamps of where you dived below", await p.locator(".log-page").getByText("Where you dived").isVisible());
   // A swipe to the right turns a page back.
   await p.locator(".log-book").evaluate((book) => { const at = book.getBoundingClientRect(); for (const [type, x] of [["pointerdown", 90], ["pointerup", 230]]) book.querySelector(".log-page").dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX: x, clientY: at.top + 100 })); });
-  ok("a swipe turns the page", (await p.locator(".book-tabs [aria-selected=true]").innerText()) === "Badges");
-  await turn("Found");
+  ok("a swipe turns the page", (await p.locator(".book-tabs [aria-selected=true]").innerText()) === "Found");
   ok("a new animal says so", await p.locator(".page-found .why").getByText("new").first().isVisible());
   ok("a turned page is gone when it lies flat", await p.locator(".log-page.turning").waitFor({ state: "detached" }).then(() => true));
   ok("and nothing to fill in", (await p.locator(".recap :is(input,textarea)").count()) === 0);
@@ -81,8 +82,22 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.getByRole("switch", { name: "Dive again" }).click();
   await nav("Logs");
   await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
-  ok("switched off, a dive opens short", (await p.locator(".recap").count()) === 0 && (await p.locator(".sheet .profile").isVisible()));
-  await p.locator(".sheet").getByText("Delete", { exact: true }).click();
+  ok("switched off, a dive opens in the logbook, on the page of the dive", (await p.locator(".recap>section").count()) === 1 && (await p.locator(".book-tabs [role=tab]").count()) === 3 && (await p.locator(".log-page").getByText("Nemo said hello.").isVisible()));
+  await p.locator(".log-book .cover").waitFor({ state: "hidden" });
+  await p.setViewportSize({ width: 360, height: 420 });
+  // A long throw from the top stops at the end of the page. Only the next swipe closes it.
+  const thrown = () => p.locator(".recap").evaluate((sheet) => { sheet.style.scrollSnapType = "none"; sheet.dispatchEvent(new Event("touchstart", { bubbles: true })); sheet.scrollTo({ top: sheet.scrollHeight, behavior: "instant" }); return sheet.querySelector(".table").offsetHeight > sheet.clientHeight * 1.12; });
+  const long = await thrown();
+  await p.waitForTimeout(900);
+  ok("a long throw does not close the logbook", long && (await p.locator(".recap").count()) === 1);
+  await thrown();
+  await p.locator(".recap").waitFor({ state: "detached" });
+  ok("and the next swipe does", true);
+  await p.setViewportSize({ width: 360, height: 740 });
+  await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
+  await p.locator(".log-book .cover").waitFor({ state: "hidden" });
+  await p.locator(".table-head").getByText("Edit").click();
+  await p.getByText("Delete this dive").click();
   ok("deleting tells that badges go with it", await p.getByText(/Dive deleted, and \d+ badges with it/).waitFor().then(() => true));
   const secret = () => p.locator(".badge-grid button:not(.later)").filter({ hasText: "Trial and error" });
   await nav("Stats");
@@ -91,7 +106,8 @@ module.exports = async function story(browser, address, ok, errors) {
   ok("undo brings them back, and does not count", (await p.locator(".badge-grid button:not(.later)").filter({ hasText: "Found Nemo" }).count()) === 1 && (await secret().count()) === 0);
   await nav("Logs");
   await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
-  await p.locator(".sheet").getByText("Delete", { exact: true }).click();
+  await p.locator(".table-head").getByText("Edit").click();
+  await p.getByText("Delete this dive").click();
   await p.getByText("Dive deleted").waitFor();
   await p.getByText("Dive deleted").waitFor({ state: "detached", timeout: 9000 });
   await p.locator(".home-button").click();

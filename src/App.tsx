@@ -66,7 +66,7 @@ export function App() {
 
   const openDive = (dive: Dive) => setOpenId(dive.id);
   const add = () => setForm({});
-  // Settings has the choice: the whole dive again, or one short page.
+  // Settings has the choice: the whole dive again, or straight into your logbook.
   const OneDive = read("dd-story", true) ? DiveStory : DiveSheet;
   return (
     <main className="shell">
@@ -89,7 +89,7 @@ export function App() {
 
       {group && <GroupSheet log={log} group={group} close={() => setGroupId("")} open={openDive} add={() => setForm({ group: group.id })} edit={() => setGroupForm({ group })} />}
       {groupForm && <GroupForm log={log} group={groupForm.group} close={() => setGroupForm(null)} saved={(id) => { setGroupForm(null); setGroupId(id); }} />}
-      {open && <OneDive key={open.id} log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} remove={() => { setOpenId(""); log.remove(open); }} />}
+      {open && <OneDive key={open.id} log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} />}
       {form && <DiveForm log={log} dive={form.dive} group={form.group} remove={form.dive && (() => { setForm(null); log.remove(form.dive!); })} close={() => setForm(null)} saved={(id) => { setForm(null); setOpenId(id); }} />}
       {log.party && <Party key={log.party.id} party={log.party} done={log.endParty} />}
       {log.toast && <div className="toast" role="status"><p>{log.toast.text}</p>{log.toast.undo && <button type="button" onClick={() => { const { undo } = log.toast!; log.hush(); undo!(); }}>Undo</button>}</div>}
