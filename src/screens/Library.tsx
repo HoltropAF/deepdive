@@ -8,6 +8,7 @@ import { Harbours } from "../components/Harbour";
 import { Portrait } from "../components/Portraits";
 import { SceneArt } from "../components/SceneArt";
 import { Shelf } from "../components/Shelf";
+import { useTabSwipe } from "../components/useTabSwipe";
 import { WorldMap } from "../components/WorldMap";
 import type { Dive } from "../dives";
 import { facesOf } from "../faces";
@@ -24,7 +25,8 @@ const dived = (one: Shelved) => (one.dives.length ? `${one.dives.length} ${one.d
 
 export function Library({ log, open }: { log: Log; open: (dive: Dive) => void }) {
   const [page, setPageState] = useState(() => { const last = read<Page>("dd-library", "Wildlife"); return pages.includes(last) ? last : "Wildlife"; });
-  const setPage = (next: Page) => { setPageState(next); write("dd-library", next); };
+  const setPage = (next: Page) => { setPageState(next); write("dd-library", next); window.scrollTo(0, 0); };
+  const swipe = useTabSwipe((by) => { const next = pages[pages.indexOf(page) + by]; if (next) setPage(next); });
   const [chosen, setChosen] = useState<{ kind: CardKind; id: string }>();
   const [adding, setAdding] = useState<{ kind: "school" | "buddy"; name: string }>();
   const cards = log.profile.cards || [];
@@ -39,9 +41,9 @@ export function Library({ log, open }: { log: Log; open: (dive: Dive) => void })
   const sceneOf = (item: Shelved) => <SceneArt scene={scenes[places.get(cardId("buddy", item.name)) ?? 0]} name={item.name} look={lookOf(item)} pals={friendsOf(item.dives, 2)} />;
   const tile = (item: Shelved, first?: number | (() => void)) => <button type="button" className="portrait" key={item.name} onClick={() => { if (typeof first === "function") first(); choose(item); }}><Portrait name={item.name} look={lookOf(item)} /><b>{item.name}</b><small>{dived(item)}</small></button>;
   const rows = (list: Shelved[]) => <section className="chart-card"><div className="rows">{list.map((item) => <button type="button" className="row" key={item.name} onClick={() => choose(item)}><b>{item.name}<small>{item.kind === "gear" ? item.sort : item.dives[0]?.area}</small></b><em>{dived(item)} ›</em></button>)}</div></section>;
-  if (page === "Wildlife") return <Wildlife log={log} open={open} tabs={tabs} />;
+  if (page === "Wildlife") return <Wildlife log={log} open={open} tabs={tabs} swipe={swipe} />;
   return (
-    <section className="page library">
+    <section className="page library" {...swipe}>
       <header className="head"><h1>Library</h1></header>
       {tabs}
       {page === "Schools" && <Shelf key={page} list={listOf("school")} label="Find a dive school" one="school" more="schools" add={() => setAdding({ kind: "school", name: "" })} empty="The dive schools from your log come here.">{(list) => <Harbours list={list} groups={log.groups} choose={choose} />}</Shelf>}

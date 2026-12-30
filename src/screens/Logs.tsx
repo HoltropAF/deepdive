@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon";
 import { Stamp } from "../components/Stamp";
 import { Stairs } from "../components/Water";
 import { spellSpan, today, type Dive, type Group } from "../dives";
+import { useTabSwipe } from "../components/useTabSwipe";
 import { plain } from "../names";
 import { ahead, lastDay, sayTrip } from "../trip";
 import type { Log } from "../useLog";
@@ -42,7 +43,9 @@ export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: {
   const [view, setView] = useState<View>(() => { const last = read<View>("dd-logs", "sets"); return last === "calendar" && !calendar ? "sets" : last; });
   const [sort, setSort] = useState<Sort>(() => read<Sort>("dd-sort", { by: "date", up: false }));
   const [picked, setPicked] = useState<Picked>({});
-  const look = (next: typeof view) => { setView(next); write("dd-logs", next); };
+  const look = (next: typeof view) => { setView(next); write("dd-logs", next); window.scrollTo(0, 0); };
+  const views = ([["sets", "Trips"], ["all", "All dives"], ["training", "Training"], ["calendar", "Calendar"]] as const).filter(([id]) => id !== "calendar" || calendar);
+  const swipe = useTabSwipe((by) => { const next = views[views.findIndex(([id]) => id === view) + by]; if (next) look(next[0]); });
   const wanted = query.trim().toLowerCase();
   const list = log.dives.filter((dive) => !wanted || [dive.place, dive.school, dive.area, dive.buddy, dive.note, dive.gear, dive.module, log.groups.find((group) => group.id === dive.group)?.name, dive.night && "night dive", ...dive.animals, ...dive.skills].join(" ").toLowerCase().includes(wanted));
   const years = [...new Set(list.map((dive) => dive.date.slice(0, 4)))];
@@ -53,10 +56,10 @@ export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: {
   const newest = log.dives.find((dive) => dive.group)?.group;
   const areas = new Set(log.dives.map((dive) => plain(dive.area)).filter(Boolean)).size;
   return (<>
-    <section className="page">
+    <section className="page" {...swipe}>
       <header className="head"><h1>Logs</h1><button type="button" className="round" aria-label="Search" aria-expanded={searching} onClick={() => { setSearching(!searching); setQuery(""); }}><Icon name="search" /></button></header>
       <p className="sub">{log.dives.length} {log.dives.length === 1 ? "dive" : "dives"}{areas > 0 && ` · ${areas} ${areas === 1 ? "area" : "areas"}`}</p>
-      {(log.dives.length > 0 || groups.length > 0) && <div className="line-tabs" role="tablist" aria-label="Your dives">{([["sets", "Trips"], ["all", "All dives"], ["training", "Training"], ["calendar", "Calendar"]] as const).filter(([id]) => id !== "calendar" || calendar).map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={view === id} onClick={() => look(id)}>{name}</button>)}</div>}
+      {(log.dives.length > 0 || groups.length > 0) && <div className="line-tabs" role="tablist" aria-label="Your dives">{views.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={view === id} onClick={() => look(id)}>{name}</button>)}</div>}
       {searching && <Search value={query} onChange={setQuery} label="A place, a buddy, an animal" autoFocus />}
       {!log.dives.length && <p className="empty">Your dives will be here, the newest first.</p>}
       {wanted && !list.length && <p className="empty">Nothing found. Try another word.</p>}

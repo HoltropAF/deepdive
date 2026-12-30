@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { prompt, readAnswer } from "./aiDives";
-import { animalOf } from "./badges";
+import { markOf } from "./badges";
 import { makeBackup, readBackup } from "./backup";
 import { cleanDive, yearsAgo } from "./dives";
 import { isFullMoon, secretsOf } from "./secrets";
@@ -68,7 +68,7 @@ it("finds the secrets in your dives", () => {
   expect(cleanProfile({ secrets: ["pop", "pop", 3, "<b>"], birthday: "13-01" })).toEqual({ name: "", level: "", before: 0, secrets: ["pop"] });
 });
 it("gives every prize an animal, and every animal a trick", () => {
-  expect([animalOf("Found Nemo"), animalOf("Gold for dives")]).toEqual(["Clownfish", "Pufferfish"]);
+  expect([markOf("Found Nemo"), markOf("Gold for dives")]).toEqual(["Clownfish", "icon:dive"]);
   expect(["Pufferfish", "Octopus", "Flounder", "Lionfish"].map(trickOf)).toEqual(["puff", "ink", "bury", "dash"]);
 });
 

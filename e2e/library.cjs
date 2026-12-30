@@ -1,6 +1,6 @@
 // The Library: schools, buddies, places and gear, with search, filters and your own notes. Used by app.cjs.
 module.exports = async function library(browser, address, ok, errors) {
-  const c = await browser.newContext({ viewport: { width: 384, height: 780 } });
+  const c = await browser.newContext({ viewport: { width: 384, height: 780 }, hasTouch: true });
   await c.addInitScript(() => localStorage.getItem("dd-dives") || localStorage.setItem("dd-dives", JSON.stringify([
     { id: "one", date: "2026-08-01", place: "Coral corner", area: "Curaçao", school: "Blue Bay Divers", buddy: "Sam and Noor", suit: "3 mm", animals: ["Octopus"], minutes: 50 },
     { id: "two", date: "2026-08-02", place: "House reef", area: "Curaçao", school: "blue bay divers", buddy: "Sam", suit: "3 mm", minutes: 40 },
@@ -12,6 +12,14 @@ module.exports = async function library(browser, address, ok, errors) {
   p.on("console", (message) => message.type() === "error" && errors.push(`library: ${message.text()}`));
   const tab = (name) => p.getByRole("tab", { name, exact: true }).click();
   const names = () => p.locator(".harbour .name b, .crew b, .tiles b").allInnerTexts();
+  // With real touches, as on a phone.
+  const swipe = async (from, to) => {
+    const phone = await c.newCDPSession(p), y = 330;
+    await phone.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: from, y }] });
+    for (let step = 1; step <= 6; step++) await phone.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: from + ((to - from) * step) / 6, y }] });
+    await phone.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  const at = (name) => p.getByRole("tab", { name, exact: true, selected: true }).waitFor({ timeout: 2500 }).then(() => true, () => false);
 
   await p.goto(address);
   await p.locator(".bottom-nav").getByText("Library").click();
@@ -111,6 +119,15 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".library-card").getByText("Delete").click();
   ok("and go again", !(await names()).includes("Robin"));
 
+  await tab("Schools");
+  await swipe(320, 80);
+  const next = await at("Buddies");
+  await swipe(80, 320);
+  ok("a swipe goes to the next shelf and back", next && (await at("Schools")));
+  await p.locator(".bottom-nav").getByText("Logs").click();
+  await swipe(320, 80);
+  ok("and through the tabs of Logs", await at("All dives"));
+  await p.locator(".bottom-nav").getByText("Library").click();
   await tab("Gear");
   const usual = p.locator(".kits [data-water=any]");
   ok("your usual kit comes from your dives, and no water is guessed", (await usual.getByText("3 mm suit").isVisible()) && (await p.locator(".kits button").count()) === 1);

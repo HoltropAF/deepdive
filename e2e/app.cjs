@@ -232,11 +232,18 @@ async function run(address) {
   await p.waitForTimeout(1600);
   ok("the watch turns by itself", (await watch()) !== second);
   const filled = [];
-  for (const name of ["Diving", "Animals", "Badges"]) {
+  for (const name of ["Overall", "Under water", "Animals", "Badges"]) {
     await p.getByRole("tab", { name }).click();
-    filled.push(await p.locator(".chart-card, .level").count());
+    filled.push(await p.locator(".watch, .buoys, .numbers-sea, .foam").count());
   }
   ok("every tab of Stats has something in it", filled.every((many) => many > 0));
+  await p.getByRole("tab", { name: "Under water" }).click();
+  const deepest = await p.locator(".this-dive b").innerText();
+  await p.locator(".hanging button[aria-pressed=false]").first().click();
+  ok("the diver swims to the dive you tap", (await p.locator(".this-dive b").innerText()) !== deepest);
+  await p.getByRole("tab", { name: "Overall" }).click();
+  await p.locator(".lands .land[aria-expanded]").first().click();
+  ok("a quiet line opens", (await p.locator(".land-in").count()) === 1);
   await nav("Library");
   await p.getByRole("tab", { name: "Places" }).click();
   await p.locator(".land").first().click();

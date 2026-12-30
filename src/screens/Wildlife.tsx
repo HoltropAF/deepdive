@@ -8,6 +8,7 @@ import { Chosen, FilterButton, matches, type Order, type Wanted } from "../compo
 import { fits } from "../components/Fields";
 import { NightLights } from "../components/NightLights";
 import { SawForm } from "../components/SawForm";
+import type { useTabSwipe } from "../components/useTabSwipe";
 import { times, type Dive } from "../dives";
 import { FamilyCard } from "../components/FamilyCard";
 import { Reef, type Zone } from "../scenes/Reef";
@@ -18,7 +19,7 @@ import { startled } from "../tricks";
 import { knownAnimals } from "../wildlife";
 import type { Log } from "../useLog";
 
-export function Wildlife({ log, open, tabs }: { log: Log; open: (dive: Dive) => void; tabs: ReactNode }) {
+export function Wildlife({ log, open, tabs, swipe }: { log: Log; open: (dive: Dive) => void; tabs: ReactNode; swipe: ReturnType<typeof useTabSwipe> }) {
   const [page, setPage] = useState<"met" | "yet">("met");
   const [chosen, setChosen] = useState("");
   // The animal you just touched does its trick first, and then its card opens.
@@ -51,7 +52,7 @@ export function Wildlife({ log, open, tabs }: { log: Log; open: (dive: Dive) => 
   const list = named.filter((one) => matches(one.name, wanted));
   const elsewhere = query.trim() ? (page === "met" ? yet : met).filter((one) => fits(one.name, query) && matches(one.name, wanted)).length : 0;
   return (
-    <section className={`page wildlife ${moment === "night" ? "at-night" : ""}`}>
+    <section className={`page wildlife ${moment === "night" ? "at-night" : ""}`} {...swipe}>
       <Rays />
       <header className="up-here">
         <Sky night={moment === "night"} boat={log.dives.some((dive) => /boat|liveaboard/.test(dive.entry))} season={season} />

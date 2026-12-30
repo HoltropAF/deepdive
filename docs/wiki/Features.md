@@ -223,7 +223,12 @@ You can search, filter and sort every shelf. Was a name wrong? **Change the name
   <br><i>Diving, Animals and Badges</i>
 </p>
 
-**Diving**: the watch **(2)** counts how long you've been on the surface, and turns to your last dive, your total and your animals. Below it are the depth of your last dives, the ones that stand out, and how you went in. **Animals**: who you met most, how your list grew, and which of them are threatened. **Badges** is about the next part.
+There are four pages, and each fits on about one screen. Swipe to go from one to the next, just like in Logs and the Library.
+
+- **Overall**: the watch **(2)** counts how long you've been on the surface, and turns to your last dive, your total and your animals. Below it are quiet lines, like your time, the water and how you went in. Tap one and it opens.
+- **Under water**: your last dives hang in one sea, each as deep as it went, with the diver at your deepest. Tap another dive and the diver swims there. One tank shows how much air you usually come up with.
+- **Animals**: who you met most, how your list grew, which of them are threatened, and your collection.
+- **Badges**: the next part is about those.
 
 It's all worked out from your dives, so there's nothing to keep up.
 
@@ -235,7 +240,7 @@ It's all worked out from your dives, so there's nothing to keep up.
   <br><i>Your level, one medal, and the secrets</i>
 </p>
 
-Every dive counts for one, and so does every kind of animal. That makes your level, which starts as a sea bunny and ends as a whale shark.
+Every dive counts for one, and so does every kind of animal. That brings you along six buoys, each a little deeper: your level. Inside a medal is the metal you have, and around it the ring of the next one is already forming.
 
 There are eleven **medals**, from bronze to diamond, for things like countries, seas, sea turtles and safety stops. There are twelve **badges** for special moments. And there are ten **secrets**. Those only give you a hint.
 

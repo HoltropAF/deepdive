@@ -15,22 +15,23 @@ import { Animal } from "./Bits";
 import { stampsOf } from "../stamps";
 import { Face } from "./Face";
 import { Icon } from "./Icon";
+import { Mark } from "./Mark";
 import { PhotoStrip } from "./Photos";
 import { linesOf, stopLines, tells, Told } from "../screens/told";
 import { PlaceStamp, Stamp } from "./Stamp";
 import { stopsMade, wayUp } from "../ascent";
 import { useTabSwipe } from "./useTabSwipe";
 
-type Patch = { name: string; animal: string; under?: string; how: string };
+type Patch = { name: string; mark: string; under?: string; how: string };
 export function pageOf(log: Log, dive: Dive) {
   const group = log.groups.find((one) => one.id === dive.group);
   const place = group ? undefined : stampsOf(log.dives).find((one) => plain(one.area) === plain(dive.area));
   const trips = new Map(log.groups.map((one) => [one.id, one.name]));
   const { badges, medals } = earnedOn(log.dives, dive, log.sightings, trips);
   const patches: Patch[] = [
-    ...badges.map(({ name, animal, how }) => ({ name, animal, how })),
-    ...medals.map(({ name, animal, at, steps, unit }) => ({ name, animal, under: metals[at], how: `With this dive you reached ${steps[at]} ${unit[steps[at] === 1 ? 0 : 1]}` })),
-    ...secretsOf(log.dives, [], log.profile.birthday || "").filter((one) => one.dive?.id === dive.id).map(({ name, animal, how }) => ({ name, animal, under: "Secret", how })),
+    ...badges.map(({ name, mark, how }) => ({ name, mark, how })),
+    ...medals.map(({ name, mark, at, steps, unit }) => ({ name, mark, under: metals[at], how: `With this dive you reached ${steps[at]} ${unit[steps[at] === 1 ? 0 : 1]}` })),
+    ...secretsOf(log.dives, [], log.profile.birthday || "").filter((one) => one.dive?.id === dive.id).map(({ name, animal, how }) => ({ name, mark: animal, under: "Secret", how })),
   ];
   // The medal that is nearest now.
   const next = medalsOf(log.dives, log.sightings, trips).filter((one) => one.count > 0 && one.at < metals.length - 1).map((one) => ({ ...one, left: one.steps[one.at + 1] - one.count })).sort((a, b) => a.left / a.steps[a.at + 1] - b.left / b.steps[b.at + 1])[0];
@@ -108,7 +109,7 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
         </>}
         {shown === "Badges" && <>
           <h3>{patches.length ? "Earned on this dive" : "No badges on this dive"}</h3>
-          {patches.length > 0 && <ul className="patches">{patches.map(({ name, animal, under, how }) => <li key={name} data-metal={under}><span><Animal name={animal} /></span><div><b>{name}</b><small>{how}</small>{under && <small><strong>{under}</strong></small>}</div></li>)}</ul>}
+          {patches.length > 0 && <ul className="patches">{patches.map(({ name, mark, under, how }) => <li key={name} data-metal={under}><span><Mark of={mark} /></span><div><b>{name}</b><small>{how}</small>{under && <small><strong>{under}</strong></small>}</div></li>)}</ul>}
           {next && <p className="page-next">Next one up: <b>{next.left} more {next.unit[next.left === 1 ? 0 : 1]}</b> for {metals[next.at + 1].toLowerCase()} in {next.name.toLowerCase()}.</p>}
           {places.length > 0 && <><h4>Where you dived</h4><dl className="page-places">{places.map(({ area, count }) => <div key={area} data-here={area === here || undefined}><dt>{area}</dt><dd>{count} {count === 1 ? "dive" : "dives"}</dd></div>)}</dl></>}
         </>}

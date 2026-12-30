@@ -20,15 +20,15 @@ export function Watch({ log }: { log: Log }) {
   const days = Math.max(0, Math.round((Date.parse(today()) - Date.parse(last.date)) / 864e5));
   const total = dives.reduce((sum, dive) => sum + (dive.minutes || 0), 0);
   const ring = Math.min(58, last.minutes || 0);
-  const screens: Array<[string, string | number, string, string]> = [
+  const screens: Array<[over: string, number: string | number, unit: string, under: string, below?: string]> = [
     ["On the surface for", days, "", days === 1 ? "day" : "days"],
     ["Last dive", last.depth ?? "–", last.depth === undefined ? "" : "m", last.minutes ? spellTime(last.minutes) : ""],
-    ["Dives", dives.length + profile.before, "", total ? `${spellTime(total)} under water` : ""],
+    ["Dives", dives.length + profile.before, "", total ? spellTime(total) : "", total ? "under water" : ""],
     ["Animals", animals.length, "", animals.length === 1 ? "kind" : "kinds"],
   ];
-  const [over, number, unit, under] = screens[screen];
+  const [over, number, unit, under, below = ""] = screens[screen];
   return (
-    <button type="button" className="watch" onClick={() => setScreen((screen + 1) % SCREENS)} aria-label={`${over} ${number} ${unit} ${under}. Next screen`}>
+    <button type="button" className="watch" onClick={() => setScreen((screen + 1) % SCREENS)} aria-label={`${over} ${number} ${unit} ${under} ${below}. Next screen`}>
       <svg viewBox="0 0 360 360" aria-hidden="true">
         <defs><linearGradient id="watch-steel" x2="1" y2="1"><stop stopColor="#a9c3ca" /><stop offset=".45" stopColor="#43606a" /><stop offset="1" stopColor="#8fabb3" /></linearGradient></defs>
         <path className="strap" d="M88 -20H272V380H88Z" />
@@ -39,7 +39,7 @@ export function Watch({ log }: { log: Log }) {
         <path d="M180 50l-13-24h26z" fill="#e8f7fa" />
         <circle cx="180" cy="180" r="124" fill="url(#watch-steel)" /><circle className="glass" cx="180" cy="180" r="119" />
       </svg>
-      <span className="watch-text"><span key={screen}><small>{over}</small><strong>{number}{unit && <i>{unit}</i>}</strong><b>{under}</b></span><em aria-hidden="true">{screens.map((one, index) => <i key={one[0]} className={index === screen ? "on" : ""} />)}</em></span>
+      <span className="watch-text"><span key={screen}><small>{over}</small><strong>{number}{unit && <i>{unit}</i>}</strong><b>{under}{below && <small>{below}</small>}</b></span><em aria-hidden="true">{screens.map((one, index) => <i key={one[0]} className={index === screen ? "on" : ""} />)}</em></span>
     </button>
   );
 }

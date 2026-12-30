@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { buddiesOf, cleanDive, cleanGroup, fill, merge, met, numbered, spellSpan, strip, times, type Dive } from "./dives";
 import { readBackup } from "./backup";
 import { allSpots, spotOf as whereOf } from "./atlas";
-import { badgesOf, earned, earnedOn, levelOf, levels, medalsOf } from "./badges";
+import { badgesOf, earned, earnedOn, levelOf, medalsOf } from "./badges";
 import { factsOf, isSpecies, taxonOf } from "./facts";
 import { familyOf } from "./families";
 import { change, realName, realNames, setKinds } from "./kinds";
@@ -68,18 +68,18 @@ test("the days of a group", () => {
 });
 test("levels go by dives and kinds", () => {
   expect(levelOf(0)).toMatchObject({ at: 0, left: 5 });
-  expect(levelOf(36)).toMatchObject({ name: "Green turtle", left: 9 });
-  expect(levelOf(500)).toMatchObject({ name: "Whale shark", left: 0, part: 1 });
+  expect(levelOf(36)).toMatchObject({ at: 3, left: 9 });
+  expect(levelOf(500)).toMatchObject({ at: 5, left: 0, part: 1 });
 });
 test("a badge belongs to the dive that earned it", () => {
   const all = badgesOf([dive("b", "2026-08-02", { night: true, animals: ["Octopus"] }), dive("a", "2026-08-01", { place: "The old shipwreck" })]);
   const got = (name: string) => all.find((one) => one.name === name)!.got?.id;
   expect([got("First bubbles"), got("Eight arms"), got("Wreck diver"), got("Hello manta")]).toEqual(["a", "b", "a", undefined]);
 });
-test("every animal has its facts, and every badge and level a picture", () => {
+test("every animal has its facts, and every badge about an animal a picture", () => {
   expect(knownAnimals.filter((name) => !factsOf(name))).toEqual([]);
   expect(knownAnimals.filter((name) => !spotOf(name))).toEqual([]);
-  expect([...badgesOf([]).map((one) => one.animal), ...medalsOf([], [], new Map()).map((one) => one.animal), ...levels.map(([name]) => name)].filter((name) => !pictureOf(name))).toEqual([]);
+  expect([...badgesOf([]).map((one) => one.mark), ...medalsOf([], [], new Map()).map((one) => one.mark)].filter((mark) => !mark.startsWith("icon:") && !pictureOf(mark))).toEqual([]);
 });
 
 test("a card names a family, unless it is about a whole order or class", () => {

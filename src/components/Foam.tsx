@@ -8,13 +8,12 @@ import { AnimalCard } from "./AnimalCard";
 
 export function Foam({ log, animals, open }: { log: Log; animals: Met[]; open: (dive: Dive) => void }) {
   const [chosen, setChosen] = useState("");
-  const list = favourites(animals);
+  const list = favourites(animals).slice(0, 6);
   const { high, bubbles } = rise(list.map(times));
   // Everything is a part of the width, so it fits on every phone.
   const part = (size: number) => `${((size / WIDE) * 100).toFixed(2)}cqw`;
   return (
-    <section className="chart-card">
-      <h2>Who you met most</h2>
+    <section aria-label="Who you met most">
       <div className="foam"><div style={{ height: part(high) }}>
         {list.map((one, index) => {
           const { name } = one;

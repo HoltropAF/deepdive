@@ -73,6 +73,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   ok("the water lights up at night", (await p.locator(".night-lights i").count()) > 5);
   await nav("Stats");
   await p.getByRole("tab", { name: "Badges" }).click();
+  await p.getByRole("radio", { name: /^Secrets/ }).click();
   ok("the secrets you found have a name", (await p.getByText("Pop!", { exact: true }).isVisible()) && (await p.getByText("Living light", { exact: true }).isVisible()) && (await p.getByText("???").count()) > 4);
 
   // Another browser, with the backup.

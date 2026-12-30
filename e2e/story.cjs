@@ -103,7 +103,11 @@ module.exports = async function story(browser, address, ok, errors) {
   await nav("Stats");
   await p.getByRole("button", { name: "Undo" }).click();
   await p.getByRole("tab", { name: "Badges" }).click();
-  ok("undo brings them back, and does not count", (await p.locator(".badge-grid button:not(.later)").filter({ hasText: "Found Nemo" }).count()) === 1 && (await secret().count()) === 0);
+  const show = (name) => p.getByRole("radio", { name }).click();
+  await show(/^Badges/);
+  const back = await p.locator(".badge-grid button:not(.later)").filter({ hasText: "Found Nemo" }).count();
+  await show(/^Secrets/);
+  ok("undo brings them back, and does not count", back === 1 && (await secret().count()) === 0);
   await nav("Logs");
   await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();
   await p.locator(".table-head").getByText("Edit").click();
@@ -118,6 +122,9 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.keyboard.press("Escape");
   await nav("Stats");
   await p.getByRole("tab", { name: "Badges" }).click();
-  ok("a badge you lost for good is trial and error", (await secret().innerText()).includes("1×") && (await p.locator(".badge-grid button.later").filter({ hasText: "Found Nemo" }).count()) === 1);
+  await show(/^Badges/);
+  const lost = await p.locator(".badge-grid button.later").filter({ hasText: "Found Nemo" }).count();
+  await show(/^Secrets/);
+  ok("a badge you lost for good is trial and error", (await secret().innerText()).includes("1×") && lost === 1);
   await c.close();
 };
