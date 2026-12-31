@@ -5,7 +5,15 @@ export type CardKind = "school" | "buddy" | "place" | "gear";
 // `page` and `strip`: how that photo sits on their page and in the list.
 // `photo`: the name of your own photo with a buddy, see photos.ts. `scene`: the place under water you chose for them, see scenery.ts.
 // `passing`: someone you dived with once. `look`: which drawing a buddy or a school has.
-export type Card = { kind: CardKind; name: string; changed: number; site?: string; contact?: string; note?: string; again?: true; passing?: boolean; look?: number; photo?: string; scene?: number; page?: Fit; strip?: Fit; gone?: true };
+export type Card = { kind: CardKind; name: string; changed: number; site?: string; contact?: string; note?: string; again?: true; passing?: boolean; look?: number; photo?: string; scene?: number; page?: Fit; strip?: Fit; about?: SiteAbout; gone?: true };
+// What an AI wrote about a dive site, once you agreed.
+const siteParts = ["kind", "depth", "level", "current", "season", "animals", "tip"] as const;
+export type SiteAbout = Partial<Record<(typeof siteParts)[number], string>>;
+export function cleanSiteAbout(raw: unknown): SiteAbout | undefined {
+  const from = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const about = Object.fromEntries(siteParts.map((part) => [part, text(from[part], 200)]).filter(([, value]) => value)) as SiteAbout;
+  return Object.keys(about).length ? about : undefined;
+}
 // Which part of your photo you see: from the left and the top in percent, and how close.
 export type Fit = [x: number, y: number, zoom: number];
 export const cardId = (kind: CardKind, name: string) => `${kind}/${plain(name)}`;
@@ -25,7 +33,8 @@ export function cleanCard(raw: unknown): Card | null {
   const card: Card = { kind, name, changed: Number(from.changed) || 0 };
   if (from.gone === true) return { ...card, gone: true };
   const [site, contact, note, look] = [text(from.site, 200), text(from.contact, 120), text(from.note, 1000), Math.floor(Number(from.look))];
-  return { ...card, ...(site && { site }), ...(contact && { contact }), ...(note && { note }), ...(from.again === true && { again: true as const }), ...(typeof from.passing === "boolean" && { passing: from.passing }), ...(look > 0 && { look: look % 1000 }), ...(typeof from.photo === "string" && /^[\w-]{6,60}$/.test(from.photo) && { photo: from.photo }), ...(Number(from.scene) >= 1 && { scene: Math.floor(Number(from.scene)) % 1000 }), ...(fitOf(from.page) && { page: fitOf(from.page) }), ...(fitOf(from.strip) && { strip: fitOf(from.strip) }) };
+  const about = kind === "place" ? cleanSiteAbout(from.about) : undefined;
+  return { ...card, ...(about && { about }), ...(site && { site }), ...(contact && { contact }), ...(note && { note }), ...(from.again === true && { again: true as const }), ...(typeof from.passing === "boolean" && { passing: from.passing }), ...(look > 0 && { look: look % 1000 }), ...(typeof from.photo === "string" && /^[\w-]{6,60}$/.test(from.photo) && { photo: from.photo }), ...(Number(from.scene) >= 1 && { scene: Math.floor(Number(from.scene)) % 1000 }), ...(fitOf(from.page) && { page: fitOf(from.page) }), ...(fitOf(from.strip) && { strip: fitOf(from.strip) }) };
 }
 // Two lists as one: of the same card, the one changed last stays. A card that is gone leaves a mark, so it does not come back.
 export function mergeCards(...lists: Array<Card[] | undefined>): Card[] {

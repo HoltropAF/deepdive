@@ -73,7 +73,7 @@ module.exports = async function before(browser, address, ok, errors) {
   await p.locator(".hint-row .yes").click();
   ok("and takes the day along", !(await go.locator("[data-line=when]").innerText()).includes("add"));
   await p.getByLabel("Close").last().click();
-  ok("two trips to come", (await p.locator(".coming button:not(.new)").count()) === 2);
+  ok("two trips to come", (await p.locator(".coming button:not(.new, .size)").count()) === 2);
 
   // On the way: the first dive makes it a trip in your logs, and the next one goes along.
   await p.evaluate(([from, until]) => { const me = JSON.parse(localStorage.getItem("dd-profile")); me.trips = [{ id: "now", date: from, until, area: "Malta" }]; localStorage.setItem("dd-profile", JSON.stringify(me)); }, [await later(-2), await later(5)]);

@@ -4,7 +4,7 @@ import { cleanSvg } from "./svg";
 
 // What an AI wrote about it and you agreed to, with maybe a drawing. All of it is text, and none of it was looked up by the app.
 export type About = { name: string } & Partial<Record<(typeof parts)[number], string>>;
-const parts = ["latin", "sort", "where", "size", "depth", "state", "fact", "eats", "spot", "when", "like", "phylum", "class", "order", "family", "svg"] as const;
+const parts = ["latin", "dutch", "sort", "where", "size", "depth", "state", "fact", "eats", "spot", "when", "like", "phylum", "class", "order", "family", "svg"] as const;
 export type Kind = { id: string; changed: number; is?: string; group?: string; zone?: Zone; ai?: About };
 let own = new Map<string, Kind>();
 export const setKinds = (list: Kind[]) => { own = new Map(list.map((one) => [one.id, one])); };

@@ -34,6 +34,8 @@ const paths = {
   globe: <><circle cx="12" cy="12" r="8.500" /><path d="M3.500 12h17M12 3.500c-5 5-5 12 0 17M12 3.500c5 5 5 12 0 17" /></>,
   gauge: <><path d="M5 18a8.500 8.500 0 1 1 14 0M12 13l3.500-4" /><circle cx="12" cy="13" r="1" /></>,
   warm: <path d="M10 14V5.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0zM12 9v8" />,
+  lines: <path d="M4 7h16M4 12h16M4 17h16" />,
+  cards: <path d="M4.500 4.500h15v6h-15zM4.500 13.500h15v6h-15z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   share: <path d="M12 15V3.500M7.500 8 12 3.500 16.500 8M6 12H5v8.500h14V12h-1" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,

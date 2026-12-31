@@ -12,7 +12,7 @@ import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kin
 import type { Item, Of } from "./sync";
 import { piecesOf } from "./kits";
 import { dropPhotos, keepPhotos, photoNames, photoOf, wipePhotos } from "./photos";
-import { cardId, mergeCards, peopleOf, type Card, type CardKind } from "./cards";
+import { cardId, mergeCards, peopleOf, type Card, type CardKind, type SiteAbout } from "./cards";
 import { knownNames, plain, settle, type Named } from "./names";
 import { secrets } from "./secrets";
 import { makeBackup, nameTurtles, saveFile, type Backup } from "./backup";
@@ -222,6 +222,14 @@ export function useLog() {
     const now = latestProfile.current, old = now.cards?.find((one) => cardId(one.kind, one.name) === cardId(card.kind, card.name));
     return setProfile({ ...now, cards: mergeCards(now.cards, [{ ...(fresh && !old?.gone ? old : {}), ...card, changed: Date.now() }]) });
   };
+  // What an AI wrote about your dive sites. Undo takes it away again.
+  const saveSites = (list: Array<{ name: string; about: SiteAbout }>) => {
+    const now = latestProfile.current, at = Date.now();
+    const cardOf = (name: string) => now.cards?.find((one) => cardId(one.kind, one.name) === cardId("place", name));
+    if (!setProfile({ ...now, cards: mergeCards(now.cards, list.map(({ name, about }) => ({ ...cardOf(name), kind: "place" as const, name, about, changed: at }))) })) return false;
+    say(`${list.length} ${list.length === 1 ? "dive site" : "dive sites"} filled in`, () => { const { cards } = latestProfile.current; if (setProfile({ ...latestProfile.current, cards: mergeCards(cards, list.map(({ name }) => { const { about: _, ...old } = cardOf(name) || { kind: "place" as const, name }; return { ...old, changed: Date.now() } as Card; })) })) say("As it was before"); });
+    return true;
+  };
   // Another name for a school, a buddy, a place or a piece of gear, in every dive and trip at once.
   const rename = (kind: CardKind, from: string, to: string) => {
     const keys = ({ school: ["school"], buddy: ["buddy"], place: ["place"], gear: ["suit", "tank", "weight", "gear"] } as const)[kind];
@@ -320,5 +328,5 @@ export function useLog() {
   // Whose courses it is about, for everything drawn after this.
   setAgency(profile.agency);
   setExtras(profile.extras);
-  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf, saveAnimal, addKinds, dropAbout, kinds, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
+  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf, saveAnimal, addKinds, dropAbout, kinds, saveCard, saveSites, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
 }

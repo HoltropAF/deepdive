@@ -1,6 +1,7 @@
 // Logging a dive is a dive itself: every depth is a screen of its own, from the dive shop and the surface down to the reef, and back up past the safety stop.
 // What you fill in changes the weather, the waves and the water around it.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { AiGuess } from "../components/AiMore";
 import { Animal } from "../components/Bits";
 import { Switch } from "../components/Choice";
 import { Dialog } from "../components/Dialog";
@@ -76,6 +77,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
   const leave = () => (changed ? setAsking("leave") : close());
   // A field you turned off still shows when this dive has something in it.
   const has = (field: Field) => log.shown.includes(field) || (field === "air" ? dive?.airIn !== undefined || dive?.airOut !== undefined : field === "gear" ? Boolean(dive && gearOf(dive)) : field === "animals" ? Boolean(dive?.animals.length) : Boolean(dive?.[field]));
+  const [guessing, setGuessing] = useState(false);
   const allAnimals = once([...log.animals.map((one) => one.name), ...everyAnimal().filter((name) => !log.animals.some((one) => one.name.toLowerCase() === name.toLowerCase()))]);
   const allSkills = once([...knownSkills, ...log.dives.flatMap((one) => one.skills)]);
 
@@ -186,7 +188,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
         </section>}
         {onReef && <section className="reef">
           <h2><em>{depth ? `${depth} m` : "↓"}</em>{has("animals") ? "Who did you meet?" : "On the reef"}</h2>
-          {has("animals") && <div className="who"><Pick label="Who did you meet?" hint="Search, or type any animal" chosen={animals} all={allAnimals} typed={typed} setTyped={setTyped} onChange={setAnimals} mark={(name) => <Animal name={name} />} /></div>}
+          {has("animals") && <div className="who"><Pick label="Who did you meet?" hint="Search, or type any animal" chosen={animals} all={allAnimals} typed={typed} setTyped={setTyped} onChange={setAnimals} mark={(name) => <Animal name={name} />} /><button type="button" className="unsure" onClick={() => setGuessing(true)}>Not sure which one it was?</button></div>}
           {learning && <Pick label="What did you learn?" hint="Search, or type a skill" chosen={skills} all={allSkills} typed={typedSkill} setTyped={setTypedSkill} onChange={setSkills} />}
           <Seabed />
           {deeper("Back up")}
@@ -220,6 +222,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
       </Dialog>
       {asking === "leave" && <Popup title="Leave without saving?" onClose={() => setAsking("")}><p>What you filled in will be gone.</p><div className="actions"><button type="button" className="plain danger" onClick={close}>Leave</button><button type="button" className="primary" onClick={() => setAsking("")}>Keep writing</button></div></Popup>}
       {asking === "group" && <GroupForm log={log} from={text} name={mates.length ? text.area.split(",")[0] : ""} close={() => { setAsking(""); setMates([]); }} saved={(id) => { setAsking(""); if (mates.length) log.gather(mates, id); setMates([]); setFresh(id); }} />}
+      {guessing && <AiGuess where={[text.place, text.area].filter(Boolean).join(", ")} depth={text.depth} close={() => setGuessing(false)} choose={(name) => { setGuessing(false); setAnimals([...animals.filter((one) => one.toLowerCase() !== name.toLowerCase()), name]); }} />}
     </div>
   );
 }

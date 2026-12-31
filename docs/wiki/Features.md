@@ -130,6 +130,8 @@ A dive opens [screen by screen](Using-the-app.md#look-back), and leaves out the 
 
 Did you dive before you had this app? Fill in how often under **Settings**, **Profile**, and new dives are numbered on from there.
 
+**Trips** can be large, with a picture and the depth of each dive, or **Compact**, with every trip on one line. Tap a line for its dives.
+
 ## Library: everything you collect
 
 The **Library** has five shelves next to each other: Wildlife, Schools, Buddies, Places and Gear. It fills itself from your dives.
@@ -142,6 +144,8 @@ The **Library** has five shelves next to each other: Wildlife, Schools, Buddies,
   <img src="images/wildlife-filter.png" align="top" width="32%" alt="Filter and sort: where it lives, when it is active, the Red List and its group">
   <br><i>By day, by night, and the filters</i>
 </p>
+
+Most animals have their Dutch name on their card too, from Wikidata and the Dutch Wikipedia, and you can search in Dutch, like *zeepaardje*.
 
 There are 73 animals in it, each with its own drawing, from the sea bunny to the whale shark. Together they make one long reef to scroll down: open water, reef and sand.
 
@@ -265,6 +269,8 @@ Under **Look** you choose light, dark, or the same as your phone, and one of six
 
 - **Let AI fill in your dives**: from screenshots or your paper logbook.
 - **New animals**: with their biology, where to look for them, and a drawing. The ones you typed yourself are already filled in.
+- **Which animal was this?** Describe it, or give the AI your photo, and choose from a few with their pictures. It is also under **Who did you meet?** when you log a dive.
+- **Your dive sites**: how deep, how hard, the best season and what lives there. One site at a time also works, on its page in **Places**, under **Edit**.
 - **New courses and modules**: for Training, also the advanced ones.
 
 An AI can be wrong, so you see everything first and tick what is right. The card of such an animal says **Made with AI**, and it doesn't count for badges about rare animals. Not happy with it? On its card you take away what the AI wrote.

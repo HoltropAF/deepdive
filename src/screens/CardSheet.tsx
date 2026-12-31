@@ -1,6 +1,7 @@
 // A school, a buddy, a place or a piece of gear up close: what your dives say about it, and what you want to remember.
 import { useRef, useState, type ReactNode } from "react";
 import { cardId, linkOf, type Card } from "../cards";
+import { AiSites, siteLines } from "../components/AiMore";
 import { AnimalCard } from "../components/AnimalCard";
 import { Animal } from "../components/Bits";
 import { BuddyPicture } from "../components/BuddyPicture";
@@ -34,6 +35,7 @@ export function CardSheet({ log, one, look, scene, place = 0, fresh = false, clo
   const [placing, setPlacing] = useState(false);
   const [photo] = usePhotos(card?.photo ? [card.photo] : []);
   const [every, setEvery] = useState(false);
+  const [asking, setAsking] = useState(false);
   const save = (change: Partial<Card>) => log.saveCard({ kind, name, changed: 0, ...card, ...change });
   const picture = photo ? <FitPhoto src={photo.data} alt={`You and ${name}`} fit={card?.page} /> : scene;
   const other = () => save({ look: nextLook(look ?? 0) });
@@ -77,6 +79,8 @@ export function CardSheet({ log, one, look, scene, place = 0, fresh = false, clo
         {(editing || card?.note) && <h2>{remember}</h2>}
         {!editing && card?.note && <p className="own-note">{card.note}</p>}
         {editing && <textarea key={card?.note} aria-label={remember} defaultValue={card?.note} placeholder={hint} maxLength={1000} onBlur={(event) => event.target.value.trim() !== (card?.note || "") && save({ note: event.target.value })} />}
+        {card?.about && <><h2>About this dive site</h2><dl className="site-about">{siteLines(card.about).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p className="tip">Made with AI, and checked by you. Always follow the dive school there.</p></>}
+        {editing && kind === "place" && <div className="little"><button type="button" onClick={() => setAsking(true)}><Icon name="search" size={17} />{card?.about ? "Ask an AI again" : "Ask an AI about this site"}</button>{card?.about && <button type="button" onClick={() => save({ about: undefined })}>Take it away</button>}</div>}
         {kind !== "gear" && seen.length > 0 && <><h2>{kind === "buddy" ? "Met together" : "Met here"}</h2><div className="met-with">{seen.map((who) => <button type="button" key={who} aria-label={who} onClick={() => setAnimal(who)}><Animal name={who} /></button>)}</div></>}
         {kind === "buddy" && where.length > 1 && <><h2 ref={list}>Where you dived together</h2><div className="rows">{where.map(([where, many]) => <p className="row" key={where}><b>{where}</b><em>{many} {many === 1 ? "dive" : "dives"}</em></p>)}</div></>}
         {dives.length > 0 && <><h2>The dives</h2><div className="rows">{(every ? dives : dives.slice(0, 5)).map((dive) => <button type="button" className="row" key={dive.id} onClick={() => open(dive)}><b>{titleOf(dive)}</b><em>{spellDate(dive.date)} ›</em></button>)}</div>{!every && dives.length > 5 && <button type="button" className="plain wide" onClick={() => setEvery(true)}>All {dives.length} dives</button>}</>}
@@ -85,6 +89,7 @@ export function CardSheet({ log, one, look, scene, place = 0, fresh = false, clo
       {naming !== undefined && <div onClick={(event) => event.stopPropagation()}><Popup title="Change the name" onClose={() => setNaming(undefined)} className="form"><p className="sub">It changes in all {dives.length > 1 ? `${dives.length} dives` : "your dives"}. If the new name is already there, the two become one.</p><input aria-label="Name" value={naming} maxLength={120} onChange={(event) => setNaming(event.target.value)} autoFocus /><div className="actions"><button type="button" className="plain" onClick={() => setNaming(undefined)}>Cancel</button><button type="button" className="primary" disabled={!naming.trim()} onClick={() => { const next = naming.trim(); if (log.rename(kind, name, next)) close(cardId(kind, next)); }}>Save</button></div></Popup></div>}
       {picking && <div onClick={(event) => event.stopPropagation()}><BuddyPicture name={name} dives={dives} places={placesFor(dives)} place={place} look={look} card={card} others={(log.profile.cards || []).flatMap((other) => (other.gone ? [] : other.photo || []))} picture={picture} save={save} move={() => { setPicking(false); setPlacing(true); }} close={() => setPicking(false)} /></div>}
       {placing && photo && <div onClick={(event) => event.stopPropagation()}><PlacePhoto src={photo.data} name={name} page={card?.page} strip={card?.strip} close={() => setPlacing(false)} save={(page, strip) => { save({ page, strip }); setPlacing(false); }} /></div>}
+      {asking && <div onClick={(event) => event.stopPropagation()}><AiSites log={log} only={name} close={() => setAsking(false)} /></div>}
       {animal && <div onClick={(event) => event.stopPropagation()}><AnimalCard name={animal} log={log} close={() => setAnimal("")} open={(dive) => { setAnimal(""); open(dive); }} /></div>}
     </div>
   );

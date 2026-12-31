@@ -4,6 +4,7 @@ import { spellDate, titleOf } from "../dives";
 import type { Sighting } from "../sightings";
 import type { Log } from "../useLog";
 import { everyAnimal } from "../wildlife";
+import { AiGuess } from "./AiMore";
 import { Animal } from "./Bits";
 import { Pick, withTyped } from "./Fields";
 import { Popup } from "./Popup";
@@ -14,6 +15,7 @@ export function SawForm({ log, name, group, from, close }: { log: Log; name?: st
   const [typed, setTyped] = useState("");
   const [trip, setTrip] = useState(from?.group || group || "");
   const [exact, setExact] = useState(false);
+  const [guessing, setGuessing] = useState(false);
   const all = [...new Set([...log.animals.map((one) => one.name), ...everyAnimal()])];
   const chosen = name ? [name] : withTyped(animals, typed, all);
   const has = (list: string[]) => name !== undefined && list.some((one) => one.toLowerCase() === name.toLowerCase());
@@ -24,6 +26,7 @@ export function SawForm({ log, name, group, from, close }: { log: Log; name?: st
     <Popup title={name ? `Where did you see it?` : "Who did you see?"} onClose={close} className="animal-form">
       <div className="form">
         {!name && <Pick label="The animals" hint="Search, or type any animal" chosen={animals} all={all} typed={typed} setTyped={setTyped} onChange={setAnimals} mark={(one) => <Animal name={one} />} />}
+        {!name && <button type="button" className="unsure" onClick={() => setGuessing(true)}>Not sure which one it was?</button>}
         {!group && <fieldset><legend>On which dive?</legend><div className="chips">
           {chip("I don’t remember", !exact && !trip, () => { setExact(false); setTrip(""); })}
           {log.groups.filter((one) => !one.example).map((one) => chip(one.name, !exact && trip === one.id, () => { setExact(false); setTrip(one.id); }))}
@@ -33,6 +36,7 @@ export function SawForm({ log, name, group, from, close }: { log: Log; name?: st
         : <p className="tip">It counts as met. You can link it to a dive later, on its card.</p>}
         <div className="actions">{from ? <button type="button" className="plain danger" onClick={() => { log.unsee(from); close(); }}>Remove</button> : <button type="button" className="plain" onClick={close}>Cancel</button>}{!exact && <button type="button" className="primary" disabled={!chosen.length} onClick={() => save()}>Save</button>}</div>
       </div>
+      {guessing && <AiGuess where={log.groups.find((one) => one.id === trip)?.area} close={() => setGuessing(false)} choose={(one) => { setGuessing(false); setAnimals([...animals.filter((other) => other !== one), one]); }} />}
     </Popup>
   );
 }

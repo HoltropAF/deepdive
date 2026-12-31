@@ -1,10 +1,13 @@
 import { afterEach, expect, test } from "vitest";
-import { animalPrompt, coursePrompt, readAnimals, readCourses } from "./aiMore";
+import { animalPrompt, coursePrompt, guessPrompt, readAnimals, readCourses, readGuesses, readSites, sitePrompt } from "./aiMore";
+import { cleanCard } from "./cards";
+import { fits } from "./components/Fields";
+import { dutchOf } from "./dutch";
 import { aboutOf, factsOf } from "./facts";
 import { change, cleanKind, setKinds } from "./kinds";
 import { cleanSvg, svgUrl } from "./svg";
 import { extrasNow, modulesNow, setExtras } from "./training";
-import { everyAnimal, pictureOf } from "./wildlife";
+import { everyAnimal, knownAnimals, pictureOf } from "./wildlife";
 
 const fish = '<svg viewBox="0 0 240 240" width="9"><defs><linearGradient id="b"><stop offset="0" stop-color="#6d7f4a"/></linearGradient></defs><path d="M1 1Z" fill="url(#b)"/><circle cx="1" cy="1" r="2"/></svg>';
 const answer = (list: unknown) => `Here you are:\n\`\`\`json\n${JSON.stringify(list)}\n\`\`\`\nCheck the size.`;
@@ -48,4 +51,22 @@ test("an answer with nothing in it says so", () => {
   expect(() => readCourses(answer({ courses: [] }))).toThrow("no list");
   expect(animalPrompt(["Sea snake"])).toContain("Sea snake");
   expect(coursePrompt("PADI")).toContain("I dive with PADI");
+});
+test("a guess becomes the name the app has for that kind", () => {
+  const found = readGuesses(answer({ matches: [{ name: "Titan triggerfish", latin: "Balistoides viridescens", why: "Big", check: "Moustache" }, { name: "triggerfish" }, { name: "sea krait", latin: "Laticauda colubrina" }] }));
+  expect(found.map((one) => one.name)).toEqual(["Triggerfish", "Sea krait"]);
+  expect(guessPrompt("yellow", "Bali", "12")).toMatch(/yellow[\s\S]*Bali[\s\S]*12 m/);
+});
+test("dive sites only take what you asked about", () => {
+  const { sites, other } = readSites(answer({ sites: [{ name: "white rock", depth: "5 to 22 m", season: "", nonsense: "x" }, { name: "Elsewhere", depth: "9 m" }, { name: "Twins" }] }), ["White Rock", "Twins"]);
+  expect(sites).toEqual([{ name: "White Rock", about: { depth: "5 to 22 m" } }]);
+  expect(other).toEqual(["Elsewhere"]);
+  expect(cleanCard({ kind: "place", name: "White Rock", about: sites[0].about })).toMatchObject({ about: { depth: "5 to 22 m" } });
+  expect(cleanCard({ kind: "buddy", name: "Sam", about: sites[0].about })).not.toHaveProperty("about");
+  expect(sitePrompt(["Twins, Thailand"])).toContain("Twins, Thailand");
+});
+test("Dutch names find an animal, and only for animals the app knows", () => {
+  expect(["schildpad", "zeepaard", "walvishaai", "inktvis", "naaktslak"].map((word) => knownAnimals.filter((name) => fits(name, word)).length)).toEqual([7, 2, 1, 4, 5]);
+  expect([dutchOf("Whale shark"), dutchOf("Seahorse")]).toEqual(["Walvishaai", undefined]);
+  expect(knownAnimals.filter((name) => dutchOf(name) && dutchOf(name)!.toLowerCase() === factsOf(name)!.latin.toLowerCase())).toEqual([]);
 });

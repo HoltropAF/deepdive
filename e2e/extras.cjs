@@ -116,6 +116,29 @@ module.exports = async function extras(browser, address, ok, errors) {
   const made = p.locator(".animal-card");
   ok("a new animal has its card, marked as made with AI", (await made.innerText()).includes("Made with AI") && (await made.innerText()).includes("Balistapus undulatus") && (await made.locator(".figure-plate img").getAttribute("src")).startsWith("data:image/svg"));
   await p.keyboard.press("Escape");
+  // Not sure which animal? You choose from what the AI thinks, and it is on your dive.
+  const paste = async (value) => { await p.getByLabel("The answer of the AI").fill(JSON.stringify(value)); await p.getByText("See what is in it").click(); };
+  await nav("Logs");
+  await p.getByLabel("Log a dive").click();
+  await p.getByText("Not sure which one it was?").click();
+  await paste({ matches: [{ name: "Giant moray", latin: "Gymnothorax javanicus", why: "Long, in a hole", check: "Black spots" }, { name: "Garden eel" }] });
+  ok("a few to choose from, with their picture", (await p.locator(".guesses li").count()) === 2 && (await p.locator(".guesses img").count()) === 2);
+  await p.locator(".guesses button").first().click();
+  ok("and the one you tap is on your dive", await p.getByLabel("Remove Moray eel").isVisible());
+  await p.locator(".form-bar .close").click();
+  await p.getByText("Leave", { exact: true }).click();
+
+  // Trips on one line each.
+  await p.getByRole("tab", { name: "Trips", exact: true }).click();
+  const high = () => p.locator(".dive-list").first().evaluate((list) => list.offsetHeight);
+  const large = await high();
+  await p.getByText("Compact", { exact: true }).click();
+  ok("compact takes much less room", (await high()) < large * 0.75 && (await p.locator(".log-line").evaluateAll((all) => all.every((one) => one.offsetHeight <= 54))));
+  await p.reload();
+  await nav("Logs");
+  ok("and stays that way", (await p.locator(".log-line").count()) > 0);
+  await p.getByText("Large", { exact: true }).click();
+
   // Another browser, with the backup.
   const fresh = await (await browser.newContext({ viewport: { width: 384, height: 832 } })).newPage();
   await fresh.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });

@@ -1,6 +1,7 @@
 // The parts of the forms: choosing with one tap, a number with a step, and a list you pick from or add to.
 import { type ReactNode } from "react";
 import { suits, names, optionsOf, type Drawn } from "../screens/words";
+import { dutchOf, dutchWords } from "../dutch";
 import { factsOf } from "../facts";
 import { alsoCalled, realName } from "../kinds";
 import { Icon } from "./Icon";
@@ -23,7 +24,7 @@ export const has = (list: string[], name: string) => list.some((one) => same(one
 
 // An animal is also found by its other names: "whitetip", "Amphiprion", or what you called it before.
 const folk: Record<string, string> = { "Loggerhead turtle": "sea turtle", "Hawksbill turtle": "sea turtle", "Green turtle": "sea turtle", "Leatherback turtle": "sea turtle", "Olive ridley turtle": "sea turtle", "Kemp's ridley turtle": "sea turtle", "Flatback turtle": "sea turtle", "Clownfish": "nemo anemonefish", "Blue tang": "dory", "Bumphead parrotfish": "humphead" };
-const callings = (name: string) => { const facts = factsOf(name); return [name, facts?.kind, facts?.latin, folk[name], ...alsoCalled(name)].filter(Boolean).join(" ").toLowerCase(); };
+const callings = (name: string) => { const facts = factsOf(name); return [name, facts?.kind, facts?.latin, folk[name], dutchOf(name), ...dutchWords(name), ...alsoCalled(name)].filter(Boolean).join(" ").toLowerCase(); };
 export const fits = (name: string, wanted: string) => callings(name).includes(wanted.trim().toLowerCase());
 const find = (all: string[], wanted: string) => all.find((name) => same(name, wanted)) || realName(wanted);
 
