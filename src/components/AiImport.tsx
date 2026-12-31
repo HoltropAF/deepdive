@@ -19,7 +19,7 @@ export function AiImport({ log, close }: { log: Log; close: () => void }) {
         {found.problems.length > 0 && <p role="alert">{found.problems.join(". ")}.</p>}
         <div className="actions"><button type="button" className="plain" onClick={() => setFound(undefined)}>Back</button>{many ? <button type="button" className="primary" onClick={() => { if (log.addAll(found.dives, found.groups)) close(); }}>Add {many === 1 ? "this dive" : `all ${many}`}</button> : <button type="button" className="primary" onClick={close}>Close</button>}</div>
       </> : <>
-        <AiSteps prompt={prompt} give="Give them to an AI, with your screenshots or photos of your logbook" read={(answer) => setFound(readAnswer(answer, log.dives, log.groups, newId))} />
+        <AiSteps prompt={prompt} give="Give it to an AI, with your screenshots or photos of your logbook" read={(answer) => setFound(readAnswer(answer, log.dives, log.groups, newId))} />
       </>}
     </Popup>
   );

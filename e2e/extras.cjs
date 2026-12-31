@@ -50,7 +50,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   await p.getByRole("tab", { name: "Data" }).click();
   await p.locator(".part summary", { hasText: "Add with AI" }).click();
   await p.getByText("Let AI fill in your dives").click();
-  await p.getByLabel("The answer of the AI").fill('Done:\n```json\n{"dives":[{"date":"2025-08-14","place":"House reef","group":"Bali","depth":"14 m","animals":["Manta ray"]},{"place":"x"}]}\n```');
+  if (await p.getByText("or put it in yourself").count()) await p.getByText("or put it in yourself").click(); await p.getByLabel("The answer of the AI").fill('Done:\n```json\n{"dives":[{"date":"2025-08-14","place":"House reef","group":"Bali","depth":"14 m","animals":["Manta ray"]},{"place":"x"}]}\n```');
   await p.getByText("See what is in it").click();
   ok("an answer of an AI is shown first", await p.getByText("Dive 2 has no date").isVisible());
   await p.getByRole("button", { name: "Add this dive" }).click();
@@ -100,7 +100,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   const answers = {"animals": {"animals": [{"name": "Orange-lined triggerfish", "latin": "Balistapus undulatus", "sort": "Fish", "group": "Triggerfish", "zone": "reef", "where": "Indian and Pacific Ocean, Red Sea", "size": "up to 30 cm", "depth": "1 to 50 m", "state": "LC", "fact": "It guards its nest, and chases divers who swim over it.", "eats": "Sea urchins, coral and crabs", "spot": "Look over rubble and sand next to the reef.", "when": "By day", "like": "Yellowmargin triggerfish: no dark line over the mouth", "phylum": "Chordata", "class": "Actinopterygii", "order": "Tetraodontiformes", "family": "Balistidae", "svg": "<svg viewBox=\"0 0 240 240\"><defs><linearGradient id=\"b\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6d7f4a\"/><stop offset=\".55\" stop-color=\"#b79a55\"/><stop offset=\"1\" stop-color=\"#e2c98d\"/></linearGradient></defs><path d=\"M52 122Q20 92 14 84 26 122 14 160 28 150 52 126Z\" fill=\"#8a7a3f\"/><path d=\"M92 74Q120 40 158 52L150 82Z\" fill=\"#6b6b3a\"/><path d=\"M96 168Q124 206 160 190L150 160Z\" fill=\"#a98b45\"/><path d=\"M46 122Q80 66 146 72 204 82 226 128 200 168 146 172 84 178 46 122Z\" fill=\"url(#b)\"/><path d=\"M178 92Q196 104 204 120\" fill=\"none\" stroke=\"#3b3a22\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M206 132Q216 134 224 130\" fill=\"none\" stroke=\"#4a3a22\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M146 128Q124 116 112 128 124 142 146 134Z\" fill=\"#8f7a3e\"/><circle cx=\"182\" cy=\"104\" r=\"8\" fill=\"#f4ead0\"/><circle cx=\"184\" cy=\"104\" r=\"4.500\" fill=\"#1b1b16\"/></svg>"}, {"name": "Clownfish", "latin": "x"}, {"name": "Banded sea krait", "latin": "Laticauda colubrina", "sort": "Reptile", "zone": "reef", "size": "up to 1.5 m", "depth": "0 to 30 m", "svg": "<svg viewBox='0 0 9 9'><script>alert(1)</script><path d='M0 0'/></svg>"}]}, "courses": {"courses": [{"name": "Tec 40", "agency": "padi", "kind": "course", "about": "The first step into technical diving", "to": 40}, {"name": "Reef survey", "agency": "PADI", "kind": "module", "about": "Counting fish for science"}, {"name": "Wreck", "agency": "padi", "kind": "module"}]}};
   await nav("Settings");
   await p.getByRole("tab", { name: "Data" }).click();
-  const askAi = async (name, answer) => { if (!await p.getByText(name, { exact: true }).isVisible()) await p.locator(".part summary", { hasText: "Add with AI" }).click(); await p.getByText(name, { exact: true }).click(); await p.getByLabel("The answer of the AI").fill(`Sure!\n\`\`\`json\n${JSON.stringify(answer)}\n\`\`\``); await p.getByText("See what is in it").click(); };
+  const askAi = async (name, answer) => { if (!await p.getByText(name, { exact: true }).isVisible()) await p.locator(".part summary", { hasText: "Add with AI" }).click(); await p.getByText(name, { exact: true }).click(); if (await p.getByText("or put it in yourself").count()) await p.getByText("or put it in yourself").click(); await p.getByLabel("The answer of the AI").fill(`Sure!\n\`\`\`json\n${JSON.stringify(answer)}\n\`\`\``); await p.getByText("See what is in it").click(); };
   await askAi("New animals", answers.animals);
   ok("you see new animals before they are added", (await p.locator(".ai-more .found li").count()) === 2 && (await p.locator(".ai-more .found img").count()) === 1 && (await p.locator(".ai-more").innerText()).includes("Already in the app: Clownfish"));
   await p.getByLabel("Add Banded sea krait").uncheck();
@@ -117,7 +117,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   ok("a new animal has its card, marked as made with AI", (await made.innerText()).includes("Made with AI") && (await made.innerText()).includes("Balistapus undulatus") && (await made.locator(".figure-plate img").getAttribute("src")).startsWith("data:image/svg"));
   await p.keyboard.press("Escape");
   // Not sure which animal? You choose from what the AI thinks, and it is on your dive.
-  const paste = async (value) => { await p.getByLabel("The answer of the AI").fill(JSON.stringify(value)); await p.getByText("See what is in it").click(); };
+  const paste = async (value) => { if (await p.getByText("or put it in yourself").count()) await p.getByText("or put it in yourself").click(); await p.getByLabel("The answer of the AI").fill(JSON.stringify(value)); await p.getByText("See what is in it").click(); };
   await nav("Logs");
   await p.getByLabel("Log a dive").click();
   await p.getByText("Not sure which one it was?").click();
@@ -127,6 +127,27 @@ module.exports = async function extras(browser, address, ok, errors) {
   ok("and the one you tap is on your dive", await p.getByLabel("Remove Moray eel").isVisible());
   await p.locator(".form-bar .close").click();
   await p.getByText("Leave", { exact: true }).click();
+
+  // Copy and paste are one tap each.
+  await c.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(address).origin });
+  await nav("Library");
+  await p.getByRole("tab", { name: "Wildlife", exact: true }).click();
+  await p.getByRole("tab", { name: /^Met/ }).click();
+  await p.getByPlaceholder("Find an animal").fill("");
+  await p.getByLabel("Who else? Add an animal you saw").click();
+  await p.getByText("Not sure which one it was?").click();
+  await p.getByLabel("What did it look like?").fill("yellow with spots");
+  await p.getByText("Copy the text").click();
+  await p.getByText("Copied").waitFor();
+  ok("the instructions hold what you described", (await p.evaluate(() => navigator.clipboard.readText())).includes("yellow with spots"));
+  await p.getByText("Paste its answer").click();
+  ok("pasting too early says so", await p.getByText("That is still the text for the AI").waitFor().then(() => true));
+  await p.evaluate(() => navigator.clipboard.writeText('{"matches":[{"name":"Pufferfish"}]}'));
+  await p.getByText("Paste its answer").click();
+  ok("one tap reads the answer", await p.locator(".guesses").getByText("Pufferfish").waitFor().then(() => true));
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Escape");
+  await nav("Logs");
 
   // Trips on one line each.
   await p.getByRole("tab", { name: "Trips", exact: true }).click();

@@ -117,15 +117,15 @@ Next to Wildlife are your dive schools, buddies, places and gear. More about tho
 ## Bring in an old logbook
 
 <p align="center">
-  <img src="images/ai.png" align="top" width="32%" alt="Let AI fill in your dives: 1 copy the instructions, 2 give them to an AI with your screenshots, 3 paste the answer">
+  <img src="images/ai.png" align="top" width="32%" alt="Let AI fill in your dives: 1 copy the text, 2 give it to an AI with your screenshots, 3 paste the answer">
   <br><i>Letting an AI write out your dives</i>
 </p>
 
 Did you keep your dives in another app, or on paper? An AI can do the typing. You need one that can look at pictures, such as ChatGPT, Claude or Gemini.
 
-1. In **Settings**, **Data**, **Add with AI**, tap **Let AI fill in your dives** and copy the instructions **(1)**.
-2. Paste them in your AI, together with screenshots of the other app or photos of the pages **(2)**.
-3. Copy its whole answer and paste it back **(3)**. You see which dives it found before anything is added.
+1. In **Settings**, **Data**, **Add with AI**, tap **Let AI fill in your dives** and then **Copy the text** **(1)**.
+2. Paste it in your AI, together with screenshots of the other app or photos of the pages **(2)**.
+3. Copy its whole answer and tap **Paste its answer** **(3)**. You see which dives it found before anything is added.
 
 Dives you already have are skipped, and right after adding there is an **Undo**. Do check the dates and depths: an AI can misread handwriting. deepdive itself sends nothing, but what you give to an AI is read by that AI.
 

@@ -35,7 +35,7 @@ export function AiAnimals({ log, close }: { log: Log; close: () => void }) {
         <div className="actions"><button type="button" className="plain" onClick={() => setFound(undefined)}>Back</button>{found.animals.length ? <button type="button" className="primary" disabled={!chosen.length} onClick={() => { if (log.addKinds(chosen.map((one) => one.kind))) close(); }}>Add {chosen.length}</button> : <button type="button" className="primary" onClick={close}>Close</button>}</div>
       </> : <>
         <label className="ask">Which animals?<input value={wanted} maxLength={400} placeholder="Titan triggerfish, sea snake" onChange={(event) => setWanted(event.target.value)} /></label>
-        <AiSteps prompt={animalPrompt(list)} give="Give them to an AI" read={(answer) => setFound(readAnimals(answer))} />
+        <AiSteps prompt={animalPrompt(list)} give="Give it to an AI" read={(answer) => setFound(readAnimals(answer))} />
       </>}
     </Popup>
   );
@@ -58,7 +58,7 @@ export function AiCourses({ log, close }: { log: Log; close: () => void }) {
         <ul className="found">{found.extras.map((one) => { const id = idOf(one); return <li key={id}><label><Tick on={!off.includes(id)} name={one.name} turn={() => setOff(off.includes(id) ? off.filter((other) => other !== id) : [...off, id])} /><span><b>{one.name}</b><small>{[one.agency && names[one.agency], one.course ? "course" : "module", one.about].filter(Boolean).join(" · ")}</small></span></label></li>; })}</ul>
         {found.there.length > 0 && <p>You already have {found.there.join(", ")}.</p>}
         <div className="actions"><button type="button" className="plain" onClick={() => setFound(undefined)}>Back</button>{found.extras.length ? <button type="button" className="primary" disabled={!chosen.length} onClick={add}>Add {chosen.length}</button> : <button type="button" className="primary" onClick={close}>Close</button>}</div>
-      </> : <AiSteps prompt={coursePrompt(agenciesNow().map((one) => names[one]).join(" and "))} give="Give them to an AI" read={(answer) => setFound(readCourses(answer))} />}
+      </> : <AiSteps prompt={coursePrompt(agenciesNow().map((one) => names[one]).join(" and "))} give="Give it to an AI" read={(answer) => setFound(readCourses(answer))} />}
     </Popup>
   );
 }
@@ -78,7 +78,7 @@ export function AiGuess({ where = "", depth = "", choose, close }: { where?: str
       </> : <>
         <label className="ask">What did it look like?<textarea value={told} maxLength={600} placeholder="Long like an eel, yellow with black spots, in a hole in the reef" onChange={(event) => setTold(event.target.value)} /></label>
         <div className="two"><label className="ask">Where<input value={place} maxLength={80} placeholder="Bali" onChange={(event) => setPlace(event.target.value)} /></label><label className="ask">How deep, m<input inputMode="decimal" value={deep} maxLength={6} onChange={(event) => setDeep(event.target.value)} /></label></div>
-        <AiSteps prompt={guessPrompt(told, place, deep)} give="Give them to an AI, with your photo if you have one" read={(answer) => setFound(readGuesses(answer))} />
+        <AiSteps prompt={guessPrompt(told, place, deep)} give="Give it to an AI, with your photo if you have one" read={(answer) => setFound(readGuesses(answer))} />
       </>}
     </Popup>
   );
@@ -103,7 +103,7 @@ export function AiSites({ log, only, close }: { log: Log; only?: string; close: 
         <div className="actions"><button type="button" className="plain" onClick={() => setFound(undefined)}>Back</button>{found.sites.length ? <button type="button" className="primary" disabled={!chosen.length} onClick={add}>Add {chosen.length}</button> : <button type="button" className="primary" onClick={close}>Close</button>}</div>
       </> : wanted.length ? <>
         {!only && <p>{wanted.join(", ")}</p>}
-        <AiSteps prompt={sitePrompt(wanted.map((name) => [name, areas.get(name)].filter(Boolean).join(", ")))} give="Give them to an AI" read={(answer) => setFound(readSites(answer, wanted))} />
+        <AiSteps prompt={sitePrompt(wanted.map((name) => [name, areas.get(name)].filter(Boolean).join(", ")))} give="Give it to an AI" read={(answer) => setFound(readSites(answer, wanted))} />
       </> : <><p>All your dive sites have their text. Fill in a new one when you log a dive.</p><button type="button" className="primary" onClick={close}>Close</button></>}
     </Popup>
   );

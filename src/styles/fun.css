@@ -8,7 +8,7 @@
 .share-preview{display:grid;place-items:center;height:min(50dvh,430px)}.share-preview img{max-width:100%;max-height:min(50dvh,430px);border-radius:14px;box-shadow:0 6px 22px -8px #02141a}.share-card .tip{margin:0;text-align:center}
 .with-scene .close.share{right:66px}
 /* Letting an AI write out your dives */
-.ai-card textarea{width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);resize:vertical}.steps{display:grid;gap:12px;margin:0;padding-left:20px}.steps small{display:block}.steps .plain{display:block;margin-top:6px;min-height:42px}.ai-card [role=alert]{color:var(--danger);font-weight:600}.found{margin:0;padding:0;max-height:38dvh;overflow:auto;list-style:none}.ai-card .primary:disabled,.share-card :disabled{opacity:.5}
+.ai-card textarea{width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);resize:vertical}.ai-card [role=alert]{color:var(--danger);font-weight:600}.found{margin:0;padding:0;max-height:38dvh;overflow:auto;list-style:none}.ai-card .primary:disabled,.share-card :disabled{opacity:.5}
 /* Home, on the same day as an earlier dive */
 .memory-title em{justify-self:start;margin-bottom:3px;padding:3px 11px;border-radius:99px;background:#fff0ea;color:#7c2f24;font:700 .8rem/1.4 Inter,"Segoe UI",Roboto,system-ui,sans-serif;text-shadow:none}
 .setting .day{display:flex;gap:6px}.setting .day select{min-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
