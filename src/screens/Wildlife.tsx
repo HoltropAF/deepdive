@@ -14,6 +14,7 @@ import { FamilyCard } from "../components/FamilyCard";
 import { Reef, type Zone } from "../scenes/Reef";
 import { seasonNow } from "../seasons";
 import { moves } from "../settings";
+import { momentNow } from "../prefs";
 import { read, write } from "../storage";
 import { startled } from "../tricks";
 import { everyAnimal } from "../wildlife";
@@ -40,7 +41,7 @@ export function Wildlife({ log, open, tabs, swipe }: { log: Log; open: (dive: Di
   const [query, setQuery] = useState("");
   const [wanted, setWanted] = useState<Wanted>({});
   const [sort, setSort] = useState(() => read<Order>("dd-wild-sort", "often"));
-  const [moment, setMoment] = useState(() => read<"day" | "night">("dd-moment", "day"));
+  const [moment, setMoment] = useState(() => momentNow(read<"day" | "night">("dd-moment", "day")));
   const seen = new Set(log.animals.map((one) => one.name.toLowerCase()));
   const last = (one: (typeof log.animals)[number]) => one.dives.reduce((date, dive) => (dive.date > date ? dive.date : date), "");
   const lined = sort === "often" ? log.animals : [...log.animals].sort((a, b) => (sort === "new" ? last(b).localeCompare(last(a)) : 0) || a.name.localeCompare(b.name));

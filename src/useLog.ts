@@ -1,4 +1,5 @@
 // The one place where the log is read and changed.
+import { pref } from "./prefs";
 import { rememberFound } from "./atlas";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { earned, levelOf, markOf } from "./badges";
@@ -130,7 +131,7 @@ export function useLog() {
     const level = levelOf(pointsOf(latest.current));
     const newcomers = firstTimes(before, seenBefore);
     const up = level.at > levelBefore;
-    const celebrate = moves() && Boolean(newcomers.length || fresh.length || up);
+    const celebrate = moves() && pref("party") && Boolean(newcomers.length || fresh.length || up);
     // One you hoped for: that makes it a little more special, and it can go from the list.
     const hopes = latestProfile.current.hopes || [], hoped = newcomers.filter((name) => hopes.includes(name));
     if (hoped.length) setProfile({ ...latestProfile.current, hopes: hopes.filter((name) => !hoped.includes(name)) });

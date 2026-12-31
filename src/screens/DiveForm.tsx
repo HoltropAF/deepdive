@@ -1,5 +1,6 @@
 // Logging a dive is a dive itself: every depth is a screen of its own, from the dive shop and the surface down to the reef, and back up past the safety stop.
 // What you fill in changes the weather, the waves and the water around it.
+import { pref } from "../prefs";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AiGuess } from "../components/AiMore";
 import { Animal } from "../components/Bits";
@@ -44,7 +45,8 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
   const [animals, setAnimals] = useState<string[]>(dive?.animals || []);
   const [module, setModule] = useState(dive?.module || "");
   const [skills, setSkills] = useState<string[]>(dive?.skills || []);
-  const [stop, setStop] = useState(dive?.stop || false);
+  const [stopBefore] = useState(() => (dive ? Boolean(dive.stop) : pref("stop")));
+  const [stop, setStop] = useState(stopBefore);
   // One empty line to start with: nobody has to fill it in.
   const [halts, setHalts] = useState(() => (dive?.stops?.length ? dive.stops : [{} as Halt]).map((one) => ({ depth: String(one.depth ?? ""), minutes: String(one.minutes ?? "") })));
   const [haltsBefore] = useState(() => JSON.stringify(halts));
@@ -73,7 +75,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
   const join = (id: string) => setText((now) => fill({ ...strip(now, groupOf(now.group)), group: id }, groupOf(id)));
   // A group you just made is only known once the log has it.
   useEffect(() => { if (fresh) { join(fresh); setFresh(""); } });
-  const changed = JSON.stringify([text, animals, skills, stop, night, module]) !== JSON.stringify([start, dive?.animals || [], dive?.skills || [], dive?.stop || false, dive?.night || false, dive?.module || ""]) || JSON.stringify(halts) !== haltsBefore || Boolean(picked || typed.trim() || typedSkill.trim());
+  const changed = JSON.stringify([text, animals, skills, stop, night, module]) !== JSON.stringify([start, dive?.animals || [], dive?.skills || [], stopBefore, dive?.night || false, dive?.module || ""]) || JSON.stringify(halts) !== haltsBefore || Boolean(picked || typed.trim() || typedSkill.trim());
   const leave = () => (changed ? setAsking("leave") : close());
   // A field you turned off still shows when this dive has something in it.
   const has = (field: Field) => log.shown.includes(field) || (field === "air" ? dive?.airIn !== undefined || dive?.airOut !== undefined : field === "gear" ? Boolean(dive && gearOf(dive)) : field === "animals" ? Boolean(dive?.animals.length) : Boolean(dive?.[field]));

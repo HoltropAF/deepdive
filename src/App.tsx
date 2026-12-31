@@ -8,6 +8,7 @@ import { UpdateBar } from "./components/UpdateBar";
 import { Visitor } from "./components/Visitor";
 import { listenForBack, pushScreen } from "./components/layers";
 import { DiveForm } from "./screens/DiveForm";
+import { pref } from "./prefs";
 import { read } from "./storage";
 import { BeforeYouGo } from "./screens/BeforeYouGo";
 import { DiveSheet } from "./screens/DiveSheet";
@@ -33,7 +34,7 @@ export function App() {
   const update = useUpdate();
   const log = useLog();
   const sync = useSync(log);
-  const [tab, setTab] = useState<Tab>("home");
+  const [tab, setTab] = useState<Tab>(() => pref("start"));
   const [openId, setOpenId] = useState("");
   const [form, setForm] = useState<{ dive?: Dive; group?: string } | null>(null);
   const [groupId, setGroupId] = useState("");

@@ -10,6 +10,7 @@ import { PLATE, plateOf, pointers } from "../plates";
 import { activeOf, spotOf } from "../spots";
 import type { Sighting } from "../sightings";
 import type { Log } from "../useLog";
+import { pref } from "../prefs";
 import { moves } from "../settings";
 import { trickOf } from "../tricks";
 import { drawnAs, isKnown, isLight, pictureOf } from "../wildlife";
@@ -59,7 +60,7 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
           <small>{[familyOf(name) !== name && familyOf(name), family].filter(Boolean).join(" · ") || facts?.sort}</small>
           <h2>{name}</h2>
           {facts && <p>{facts.kind !== name && `${facts.kind}, `}{isSpecies(facts) ? <i>{facts.latin}</i> : facts.latin}{plate?.author && <small> {plate.author}</small>}</p>}
-          {dutchOf(name) && <p className="in-dutch"><small>In Dutch</small> {dutchOf(name)}</p>}
+          {pref("dutch") && dutchOf(name) && <p className="in-dutch"><small>In Dutch</small> {dutchOf(name)}</p>}
           <div className="figure-plate" style={{ aspectRatio: `${PLATE.wide} / ${PLATE.high}` }}>
             {pictureOf(name) ? <span className="actor" key={played} data-trick={played ? trickOf(name) : undefined} onClick={() => moves() && setPlayed(played + 1)}><img src={pictureOf(name)} alt="" /></span> : <i className="letter">{name[0]?.toUpperCase()}</i>}
             <svg viewBox={`0 0 ${PLATE.wide} ${PLATE.high}`} aria-hidden="true">{spots.map(({ x, y, toX, toY }, index) => <g key={index}><path d={`M${toX} ${toY}L${x} ${y}`} /><circle cx={toX} cy={toY} r="2.600" /><circle cx={x} cy={y} r="11.500" className="number" /><text x={x} y={y + 4.300}>{index + 1}</text></g>)}</svg>

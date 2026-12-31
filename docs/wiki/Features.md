@@ -57,7 +57,7 @@ These are all the things you can write down:
 
 After a deep dive you can have more than one stop. Tap **Another stop** and give each its depth and minutes. The line of your dive then shows a step for every stop, on the home screen, in your logbook and in the picture you share.
 
-It doesn't ask everything at first. In **Settings**, **Logs** you choose what the form asks. Turning something off never deletes what you wrote before.
+It doesn't ask everything at first. In **Settings**, **Logs** you choose what the form asks. Turning something off never deletes what you wrote before. Always do a safety stop? Choose there that a new dive starts with it switched on.
 
 **Photos.** At most three per dive. They are made smaller, so they fit on your phone.
 
@@ -261,7 +261,7 @@ None of them asks you to go deeper or stay longer. That's on purpose.
   <br><i>Three of the six colours, in light</i>
 </p>
 
-Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. With **Light in the water** you choose what the water behind the pages goes by: every page its own, a little deeper with every tab, or the time of day. Does all the movement bother you? Switch **Movement** off, and everything is calm. deepdive also listens to the setting of your phone.
+Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. With **Light in the water** you choose what the water behind the pages goes by: every page its own, a little deeper with every tab, or the time of day. Does all the movement bother you? Switch **Movement** off, and everything is calm. With **Celebrations** off, a new animal, badge or level is told in one line. You also choose there which page the app opens on, whether **Wildlife** starts by day, at night or by the clock, and whether the cards show Dutch names. deepdive also listens to the setting of your phone.
 
 **Profile** holds your name, your diver number, your birthday and the dives you made before. Your highest certificate comes from **Training**. **Data** has three parts to open: **Backup**, **Add with AI** and **This device**. **General** has a search bar for all settings. **What's new**, at the top, tells what changed. When a new version is ready, a small bar asks whether you want it now or later. The app never updates by itself.
 
