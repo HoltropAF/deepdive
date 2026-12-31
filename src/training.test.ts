@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { cleanDive, cleanGroup, type Dive, type Group } from "./dives";
-import { agencyOf, aheadOf, courseOf, freshness, gapBefore, isDone, mayGo, modulesNow, modulesOf, monthsLater, refresherNow, refreshersOf, setAgency, stopsOf, trainedOn } from "./training";
+import { agenciesNow, agencyOf, aheadOf, courseOf, freshness, gapBefore, isDone, mayGo, modulesNow, modulesOf, monthsLater, refresherNow, refreshersOf, setAgency, stopsOf, trainedOn } from "./training";
 import { cleanProfile } from "./settings";
 
 const dive = (id: string, date: string, more = {}) => cleanDive({ id, date, made: 1, ...more }) as Dive;
@@ -75,6 +75,7 @@ test("numbers are kept, and only when there are any", () => {
   expect(group("A", { number: " 1234A5678 " }).number).toBe("1234A5678");
   expect(cleanProfile({ numbers: { padi: "99", ssi: "", other: "x" } }).numbers).toEqual({ padi: "99" });
   expect(cleanProfile({ numbers: {} })).not.toHaveProperty("numbers");
+  expect([cleanProfile({ agency: "both" }).agency, cleanProfile({ agency: "ssi" }).agency, cleanProfile({ agency: "x" }).agency]).toEqual(["both", "ssi", undefined]);
 });
 test("counts how long ago it was, and what that means", () => {
   const said = (last: string, day: string) => { const { count, unit, level } = freshness(last, day); return [count, unit, level]; };
@@ -85,4 +86,14 @@ test("counts how long ago it was, and what that means", () => {
   expect(said("2023-08-12", "2026-12-30")).toEqual([3, "years", "long"]);
   expect(monthsLater("2026-08-31", 6)).toBe("2027-02-28");
   expect(monthsLater("2025-11-02", 6)).toBe("2026-05-02");
+});
+test("with both, you choose from the modules of both, each once", () => {
+  setAgency("both");
+  expect(agenciesNow()).toEqual(["padi", "ssi"]);
+  const all = modulesNow();
+  expect(all.filter((name) => /^deep/i.test(name))).toHaveLength(1);
+  expect(all).toContain("Marine Ecology");
+  expect(modulesNow("padi")).not.toContain("Marine Ecology");
+  setAgency();
+  expect(agenciesNow()).toEqual(["padi"]);
 });

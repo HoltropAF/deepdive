@@ -55,7 +55,7 @@ const Line = ({ dive, most, found, group }: { dive: Dive; most: number; found: F
 const pages = [["dive", "Dive"], ["found", "Found"], ["medal", "Badges"]] as const;
 // Your logbook lies on the table and opens when you get there. The tabs on its side turn the page, and so does a swipe.
 // With lines it also has a first page with everything about the dive, for who opens a dive straight into the logbook.
-export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive; edit: () => void; show: (animal: string) => void; lines?: ReturnType<typeof linesOf> }) {
+export function LogPage({ log, dive, show, lines }: { log: Log; dive: Dive; show: (animal: string) => void; lines?: ReturnType<typeof linesOf> }) {
   const tabs = lines ? pages : pages.slice(1), last = tabs.length - 1, wait = lines ? 250 : 650;
   const { group, place, patches, next } = pageOf(log, dive);
   // The page you are on, and the one that is still turning.
@@ -80,7 +80,6 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
   const here = whereOn(log.dives, dive);
   const stamp = group ? <Stamp group={group} dives={mates} /> : place && <PlaceStamp {...place} />;
   const title = <p>{number && <b>Dive {number}</b>}<span>{titleOf(dive)}</span><small>{spellDate(dive.date)}{dive.example && " · example"}</small></p>;
-  const room = !dive.note && <button type="button" className="page-room" onClick={edit}>Room for your story. Tap to write…</button>;
   const big = (value: number | undefined, unit: string, name: string) => value !== undefined && <p><b>{value}</b> {unit}<small>{name}</small></p>;
   const leaf = (index: number) => { const shown = tabs[index][1]; return (
       <>
@@ -89,7 +88,6 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
           {stamp}
           <div className="page-numbers">{big(dive.depth, "m", "deepest")}{big(dive.minutes, "min", "under water")}{dive.feel && <Face feel={dive.feel} size={54} quiet />}</div>
           {dive.note && <p className="page-story">{dive.note}</p>}
-          {room}
           <PhotoStrip names={dive.photos} />
           {tells(lines.start) && <Told lines={lines.start} />}
           {tells([...lines.weather, ...lines.water]) && <><h4>Above and below</h4><Told lines={[...lines.weather, ...lines.water]} /></>}
@@ -104,7 +102,6 @@ export function LogPage({ log, dive, edit, show, lines }: { log: Log; dive: Dive
             <button type="button" key={name} onClick={() => show(name)}><Animal name={name} /><span><b>{name}</b>{latin && (species ? <i>{latin}</i> : <small>{latin}</small>)}</span><span className="why">{time === 1 && <strong>new</strong>}{why && why !== "First time" && <small>{why}</small>}</span></button>
           ))}{found.length > six.length && <button type="button" className="rest" onClick={() => setAll(!all)}>{all ? "Only the highlights" : `All ${found.length} animals`}</button>}</div>}
           {!lines && photos.length > 0 && <div className="page-photos">{photos.map((photo) => <span className="taped" key={photo.data}><img src={photo.data} alt="" /></span>)}</div>}
-          {!lines && room}
         </>}
         {shown === "Badges" && <>
           <h3>{patches.length ? "Earned on this dive" : "No badges on this dive"}</h3>

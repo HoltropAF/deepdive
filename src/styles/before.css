@@ -9,3 +9,7 @@
 :is(.to-show,.could-meet)>.close{color:var(--strong)}.could-meet .wide{margin-top:26px;border-color:#ffffff60;background:#02141a40;color:#fff}
 .before .to-start{margin:0 0 6px;color:#fff}
 .coming{display:grid;margin:0 0 18px}.coming button{display:flex;align-items:center;gap:13px;min-height:58px;padding:6px 2px;border-bottom:1px solid var(--line);text-align:left;color:var(--strong)}.coming span{flex:1;min-width:0}.coming b,.coming small{display:block}.coming b{font:700 1.1rem Gelasio,Georgia,serif;overflow-wrap:anywhere}.coming small{color:var(--muted)}.coming em{font-style:normal;font-weight:600;font-size:.9rem;white-space:nowrap}.coming .new{min-height:48px;border:0}.coming .new b{font:600 .95rem Inter,Arial,sans-serif}
+/* PADI and SSI under each other, and next to each other when there is room */
+.pass>small span{display:block}.pass-number+.pass-number{margin-top:7px;padding-top:0;border:0}
+.training .whose{flex-wrap:wrap;gap:4px 12px;white-space:nowrap}
+.paths{display:grid;gap:14px}.paths section{min-width:0}@media(min-width:760px){.paths:has(section+section){grid-template-columns:repeat(2,minmax(0,1fr));gap:34px}}

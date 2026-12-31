@@ -37,7 +37,7 @@ function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log
 }
 
 type View = "sets" | "all" | "training" | "calendar";
-export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string) => void; plan: (id?: string) => void }) {
+export function Logs({ log, add, open, openGroup, newGroup, newCourse, plan }: { log: Log; add: () => void; open: (dive: Dive) => void; openGroup: (id: string) => void; newGroup: () => void; newCourse: (course: string, agency?: "padi" | "ssi") => void; plan: (id?: string) => void }) {
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
   // The calendar is only there for who switched it on in Settings.

@@ -79,7 +79,7 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.getByText("Log a dive").click();
   await p.getByText("Log this dive").click();
   ok("empty screens are left out", (await screens()) === "start table");
-  ok("an empty page leaves room for a story", await p.locator(".log-page").getByText("Room for your story").isVisible());
+  ok("your logbook is only for looking", (await p.locator(".log-page :is(input, textarea)").count()) === 0 && (await p.locator(".recap .table-head").getByText("Edit").count()) === 1);
   await p.locator(".recap .table-head").getByText("Edit").click();
   await p.getByText("Delete this dive").click();
   await p.locator(".dive-down").waitFor({ state: "detached" });

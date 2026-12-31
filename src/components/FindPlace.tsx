@@ -43,14 +43,14 @@ export function FindPlace({ words, choose, close }: { words: string; choose: (ma
 }
 
 // A still picture of the street map, with a flag on the place. Without internet it is simply not there.
-export function PlaceMap({ spot, change }: { spot: Spot; change: () => void }) {
+export function PlaceMap({ spot, change }: { spot: Spot; change?: () => void }) {
   const [gone, setGone] = useState(!navigator.onLine);
-  if (gone) return <button type="button" className="find-link" onClick={change}><Icon name="globe" size={17} />Find it on the map</button>;
+  if (gone) return change ? <button type="button" className="find-link" onClick={change}><Icon name="globe" size={17} />Find it on the map</button> : null;
   return (
     <div className="place-map">
       <Tiles lon={spot.lon} lat={spot.lat} zoom={7} high={150} gone={() => setGone(true)} />
       <i aria-hidden="true"><Icon name="flag" size={18} /></i>
-      <button type="button" onClick={change}>Not here?</button>
+      {change && <button type="button" onClick={change}>Not here?</button>}
       <Credit />
     </div>
   );

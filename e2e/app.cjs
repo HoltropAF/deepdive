@@ -140,7 +140,7 @@ async function run(address) {
     (await p.locator(".sheet.night").isVisible()) && (await p.locator(page).getByText("Safety stop").isVisible()) && (await p.getByText("My course, 2 of 2").isVisible()),
   );
   await p.getByText("My course, 2 of 2").click();
-  await p.getByText("Edit group", { exact: true }).click();
+  await p.getByLabel("Edit group", { exact: true }).click();
   await p.getByLabel("Buddy").fill("Kim");
   await p.locator(".form").last().getByText("Save", { exact: true }).click();
   await p.locator(".sheet .in-group").first().click();
@@ -214,12 +214,12 @@ async function run(address) {
   const kept = [];
   const ways = ["shore", "boat", "jetty", "liveaboard", "lake", "pool", "other"];
   for (const way of ways) {
-    await p.locator(".card-rows button", { hasText: "Went in from" }).click();
+    await p.getByLabel("Edit group").click();
     const tile = p.locator(".tiles-field button", { hasText: way }).last();
     if ((await tile.getAttribute("aria-pressed")) !== "true") await tile.click();
     await p.getByRole("button", { name: /^save/i }).last().click();
     await p.waitForTimeout(450);
-    kept.push(await p.locator(".card-rows button", { hasText: "Went in from" }).locator("em").innerText());
+    kept.push(await p.locator(".card-rows > div", { hasText: "Went in from" }).locator("em").innerText());
   }
   ok("seven ways to go in, all kept", kept.join() === ways.join());
   await p.keyboard.press("Escape");

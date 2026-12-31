@@ -37,7 +37,7 @@ export function App() {
   const [openId, setOpenId] = useState("");
   const [form, setForm] = useState<{ dive?: Dive; group?: string } | null>(null);
   const [groupId, setGroupId] = useState("");
-  const [groupForm, setGroupForm] = useState<{ group?: Group; course?: string } | null>(null);
+  const [groupForm, setGroupForm] = useState<{ group?: Group; course?: string; agency?: "padi" | "ssi" } | null>(null);
   const group = log.groups.find((one) => one.id === groupId);
   const open = log.dives.find((dive) => dive.id === openId);
 
@@ -86,7 +86,7 @@ export function App() {
     <main className="shell">
       <div className="sea" aria-hidden="true"><i className="rays two" /><i className="rays" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
       {tab === "home" && <Home log={log} add={add} open={openDive} plan={plan} />}
-      {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={plan} />}
+      {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course, agency) => setGroupForm({ course, agency })} plan={plan} />}
       {tab === "wildlife" && <Library log={log} open={openDive} plan={plan} />}
       {tab === "stats" && <Stats log={log} open={openDive} />}
       {tab === "settings" && <Settings log={log} sync={sync} />}
@@ -104,7 +104,7 @@ export function App() {
 
       {going && <BeforeYouGo key={going} log={log} id={going} close={() => setGoing("")} open={(dive) => { setGoing(""); openDive(dive); }} />}
       {group && <GroupSheet log={log} group={group} close={() => setGroupId("")} open={openDive} add={() => setForm({ group: group.id })} edit={() => setGroupForm({ group })} />}
-      {groupForm && <GroupForm log={log} group={groupForm.group} course={groupForm.course} close={() => setGroupForm(null)} saved={(id) => { setGroupForm(null); setGroupId(id); }} />}
+      {groupForm && <GroupForm log={log} group={groupForm.group} course={groupForm.course} agency={groupForm.agency} close={() => setGroupForm(null)} saved={(id) => { setGroupForm(null); setGroupId(id); }} />}
       {open && <OneDive key={open.id} log={log} dive={open} show={openDive} openGroup={(id) => { setOpenId(""); setGroupId(id); }} close={() => setOpenId("")} edit={() => { setOpenId(""); setForm({ dive: open }); }} />}
       {form && <DiveForm log={log} plan={(start) => { setForm(null); plan("", start); }} dive={form.dive} group={form.group} remove={form.dive && (() => { setForm(null); log.remove(form.dive!); })} close={() => setForm(null)} saved={(id) => { setForm(null); setOpenId(id); }} />}
       {log.party && <Party key={log.party.id} party={log.party} done={log.endParty} />}

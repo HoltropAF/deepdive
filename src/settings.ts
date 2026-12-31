@@ -5,7 +5,7 @@ import { cleanKits, type Kits } from "./kits";
 import { cleanBirthday } from "./seasons";
 import { read } from "./storage";
 
-export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number; cards?: Card[]; agency?: "ssi"; numbers?: { padi?: string; ssi?: string }; trips?: Trip[]; hopes?: string[]; kits?: Kits; found?: FoundSpots }; // PADI unless it says SSI
+export type Profile = { name: string; level: string; before: number; birthday?: string; secrets?: string[]; tries?: number; cards?: Card[]; agency?: "ssi" | "both"; numbers?: { padi?: string; ssi?: string }; trips?: Trip[]; hopes?: string[]; kits?: Kits; found?: FoundSpots }; // PADI unless it says something else
 export const cleanProfile = (raw: unknown): Profile => {
   const from = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const words = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 60) : "");
@@ -23,7 +23,7 @@ export const cleanProfile = (raw: unknown): Profile => {
   const numbers = Object.fromEntries((["padi", "ssi"] as const).map((key) => [key, words((from.numbers as Record<string, unknown> | undefined)?.[key])]).filter(([, value]) => value)) as NonNullable<Profile["numbers"]>;
   // How often a badge went away with a dive you deleted.
   const tries = Math.min(999, Math.max(0, Math.round(Number(from.tries)) || 0));
-  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }), ...(from.agency === "ssi" && { agency: "ssi" as const }), ...(trips.length > 0 && { trips }), ...(Object.keys(found).length > 0 && { found }), ...(Object.keys(kits).length > 0 && { kits }), ...(hopes.length > 0 && { hopes }), ...(Object.keys(numbers).length > 0 && { numbers }), ...(cards.length && { cards }) };
+  return { name: words(from.name), level: words(from.level), before: Math.min(99999, Math.max(0, Math.round(Number(from.before)) || 0)), ...(birthday && { birthday }), ...(secrets.length && { secrets }), ...(tries && { tries }), ...((from.agency === "ssi" || from.agency === "both") && { agency: from.agency }), ...(trips.length > 0 && { trips }), ...(Object.keys(found).length > 0 && { found }), ...(Object.keys(kits).length > 0 && { kits }), ...(hopes.length > 0 && { hopes }), ...(Object.keys(numbers).length > 0 && { numbers }), ...(cards.length && { cards }) };
 };
 
 // What the log form asks for. The place and the date are always there; the rest is up to you.

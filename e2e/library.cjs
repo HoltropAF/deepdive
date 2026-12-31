@@ -1,6 +1,8 @@
 // The Library: schools, buddies, places and gear, with search, filters and your own notes. Used by app.cjs.
 module.exports = async function library(browser, address, ok, errors) {
   const c = await browser.newContext({ viewport: { width: 384, height: 780 }, hasTouch: true });
+  // The rare visitor can swim over any button: not through these checks.
+  await c.addInitScript(() => { const chance = Math.random; Math.random = () => 0.1 + chance() * 0.9; });
   await c.addInitScript(() => localStorage.getItem("dd-dives") || localStorage.setItem("dd-dives", JSON.stringify([
     { id: "one", date: "2026-08-01", place: "Coral corner", area: "Curaçao", school: "Blue Bay Divers", buddy: "Sam and Noor", suit: "3 mm", animals: ["Octopus"], minutes: 50 },
     { id: "two", date: "2026-08-02", place: "House reef", area: "Curaçao", school: "blue bay divers", buddy: "Sam", suit: "3 mm", minutes: 40 },
@@ -36,6 +38,9 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".harbour").first().click();
   const building = () => p.locator(".shop-art svg").innerHTML();
   const first = await building();
+  ok("a card is only for looking until you tap Edit", (await p.locator(".library-card :is(input, textarea, .switch)").count()) === 0 && !(await p.getByLabel("Another building").count()));
+  const edit = (name = "Edit") => p.locator(".library-card .edit-pill").getByText(name).click();
+  await edit();
   await p.getByLabel("Another building").click();
   ok("a tap gives it another building", (await building()) !== first);
   await p.getByLabel("Website").fill("bluebay.example");
@@ -47,7 +52,7 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".pop-card").getByLabel("Name").fill("Blue Bay");
   await p.locator(".pop-card").getByText("Save").click();
   ok("a new name counts for all its dives", (await p.locator(".library-card h1").innerText()) === "Blue Bay" && (await p.evaluate(() => JSON.parse(localStorage.getItem("dd-dives")).filter((dive) => dive.school === "Blue Bay").length)) === 2);
-  ok("and keeps your notes", (await p.getByLabel("What I want to remember").inputValue()) === "Ask for Lena");
+  ok("and keeps your notes", (await p.locator(".library-card .own-note").innerText()) === "Ask for Lena" && (await p.locator("a.know").getAttribute("href")) === "https://bluebay.example/");
   await p.keyboard.press("Escape");
   await p.locator(".toast").waitFor({ state: "detached", timeout: 9000 });
 
@@ -64,6 +69,7 @@ module.exports = async function library(browser, address, ok, errors) {
   const page = p.locator(".library-card > header .own-photo");
   const face = () => page.locator(".swimmer").last().innerHTML(), place = () => page.locator("image").first().getAttribute("href");
   const own = await face();
+  await edit();
   await p.getByLabel("Change the picture").click();
   ok("only places you were at together", !(await p.getByLabel("Wreck").count()) && !(await p.getByLabel("Night dive").count()));
   await p.getByLabel("Sandy bottom").click();
@@ -102,6 +108,7 @@ module.exports = async function library(browser, address, ok, errors) {
   await p.locator(".bottom-nav").getByText("Library").click();
   await tab("Buddies");
   await p.locator(".crew").getByText("Noor").click();
+  await edit();
   await p.getByLabel("Change the picture").click();
   await p.locator(".picture-card").getByText("Place", { exact: true }).click();
   await p.getByLabel("In the blue").click();

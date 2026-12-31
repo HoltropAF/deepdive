@@ -29,7 +29,7 @@ export function Library({ log, open, plan }: { log: Log; open: (dive: Dive) => v
   const setPage = (next: Page) => { setPageState(next); write("dd-library", next); window.scrollTo(0, 0); };
   useDepth(pages.indexOf(page), pages.length);
   const swipe = useTabSwipe((by) => { const next = pages[pages.indexOf(page) + by]; if (next) setPage(next); });
-  const [chosen, setChosen] = useState<{ kind: CardKind; id: string }>();
+  const [chosen, setChosen] = useState<{ kind: CardKind; id: string; fresh?: boolean }>();
   const [adding, setAdding] = useState<{ kind: "school" | "buddy"; name: string }>();
   const cards = log.profile.cards || [];
   const [passing, setPassing] = useState(false);
@@ -61,8 +61,8 @@ export function Library({ log, open, plan }: { log: Log; open: (dive: Dive) => v
         const pieces = list.length < listOf("gear").length ? undefined : list.filter((item) => item.sort !== "Weights");
         return !pieces ? rows(list) : pieces.length > 0 && <><h2 className="next-head">Everything you used</h2><div className="pieces">{pieces.map((item) => <button type="button" key={item.name} onClick={() => choose(item)}><b>{item.name}</b><span>{dived(item)} ›</span></button>)}</div></>;
       }}</Shelf>}
-      {one && <CardSheet scene={one && sceneOf(one)} place={one && places.get(cardId("buddy", one.name))} look={one && faces.get(cardId("buddy", one.name))} key={cardId(one.kind, one.name)} log={log} one={one} close={(id) => setChosen(id ? { kind: one.kind, id } : undefined)} open={(dive) => { setChosen(undefined); open(dive); }} />}
-      {adding && <Popup title={adding.kind === "school" ? "Add a dive school" : "Add a buddy"} onClose={() => setAdding(undefined)} className="form"><input aria-label="Name" value={adding.name} maxLength={120} placeholder={adding.kind === "school" ? "One you want to dive with, perhaps" : "Their name"} autoFocus onChange={(event) => setAdding({ ...adding, name: event.target.value })} /><div className="actions"><button type="button" className="plain" onClick={() => setAdding(undefined)}>Cancel</button><button type="button" className="primary" disabled={!adding.name.trim()} onClick={() => { const name = adding.name.trim(); if (log.saveCard({ kind: adding.kind, name, changed: 0 }, true)) { setAdding(undefined); setChosen({ kind: adding.kind, id: cardId(adding.kind, name) }); } }}>Add</button></div></Popup>}
+      {one && <CardSheet scene={one && sceneOf(one)} place={one && places.get(cardId("buddy", one.name))} look={one && faces.get(cardId("buddy", one.name))} key={cardId(one.kind, one.name)} log={log} one={one} fresh={chosen?.fresh} close={(id) => setChosen(id ? { kind: one.kind, id } : undefined)} open={(dive) => { setChosen(undefined); open(dive); }} />}
+      {adding && <Popup title={adding.kind === "school" ? "Add a dive school" : "Add a buddy"} onClose={() => setAdding(undefined)} className="form"><input aria-label="Name" value={adding.name} maxLength={120} placeholder={adding.kind === "school" ? "One you want to dive with, perhaps" : "Their name"} autoFocus onChange={(event) => setAdding({ ...adding, name: event.target.value })} /><div className="actions"><button type="button" className="plain" onClick={() => setAdding(undefined)}>Cancel</button><button type="button" className="primary" disabled={!adding.name.trim()} onClick={() => { const name = adding.name.trim(); if (log.saveCard({ kind: adding.kind, name, changed: 0 }, true)) { setAdding(undefined); setChosen({ kind: adding.kind, id: cardId(adding.kind, name), fresh: true }); } }}>Add</button></div></Popup>}
     </section>
   );
 }

@@ -93,7 +93,7 @@ Search **(1)** looks through places, buddies, animals and your stories.
 
 **Keeping it fresh** opens when you tap the card. It counts how long ago your last dive or refresher was, and says from when a new refresher is a good idea. Fill in when you go diving, and it tells you whether you need one by then. Under **Refreshers** is the list, and you can add one: on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself. Your certificate stays valid; half a year and a year are only what schools often go by.
 
-You see **PADI** or **SSI**, one at a time. You choose in **Settings**, **Profile**, and your diver number is there too. Each has its own line, with its own courses and what they ask. Switch back, and the other one is there as you left it. Is a course on the wrong line? Change it under **Edit group**.
+You choose **PADI**, **SSI** or **Both** in **Settings**, **Profile**, and your diver numbers are there too. Each has its own line, with its own courses and what they ask. With both, they stand under each other, and your card shows both. Is a course on the wrong line? Change it under **Edit group**.
 
 The numbers stay in your own log and are never in a picture you share. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
 
@@ -182,12 +182,12 @@ It does what the real one might do. The pufferfish puffs up, the octopus leaves 
 
 <p align="center">
   <img src="images/library-schools.png" align="top" width="32%" alt="Schools: 1 search, 2 filter and sort, 3 add one">
-  <img src="images/library-school.png" align="top" width="32%" alt="A dive school: 1 what your dives say, 2 your own notes">
+  <img src="images/library-school.png" align="top" width="32%" alt="A dive school: 1 what you know about it, 2 Edit">
   <img src="images/library-buddies.png" align="top" width="32%" alt="Buddies: 1 who you met along the way, 2 your buddies">
   <br><i>Your dive schools, one of them up close, and your buddies</i>
 </p>
 
-Every dive school and every buddy has a page: how many dives, when, where, and who you met there. The rest is yours to fill in, such as a website, a contact, and what you want to remember. Tap the drawing of a school or a buddy for another one.
+Every dive school and every buddy has a page: how many dives, when, where, and who you met there. You only change it after a tap on **Edit**: then you can fill in a website, a contact and what you want to remember, and choose another drawing.
 
 Every school has its own jetty, with the country on the sign, the course you did there, and who you met with them in the water. There's a heart on the sign if you'd **dive with them again**, and it's night when you mostly dived in the dark. With more than six schools it becomes a list by country.
 

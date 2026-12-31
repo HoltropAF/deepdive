@@ -14,3 +14,7 @@
 .placing{touch-action:none;cursor:grab;user-select:none;border-radius:20px}.placing:active{cursor:grabbing}.placing.in-page{display:grid;align-items:center;min-height:210px}.placing.in-page .fit{aspect-ratio:344/210;border-radius:16px}.placing.in-strip{display:grid;align-items:center;min-height:210px}.placing .crew{margin:0}
 .zoom{display:flex;align-items:center;gap:14px;font-size:.92rem;color:var(--strong)}.zoom input{flex:1;min-height:44px;accent-color:var(--brand)}
 button.know{width:100%;text-align:left}.library-card h2{scroll-margin-top:16px}
+/* Looking and changing are two things: this button goes from one to the other */
+.edit-pill{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:99px;background:#02141a55;font-size:.86rem;font-weight:600;color:#fff}.edit-pill[aria-pressed=true]{background:var(--glow);color:var(--on-glow)}
+.library-card .edit-pill{float:right;margin:2px 30px 0 8px}.with-edit{margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}.with-edit h2{margin:0}.with-edit .edit-pill{flex:none;background:var(--pale);color:var(--on-pale)}
+.own-note{margin:0;font-size:.98rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}a.know{text-decoration:none;color:inherit}.shop-art small{display:block;font-size:.8rem;color:#e6f6f9}

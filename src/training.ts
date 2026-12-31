@@ -51,14 +51,15 @@ const lists: Record<Agency, { courses: Course[]; modules: string[] }> = {
 };
 export const courseIds = [...new Set(Object.values(lists).flatMap((one) => one.courses.map(({ id }) => id)))];
 
-// You see one at a time, from Settings. Each keeps its own courses.
-let now: Agency = "padi";
-export const setAgency = (next?: Agency) => { now = next || "padi"; };
+// Yours is PADI, SSI or both, from Settings. Each keeps its own courses. With both, PADI comes first.
+let now: Agency = "padi", both = false;
+export const setAgency = (next?: Agency | "both") => { both = next === "both"; now = next === "ssi" ? "ssi" : "padi"; };
+export const agenciesNow = (): Agency[] => (both ? ["padi", "ssi"] : [now]);
 export const names: Record<Agency, string> = { padi: "PADI", ssi: "SSI" };
 export const agencyNow = () => now;
 export const coursesNow = (agency = now) => lists[agency].courses.filter((one) => one.id !== "refresher");
 export const refresherNow = (agency = now) => lists[agency].courses.find((one) => one.id === "refresher")!;
-export const modulesNow = (agency = now) => lists[agency].modules;
+export const modulesNow = (agency?: Agency) => (agency ? [agency] : agenciesNow()).flatMap((one) => lists[one].modules).filter((name, index, all) => all.findIndex((other) => sameModule(other, name)) === index);
 const byId = (id: string, agency = now) => lists[agency].courses.find((one) => one.id === id);
 
 // What a course is called says what it is, for the ones you made before there was a list.
@@ -151,6 +152,7 @@ export function aheadOf(stops: Stop[], elsewhere: Stop[], dives: number, agency 
 }
 // The highest certificate you have, for the card you show.
 const ranks = ["scuba", "open", "adventure", "advanced", "rescue", "specialist", "master", "guide", "divemaster"];
-export const bestOf = (dives: Dive[], groups: Group[], agency: Agency) => stopsOf(dives, groups, agency).filter((one) => one.done && one.group && ranks.includes(one.course.id)).sort((a, b) => ranks.indexOf(b.course.id) - ranks.indexOf(a.course.id))[0];
+export const higher = (a: Stop, b: Stop) => ranks.indexOf(b.course.id) - ranks.indexOf(a.course.id);
+export const bestOf = (dives: Dive[], groups: Group[], agency: Agency) => stopsOf(dives, groups, agency).filter((one) => one.done && one.group && ranks.includes(one.course.id)).sort(higher)[0];
 // The deepest you may go with what you have.
 export const mayGo = (stops: Stop[]) => Math.max(0, ...stops.filter((one) => one.done && one.course.id !== "try").map((one) => one.to || 0));

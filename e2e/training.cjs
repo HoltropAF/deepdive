@@ -90,7 +90,7 @@ module.exports = async function training(browser, address, ok, errors) {
 
   // PADI and SSI each have their own line, and their own number.
   const choose = async (name) => { await nav("Settings"); await p.getByRole("tab", { name: "Profile" }).click(); await p.getByRole("radio", { name }).click(); };
-  const number = p.getByLabel("Diver number", { exact: true });
+  const number = p.getByLabel(/^(PADI|SSI) diver number$/);
   await choose("PADI");
   await number.fill("P-123");
   await choose("SSI");
@@ -117,5 +117,24 @@ module.exports = async function training(browser, address, ok, errors) {
   ok("and so does the number", (await number.inputValue()) === "P-123");
   await nav("Logs");
   ok("and PADI comes back as it was", (await path.getByText("Open Water course").isVisible()) && (await path.getByText("Diver Stress & Rescue").count()) === 0);
+  // Both at the same time: two lines, each with its own courses, next step and number.
+  await choose("Both");
+  ok("both have their number", (await p.getByLabel("PADI diver number").inputValue()) === "P-123" && (await p.getByLabel("SSI diver number").count()) === 1);
+  await p.getByLabel("SSI diver number").fill("S-789");
+  await nav("Logs");
+  const lines = path.locator(".paths section");
+  ok("PADI and SSI stand under each other", (await lines.count()) === 2 && (await lines.first().getByText("Open Water course").isVisible()) && (await lines.last().getByText("Diver Stress & Rescue", { exact: true }).isVisible()) && (await lines.last().getByText("Open Water course").count()) === 0);
+  await lines.last().locator(".next button").click();
+  await p.getByText("What comes next with SSI").waitFor();
+  await p.locator(".courses").getByText("Another course").click();
+  await p.locator(".courses").getByText("Open Water Diver", { exact: true }).click();
+  ok("a new course is with the one you chose", (await p.getByRole("radiogroup", { name: "Course of" }).getByRole("radio", { name: "SSI" }).getAttribute("aria-checked")) === "true");
+  await p.getByText("Make this group").click();
+  await p.keyboard.press("Escape");
+  ok("and stands on that line", (await lines.last().locator("li").count()) === 3 && (await lines.first().getByText("Open Water Diver", { exact: true }).count()) === 0);
+  await path.getByLabel("Your card to show").click();
+  const pass = await p.locator(".to-show .pass").innerText();
+  ok("your card has both numbers", pass.includes("P-123") && /S-(456|789)/.test(pass));
+  await p.keyboard.press("Escape");
   await c.close();
 };

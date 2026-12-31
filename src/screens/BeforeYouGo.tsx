@@ -14,18 +14,22 @@ import { knownNames, world } from "../names";
 import { spotOf, wordsKey } from "../atlas";
 import { FindPlace, PlaceMap } from "../components/FindPlace";
 import type { Match } from "../lookup";
-import { agencyNow, bestOf, freshness, limitOf, names, refreshersOf, type Agency } from "../training";
+import { agenciesNow, bestOf, freshness, higher, limitOf, names, refreshersOf } from "../training";
 import { cleanTrips, countdown, lastDay, livesAt, pickOf, sayTrip, weightsOf, type Trip } from "../trip";
 import type { Log } from "../useLog";
 
 const short = (date: string) => spellDate(date, date.slice(0, 4) !== today().slice(0, 4));
 // What a school wants to know at a glance.
 function factsFor(log: Log) {
-  const groups = log.groups.filter((group) => !group.example || log.examples), now = agencyNow(), other: Agency = now === "padi" ? "ssi" : "padi";
-  const mine = bestOf(log.dives, groups, now), best = mine || bestOf(log.dives, groups, other), agency = mine || !best ? now : other;
+  const groups = log.groups.filter((group) => !group.example || log.examples), mine = agenciesNow(), every = [...mine, ...(["padi", "ssi"] as const).filter((one) => !mine.includes(one))];
+  const tops = every.flatMap((one) => { const stop = bestOf(log.dives, groups, one); return stop ? [{ agency: one, stop }] : []; });
+  // What you have of your own comes first, and with both the highest.
+  const own = tops.filter((one) => mine.includes(one.agency)).sort((a, b) => higher(a.stop, b.stop)), first = own[0] || tops[0], best = first?.stop, agency = first?.agency || mine[0];
+  const also = own.filter((one) => one !== first).map((one) => `${one.stop.course.name} · ${names[one.agency]}`);
+  const numbers = (mine.length > 1 ? mine : [agency]).flatMap((one) => { const number = tops.find((top) => top.agency === one)?.stop.group?.number || log.profile.numbers?.[one]; return number ? [{ name: mine.length > 1 ? names[one] : "Number", number }] : []; });
   return {
     title: best ? `${best.course.name} · ${names[agency]}` : log.profile.level, group: best?.group, date: best?.date, limit: best?.group && limitOf(best.group),
-    number: best?.group?.number || log.profile.numbers?.[agency] || "", dives: log.dives.length + log.profile.before,
+    also, numbers, dives: log.dives.length + log.profile.before,
     deepest: Math.max(0, ...log.dives.map((dive) => dive.depth || 0)), last: log.dives.map((dive) => dive.date).sort().at(-1),
     again: refreshersOf(log.dives, groups)[0]?.date, nights: log.dives.filter((dive) => dive.night).length,
   };
@@ -33,9 +37,9 @@ function factsFor(log: Log) {
 const Pass = ({ log }: { log: Log }) => {
   const facts = factsFor(log);
   return <span className="pass">
-    <img src={puffer} alt="" /><strong>{log.profile.name || "Your diver card"}</strong><small>{facts.title || "Add your course in Training"}</small>
+    <img src={puffer} alt="" /><strong>{log.profile.name || "Your diver card"}</strong><small>{facts.title || "Add your course in Training"}{facts.also.map((one) => <span key={one}>{one}</span>)}</small>
     <span className="pass-facts"><span><b>{facts.dives}</b>{facts.dives === 1 ? "dive" : "dives"}</span><span><b>{facts.deepest ? `${facts.deepest} m` : "–"}</b>deepest</span><span><b>{facts.last ? short(facts.last) : "–"}</b>last dive</span></span>
-    {facts.number && <span className="pass-number">Number<b>{facts.number}</b></span>}
+    {facts.numbers.map(({ name, number }) => <span className="pass-number" key={name}>{name}<b>{number}</b></span>)}
   </span>;
 };
 
@@ -117,7 +121,7 @@ export function BeforeYouGo({ log, id, close, open }: { log: Log; id: string; cl
             {trip && <Line id="where" icon="globe" name="Where" value={trip.area} open={line} setOpen={(next) => (next ? setLine(next) : named())}><Typed name="Where" hint="A country or an island" value={trip.area} known={knownNames(log.dives, log.groups, "area")} more={world} onChange={(area) => put({ area })} close={() => setLine("")} keep={named} /></Line>}
             {trip && <div className="little"><button type="button" onClick={() => { log.setProfile({ ...log.profile, trips: trips.filter((one) => one.id !== id) }); close(); }}>I’m not going</button><button type="button" onClick={() => { if (line === "where") named(); setLine(""); setEditing(false); }}>Done</button></div>}
           </div>}
-          {trip?.area && (spot ? <PlaceMap key={`${spot.lon} ${spot.lat}`} spot={spot} change={() => setShown("map")} /> : <button type="button" className="find-link" onClick={() => setShown("map")}><Icon name="globe" size={17} />Find it on the map</button>)}
+          {trip?.area && (spot ? <PlaceMap key={`${spot.lon} ${spot.lat}`} spot={spot} change={editing ? () => setShown("map") : undefined} /> : <button type="button" className="find-link" onClick={() => setShown("map")}><Icon name="globe" size={17} />Find it on the map</button>)}
           <button type="button" className="pass-button" onClick={() => setShown("card")} aria-label="Your card, to show at the school"><Pass log={log} /></button>
           <ul className="to-do">
             {then && <li data-level={then.level}><Icon name="again" size={22} /><span><b>{then.level === "fresh" ? "Still fresh" : then.level === "rusty" ? "A refresher is a good idea" : "Do a refresher first"}</b><small>{then.count} {then.unit} by then</small></span></li>}

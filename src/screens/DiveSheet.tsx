@@ -23,7 +23,7 @@ export function DiveSheet({ log, dive, close, edit, openGroup, show }: DiveView)
         <section className="table">
           <Table />
           <div className="table-head"><h2>In your logbook</h2><button type="button" onClick={edit}><Icon name="pen" size={16} />Edit</button></div>
-          <LogPage log={log} dive={dive} edit={edit} show={setCard} lines={linesOf(log, dive, openGroup)} />
+          <LogPage log={log} dive={dive} show={setCard} lines={linesOf(log, dive, openGroup)} />
           <button type="button" className="deeper" onClick={close}>Close your logbook<i aria-hidden="true" /></button>
         </section>
         <div className="tail" />
