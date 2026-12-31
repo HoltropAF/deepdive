@@ -96,7 +96,7 @@ module.exports = async function library(browser, address, ok, errors) {
   ok("your own photo with a buddy is still there the next time", (await p.locator(".crew .own img").count()) === 1);
   await p.locator(".bottom-nav").getByText("Settings").click();
   await p.getByRole("tab", { name: "Data" }).click();
-  const [file] = await Promise.all([p.waitForEvent("download"), p.getByText("Download backup").click()]);
+  const [file] = await Promise.all([p.waitForEvent("download"), p.locator(".part summary", { hasText: "Backup" }).click().then(() => p.getByText("Download backup").click())]);
   const backup = JSON.parse(require("fs").readFileSync(await file.path(), "utf8"));
   ok("and it is in the backup", backup.photos.length === 1 && backup.profile.cards.some((card) => card.photo === backup.photos[0].name));
   await p.locator(".bottom-nav").getByText("Library").click();

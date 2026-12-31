@@ -53,7 +53,9 @@ export function offers(typed: string, known: string[], most = 5): { names: strin
   const own = plain(typed);
   if (!own || known.some((name) => plain(name) === own)) return { names: known.slice(0, most), guess: false };
   const starts = (name: string) => ` ${plain(name)}`.includes(` ${own}`);
-  const names = [...known.filter(starts), ...known.filter((name) => !starts(name) && plain(name).includes(own))].slice(0, most);
+  // What begins with it comes first: a country before the places in it.
+  const first = (name: string) => plain(name).startsWith(own);
+  const names = [...known.filter(first), ...known.filter((name) => starts(name) && !first(name)), ...known.filter((name) => !starts(name) && plain(name).includes(own))].slice(0, most);
   const guess = meant(typed, known);
   return names.length || !guess ? { names, guess: false } : { names: [guess], guess: true };
 }

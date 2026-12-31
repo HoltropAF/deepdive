@@ -66,7 +66,7 @@ module.exports = async function sync(browser, address, ok, errors) {
   await other.getByRole("button", { name: "Settings" }).click();
   await other.getByRole("tab", { name: "Profile" }).click();
   await other.getByLabel("Name", { exact: true }).fill("Robin");
-  await other.getByLabel("Certificate").focus();
+  await other.getByLabel("Diver number").focus();
   ok("a name goes there by itself", await until(() => table.get("profile/me")?.data.name === "Robin"));
   await look(guest);
   ok("and arrives", await until(() => guest.evaluate(() => localStorage.getItem("dd-profile")?.includes("Robin"))));

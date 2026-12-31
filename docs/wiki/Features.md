@@ -210,7 +210,7 @@ With the **+** **(3)** you add a school or a buddy before your first dive togeth
   <br><i>The map, your gear, and the filters every shelf has</i>
 </p>
 
-**Places** has a world map with a bubble for each country, and your countries below it. Open one, on the map or in the list, and the map flies there. You see your dive sites, how deep you went, and who you met. **Gear** has what you usually have: your suit, weights, tank and the rest, from your dives. Did you use 3 kg once and 6 kg another time? Then it says 3 to 6 kg. Tap the card for every weight, suit and tank with its dives, and what you wrote behind it, like "too light". There you also set your usual gear yourself, and one tap puts it in a new dive. If you fill in the water temperature, warm, cool and cold water each get their own card. Every place and every piece has a page with room for notes, like where to park, or when your regulator needs its service.
+**Places** has a world map with a bubble for each country, and your countries below it. Open one, on the map or in the list, and the map flies there, with your dives below it. A trip you plan has a dashed flag. Is a place not right, or not on the map yet? Look it up, choose the one you mean, and it is remembered. That asks OpenStreetMap, and only the name of the place is sent. **Gear** has what you usually have: your suit, weights, tank and the rest, from your dives. Did you use 3 kg once and 6 kg another time? Then it says 3 to 6 kg. Tap the card for every weight, suit and tank with its dives, and what you wrote behind it, like "too light". There you also set your usual gear yourself, and one tap puts it in a new dive. If you fill in the water temperature, warm, cool and cold water each get their own card. Every place and every piece has a page with room for notes, like where to park, or when your regulator needs its service.
 
 You can search, filter and sort every shelf. Was a name wrong? **Change the name** at the bottom of a page changes it in all your dives. If the new name is already there, the two become one.
 
@@ -259,7 +259,7 @@ None of them asks you to go deeper or stay longer. That's on purpose.
 
 Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. With **Light in the water** you choose what the water behind the pages goes by: every page its own, a little deeper with every tab, or the time of day. Does all the movement bother you? Switch **Movement** off, and everything is calm. deepdive also listens to the setting of your phone.
 
-**Profile** holds your name, your certificate, your birthday and the dives you made before. **General** has a search bar for all settings. **What's new**, at the top, tells what changed.
+**Profile** holds your name, your diver number, your birthday and the dives you made before. Your highest certificate comes from **Training**. **Data** has three parts to open: **Backup**, **Add dives** and **This device**. **General** has a search bar for all settings. **What's new**, at the top, tells what changed. When a new version is ready, a small bar asks whether you want it now or later. The app never updates by itself.
 
 <details>
 <summary><b>Special days</b></summary>

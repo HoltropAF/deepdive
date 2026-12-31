@@ -23,7 +23,7 @@ Open [deepdive](https://deepdive-olive.vercel.app) on your phone. That's all: th
 
 Want to see first what it looks like with something in it? Tap **look around with example dives** **(1)**. They are invented and don't end up in a backup. Later you switch them off in **Settings**, **Data**.
 
-To give it an icon of its own, open **Settings**, **Data** and tap **Install the app**. On an iPhone, use the share button of Safari and choose **Add to Home Screen**.
+To give it an icon of its own, open **Settings**, **Data**, **This device** and tap **Install the app**. On an iPhone, use the share button of Safari and choose **Add to Home Screen**.
 
 ## Log your first dive
 
@@ -123,7 +123,7 @@ Next to Wildlife are your dive schools, buddies, places and gear. More about tho
 
 Did you keep your dives in another app, or on paper? An AI can do the typing. You need one that can look at pictures, such as ChatGPT, Claude or Gemini.
 
-1. In **Settings**, **Data**, tap **Let AI fill in your dives** and copy the instructions **(1)**.
+1. In **Settings**, **Data**, **Add dives**, tap **Let AI fill in your dives** and copy the instructions **(1)**.
 2. Paste them in your AI, together with screenshots of the other app or photos of the pages **(2)**.
 3. Copy its whole answer and paste it back **(3)**. You see which dives it found before anything is added.
 
@@ -131,7 +131,7 @@ Dives you already have are skipped, and right after adding there is an **Undo**.
 
 ## Keep your dives safe
 
-On one device, your dives are only in that browser. If you clear your browser's data, they're gone. So tap **Download backup** in **Settings**, **Data** now and then, and keep the file somewhere else. Your photos are in it too.
+On one device, your dives are only in that browser. If you clear your browser's data, they're gone. So tap **Download backup** in **Settings**, **Data**, **Backup** now and then, and keep the file somewhere else. Your photos are in it too.
 
 **Restore a backup** adds what is missing and deletes nothing, so you can't break anything with it.
 

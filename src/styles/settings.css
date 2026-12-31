@@ -34,7 +34,7 @@
 .profile-card img,.initials{width:46px;height:46px}.profile-card small{display:block}.profile-card b{overflow-wrap:anywhere}
 .initials{display:grid;place-items:center;flex:none;border-radius:50%;background:var(--brand);color:var(--on-brand);font:700 1.15rem Gelasio,Georgia,serif}
 .results{margin-top:6px}
-.quick{margin:10px 0 0 15px;display:grid;justify-items:start}.quick a{min-height:44px;display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:600;text-decoration:none}
+.quick{margin:16px 0 0 15px;display:grid;justify-items:start}.quick a{min-height:28px;display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:600;text-decoration:none}
 .credits{margin-top:16px;text-align:center;font-size:.82rem;line-height:1.4;color:var(--muted)}
 .puffer{position:relative;z-index:2;display:block;width:72px;margin:0 auto 2px;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 .puffer img{display:block;width:100%;transform-origin:50% 84%;transition:scale .18s cubic-bezier(.3,1.6,.6,1)}
@@ -56,3 +56,11 @@
 .toast p{flex:1}.toast button{min-height:36px;padding:4px 16px;border-radius:99px;background:var(--on-brand);color:var(--brand);font-weight:800}
 body:has(.toast) .add{bottom:calc(168px + env(safe-area-inset-bottom))}
 .setting+h2{margin-top:24px}.setting:has(+h2){border-bottom:0}
+/* A new version is ready: a small bar above the menu, that covers nothing */
+.update-bar{position:fixed;z-index:9;inset:auto 12px calc(116px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:11px;max-width:456px;min-height:60px;margin:auto;padding:8px 9px 8px 12px;border:1px solid color-mix(in srgb,var(--mid) 55%,transparent);border-radius:18px;background:var(--panel);box-shadow:0 8px 24px #02141a70;color:var(--ink)}
+.update-bar img{width:36px;height:36px}.update-bar p{flex:1;min-width:0;margin:0;line-height:1.25}.update-bar b{display:block;font-size:.92rem;color:var(--strong)}.update-bar small{font-size:.78rem}
+.update-bar button{flex:none;min-height:44px;font-size:.88rem;font-weight:700}.update-bar .not-now{padding:0 6px;color:var(--muted)}.update-bar .now{min-height:40px;padding:0 15px;border-radius:99px;background:var(--brand);color:var(--on-brand)}.update-bar :disabled{opacity:.5}
+.shell:has(.update-bar) :is(.home-buttons,.met-line){translate:0 -70px}.shell:has(.update-bar) .add{translate:0 -76px}
+.bottom-nav button:not(.home-button){position:relative}.bottom-nav .unseen{position:absolute;top:8px;left:calc(50% + 9px);margin:0}
+/* The parts of Data */
+.part .fold-body{gap:0;margin:0 0 12px;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--mid) 9%,var(--card))}.part .setting:last-child{border-bottom:0}.part .setting .danger{flex:none;width:auto;min-height:40px;margin:0;padding:0 16px}

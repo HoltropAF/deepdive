@@ -11,6 +11,9 @@ import { Popup } from "../components/Popup";
 import puffer from "../assets/logo/puffer.svg?url";
 import { spellDate, spellSpan, titleOf, today, type Dive } from "../dives";
 import { knownNames, world } from "../names";
+import { spotOf, wordsKey } from "../atlas";
+import { FindPlace, PlaceMap } from "../components/FindPlace";
+import type { Match } from "../lookup";
 import { agencyNow, bestOf, freshness, limitOf, names, refreshersOf, type Agency } from "../training";
 import { cleanTrips, countdown, lastDay, livesAt, pickOf, sayTrip, weightsOf, type Trip } from "../trip";
 import type { Log } from "../useLog";
@@ -77,8 +80,23 @@ export function BeforeYouGo({ log, id, close, open }: { log: Log; id: string; cl
   const trips = log.profile.trips || [], trip = trips.find((one) => one.id === id);
   const [editing, setEditing] = useState(!trip?.area);
   const [line, setLine] = useState("");
-  const [shown, setShown] = useState<"" | "card" | "weights" | "who">("");
+  const [shown, setShown] = useState<"" | "card" | "weights" | "who" | "map">("");
   const put = (part: Partial<Trip>) => log.setProfile({ ...log.profile, trips: cleanTrips([...trips.filter((one) => one.id !== id), { id, date: "", until: "", area: "", ...trip, ...part }]) });
+  const spot = trip?.area ? spotOf({ place: "", area: trip.area }) : undefined;
+  // The place you choose on the map gets its own name in your trip, and is remembered under that name.
+  const pin = (one: Match) => {
+    if (!trip) return;
+    const area = one.country && one.country !== one.name ? `${one.name}, ${one.country}` : one.name;
+    log.setProfile({ ...log.profile, found: { ...log.profile.found, [wordsKey(area)]: { name: one.name, country: one.country || one.name, lon: one.lon, lat: one.lat } }, trips: cleanTrips([...trips.filter((other) => other.id !== id), { ...trip, area }]) });
+    setShown("");
+    setLine("");
+  };
+  // Typed a place yourself? Then the map opens with every place of that name. One from the list, or one you chose before, needs no question.
+  const named = () => {
+    setLine("");
+    const area = trip?.area || "";
+    if (area && navigator.onLine && !world.includes(area) && !log.profile.found?.[wordsKey(area)] && !log.dives.some((dive) => dive.area === area)) setShown("map");
+  };
   const facts = factsFor(log), last = [facts.last, facts.again].filter((one): one is string => Boolean(one)).sort().at(-1);
   const there = trip && trip.date <= today(), left = trip && countdown(today(), trip.date), then = last && trip ? freshness(last, trip.date) : undefined;
   const weights = weightsOf(log.dives), usual = weights[0];
@@ -96,9 +114,10 @@ export function BeforeYouGo({ log, id, close, open }: { log: Log; id: string; cl
           {editing && <div className="lines-list">
             <Line id="when" icon="day" name="From" value={trip ? spellDate(trip.date) : ""} open={line} setOpen={setLine}><input type="date" aria-label="First day" value={trip?.date || ""} min={trip && trip.date < today() ? trip.date : today()} onChange={(event) => { const date = event.target.value; if (date >= today()) put({ date }); }} /></Line>
             {trip && <Line id="until" icon="day" name="Until" value={trip.until ? spellDate(trip.until) : ""} open={line} setOpen={setLine}><input type="date" aria-label="Last day" value={trip.until} min={trip.date} onChange={(event) => put({ until: event.target.value })} /></Line>}
-            {trip && <Line id="where" icon="globe" name="Where" value={trip.area} open={line} setOpen={setLine}><Typed name="Where" hint="A country or an island" value={trip.area} known={knownNames(log.dives, log.groups, "area")} more={world} onChange={(area) => put({ area })} close={() => setLine("")} keep={() => setLine("")} /></Line>}
-            {trip && <div className="little"><button type="button" onClick={() => { log.setProfile({ ...log.profile, trips: trips.filter((one) => one.id !== id) }); close(); }}>I’m not going</button><button type="button" onClick={() => { setLine(""); setEditing(false); }}>Done</button></div>}
+            {trip && <Line id="where" icon="globe" name="Where" value={trip.area} open={line} setOpen={(next) => (next ? setLine(next) : named())}><Typed name="Where" hint="A country or an island" value={trip.area} known={knownNames(log.dives, log.groups, "area")} more={world} onChange={(area) => put({ area })} close={() => setLine("")} keep={named} /></Line>}
+            {trip && <div className="little"><button type="button" onClick={() => { log.setProfile({ ...log.profile, trips: trips.filter((one) => one.id !== id) }); close(); }}>I’m not going</button><button type="button" onClick={() => { if (line === "where") named(); setLine(""); setEditing(false); }}>Done</button></div>}
           </div>}
+          {trip?.area && (spot ? <PlaceMap key={`${spot.lon} ${spot.lat}`} spot={spot} change={() => setShown("map")} /> : <button type="button" className="find-link" onClick={() => setShown("map")}><Icon name="globe" size={17} />Find it on the map</button>)}
           <button type="button" className="pass-button" onClick={() => setShown("card")} aria-label="Your card, to show at the school"><Pass log={log} /></button>
           <ul className="to-do">
             {then && <li data-level={then.level}><Icon name="again" size={22} /><span><b>{then.level === "fresh" ? "Still fresh" : then.level === "rusty" ? "A refresher is a good idea" : "Do a refresher first"}</b><small>{then.count} {then.unit} by then</small></span></li>}
@@ -107,6 +126,7 @@ export function BeforeYouGo({ log, id, close, open }: { log: Log; id: string; cl
           </ul>
         </section>
       </Dialog>
+      {shown === "map" && trip && <FindPlace words={trip.area} choose={pin} close={() => setShown("")} />}
       {shown === "card" && <ToShow log={log} close={() => setShown("")} />}
       {shown === "who" && trip && <CouldMeet log={log} area={trip.area} list={who} close={() => setShown("")} open={open} />}
       {shown === "weights" && <Popup title="How much weight" onClose={() => setShown("")}><div className="rows">{weights.map(({ suit, weight, dive }) => <button type="button" className="row" key={suit} onClick={() => open(dive)}><b>{weight}<small>{suit ? `${suit} suit` : "No suit written down"}</small></b><em>{titleOf(dive).split(",")[0]}, {spellDate(dive.date)} ›</em></button>)}</div><p>A place to start. Fresh water, another tank or another suit changes it, so do a weight check.</p><button type="button" className="plain" onClick={() => setShown("")}>Close</button></Popup>}

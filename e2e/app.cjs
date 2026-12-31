@@ -22,9 +22,13 @@ const server = http.createServer((request, response) => {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return response.writeHead(404).end();
   for (const { source, headers } of rules) if (new RegExp(`^${source}$`).test(request.url)) for (const { key, value } of headers) response.setHeader(key, value);
   response.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
+  // /next/… is the same app with a newer version online, for updates.cjs.
+  if (newer.has(request.headers.host) && name === "/sw.js") return response.end(fs.readFileSync(file, "utf8").replace(/deepdive-\$\{"[^"]+"\}/, 'deepdive-${"9.9.9-1"}'));
+  if (newer.has(request.headers.host) && name === "/index.html") return response.end(fs.readFileSync(file, "utf8").replace("<body", '<body data-version="9.9.9"'));
   response.end(fs.readFileSync(file));
 });
 
+const newer = new Set();
 let wrong = 0;
 const ok = (name, value) => {
   if (!value) wrong++;
@@ -47,7 +51,7 @@ async function run(address) {
     if (message.type() === "error" && !/ERR_INTERNET_DISCONNECTED/.test(message.text())) errors.push(message.text());
   });
   // These have their own pages, so they run next to the rest.
-  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs", "./library.cjs", "./training.cjs", "./before.cjs"].map((name) => require(name)(b, address, ok, errors)));
+  const others = Promise.all(["./sync.cjs", "./extras.cjs", "./story.cjs", "./names.cjs", "./library.cjs", "./training.cjs", "./before.cjs", "./updates.cjs", "./places.cjs"].map((name) => require(name)(b, address, ok, errors, newer)));
   others.catch(() => undefined);
   const nav = (name) => p.locator(".bottom-nav").getByText(name).click();
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "deepdive-")), "backup.json");
@@ -176,14 +180,13 @@ async function run(address) {
   await nav("Settings");
   await p.getByRole("tab", { name: "Profile" }).click();
   await p.getByLabel("Dives before this app").fill("20");
-  await p.getByLabel("Certificate").fill("Open Water");
   await p.getByRole("tab", { name: "Data" }).click();
-  const [d] = await Promise.all([p.waitForEvent("download"), p.getByText("Download backup").click()]);
+  const [d] = await Promise.all([p.waitForEvent("download"), p.locator(".part summary", { hasText: "Backup" }).click().then(() => p.getByText("Download backup").click())]);
   await d.saveAs(file);
   const j = JSON.parse(fs.readFileSync(file));
   ok("backup 3 dives, group, before 20", j.dives.length == 3 && j.groups.length == 1 && j.profile.before == 20);
-  await p.getByText("Advanced").click();
-  await p.locator(".fold-body").getByText("Delete everything").click();
+  await p.locator(".part summary", { hasText: "This device" }).click();
+  await p.locator(".fold-body").getByRole("button", { name: "Delete", exact: true }).click();
   await p.locator(".pop-card").getByText("Delete", { exact: true }).click();
   await p.waitForTimeout(600);
   ok("all gone", await p.getByText("No dives yet").isVisible());
@@ -247,7 +250,7 @@ async function run(address) {
   await nav("Library");
   await p.getByRole("tab", { name: "Places" }).click();
   await p.locator(".land").first().click();
-  ok("a country shows its dive sites", (await p.locator(".land-in > button").count()) > 0);
+  ok("a country shows its dives", (await p.locator(".land-in > button").count()) > 0);
   const fresh = await (await p.context().browser().newContext({ viewport: { width: 384, height: 832 } })).newPage();
   await fresh.addInitScript(() => { if (localStorage.getItem("dd-story") === null) localStorage.setItem("dd-story", "false"); });
   await fresh.goto(p.url());
@@ -256,8 +259,7 @@ async function run(address) {
   await fresh.getByRole("tab", { name: "Places" }).click();
   const land = fresh.locator(".land").first(), many = parseInt(await land.locator("em").innerText(), 10);
   await land.click();
-  const inside = (await fresh.locator(".land-in > button span").allInnerTexts()).map((text) => parseInt(text.match(/(\d+) dives?$/)?.[1] || "1", 10));
-  ok("and all its dives are there", many > 0 && inside.reduce((sum, one) => sum + one, 0) === many);
+  ok("and all its dives are there", many > 0 && (await fresh.locator(".land-in > button").count()) === many);
   await fresh.locator(".world .borders").waitFor({ state: "attached" });
   ok("the fine map comes in", true);
   ok("and closes again", (await fresh.locator(".pop-card").count()) === 0);
@@ -346,7 +348,7 @@ async function run(address) {
   await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Places" }).click();
   await fresh.locator(".world button", { hasText: "3" }).first().click();
-  ok("the map comes closer, and shows who you met there", (await fresh.locator(".world .whole").isVisible()) && (await fresh.locator(".land-in .met-with button").count()) > 0);
+  ok("the map comes closer, with the dives below it", (await fresh.locator(".world .whole").isVisible()) && (await fresh.locator(".land-in > button").count()) === 3);
   await fresh.locator("nav").getByText("Library").click();
   await fresh.getByRole("tab", { name: "Wildlife" }).click();
   await fresh.getByText("Who else?").click();

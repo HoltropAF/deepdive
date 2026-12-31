@@ -1,4 +1,5 @@
 // The one place where the log is read and changed.
+import { rememberFound } from "./atlas";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { earned, levelOf, markOf } from "./badges";
 import { byDate, cleanDive, cleanGroup, fill, merge, met, numbered, strip, type Dive, type Group } from "./dives";
@@ -42,6 +43,7 @@ export function useLog() {
   const [all, setAll] = useState(load.dives);
   const [groups, setGroups] = useState(load.groups);
   const [profile, setProfileState] = useState(load.profile);
+  rememberFound(profile.found);
   const [shown, setShownState] = useState<Field[]>(() => read("dd-asks", firstFields));
   const [backedUp, setBackedUp] = useState(() => read("dd-backup", ""));
   const [toast, setToast] = useState<Toast | null>(null);

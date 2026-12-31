@@ -24,7 +24,7 @@ const pages = ["Wildlife", "Schools", "Buddies", "Places", "Gear"] as const;
 type Page = (typeof pages)[number];
 const dived = (one: Shelved) => (one.dives.length ? `${one.dives.length} ${one.dives.length === 1 ? "dive" : "dives"}` : "not dived yet");
 
-export function Library({ log, open }: { log: Log; open: (dive: Dive) => void }) {
+export function Library({ log, open, plan }: { log: Log; open: (dive: Dive) => void; plan: (id: string) => void }) {
   const [page, setPageState] = useState(() => { const last = read<Page>("dd-library", "Wildlife"); return pages.includes(last) ? last : "Wildlife"; });
   const setPage = (next: Page) => { setPageState(next); write("dd-library", next); window.scrollTo(0, 0); };
   useDepth(pages.indexOf(page), pages.length);
@@ -55,7 +55,7 @@ export function Library({ log, open }: { log: Log; open: (dive: Dive) => void })
         return <>{own.length > 0 && <Crew people={own} sceneOf={sceneOf} choose={choose} />}{others.length > 0 && <div className="tiles small">{others.map(tile)}</div>}</>;
       }}</Shelf>}
       {passing && <Popup title="Met along the way" onClose={() => setPassing(false)}><div className="tiles small">{listOf("buddy").filter((item) => item.passing).map((item) => tile(item, () => setPassing(false)))}</div></Popup>}
-      {page === "Places" && <Shelf key={page} list={listOf("place")} label="Find a dive site" one="place" more="places" empty="Fill in where you dived, and it appears here and on the map." above={(order) => <WorldMap log={log} sites={listOf("place")} order={order} open={open} choose={choose} />}>{(list) => (list.length < listOf("place").length ? rows(list) : null)}</Shelf>}
+      {page === "Places" && <Shelf key={page} list={listOf("place")} label="Find a dive site" one="place" more="places" empty="Fill in where you dived, and it appears here and on the map." above={(order) => <WorldMap log={log} sites={listOf("place")} order={order} open={open} choose={choose} plan={plan} />}>{(list) => (list.length < listOf("place").length ? rows(list) : null)}</Shelf>}
       {page === "Gear" && <Shelf key={page} list={listOf("gear")} label="Find a piece of gear" one="piece" more="pieces" empty="Fill in your suit, tank or weights when you log a dive." above={<Kits log={log} open={open} />}>{(list) => {
         // Your weights are on the cards above, so here only when you look for them.
         const pieces = list.length < listOf("gear").length ? undefined : list.filter((item) => item.sort !== "Weights");

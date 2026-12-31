@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Compass } from "./components/Compass";
 import { Icon, type IconName } from "./components/Icon";
 import { Party } from "./components/Party";
+import { UpdateBar } from "./components/UpdateBar";
 import { Visitor } from "./components/Visitor";
 import { listenForBack, pushScreen } from "./components/layers";
 import { DiveForm } from "./screens/DiveForm";
@@ -21,6 +22,7 @@ import { Library } from "./screens/Library";
 import { titleOf, type Dive, type Group } from "./dives";
 import { seasonNow } from "./seasons";
 import { moves } from "./settings";
+import { useUpdate } from "./updates";
 import { useLog } from "./useLog";
 import { useSync } from "./useSync";
 
@@ -28,6 +30,7 @@ export type Tab = "logs" | "wildlife" | "home" | "stats" | "settings";
 const tabs: Array<[Tab, IconName | null, string]> = [["logs", "watch", "Logs"], ["wildlife", "mask", "Library"], ["home", null, "Home"], ["stats", "dive", "Stats"], ["settings", "sliders", "Settings"]];
 
 export function App() {
+  const update = useUpdate();
   const log = useLog();
   const sync = useSync(log);
   const [tab, setTab] = useState<Tab>("home");
@@ -84,15 +87,16 @@ export function App() {
       <div className="sea" aria-hidden="true"><i className="rays two" /><i className="rays" /><div className="bubbles">{[1, 2, 3, 4, 5, 6].map((one) => <i key={one} />)}</div></div>
       {tab === "home" && <Home log={log} add={add} open={openDive} plan={plan} />}
       {tab === "logs" && <Logs log={log} add={add} open={openDive} openGroup={setGroupId} newGroup={() => setGroupForm({})} newCourse={(course) => setGroupForm({ course })} plan={plan} />}
-      {tab === "wildlife" && <Library log={log} open={openDive} />}
+      {tab === "wildlife" && <Library log={log} open={openDive} plan={plan} />}
       {tab === "stats" && <Stats log={log} open={openDive} />}
       {tab === "settings" && <Settings log={log} sync={sync} />}
 
       {(tab === "home" || tab === "wildlife") && moves() && <Visitor key={tab} found={() => log.find("shadow")} />}
 
+      <UpdateBar />
       <nav className="bottom-nav" aria-label="Main">
         {tabs.map(([id, icon, label]) => icon
-          ? <button type="button" key={id} className={tab === id ? "selected" : ""} aria-current={tab === id ? "page" : undefined} onClick={() => go(id)}><Icon name={icon} />{label}</button>
+          ? <button type="button" key={id} className={tab === id ? "selected" : ""} aria-current={tab === id ? "page" : undefined} onClick={() => go(id)}><Icon name={icon} />{label}{id === "settings" && update?.later && <i className="unseen" aria-label="a new version is ready" />}</button>
           : <button type="button" key={id} className={`home-button ${tab === id ? "selected" : ""} ${spinning ? "spinning" : ""}`} aria-label={label} aria-current={tab === id ? "page" : undefined}
               onClick={() => { if (held.current) { held.current = false; return; } go(id); }}
               onPointerDown={hold} onPointerUp={letGo} onPointerLeave={letGo} onPointerCancel={letGo} onContextMenu={(event) => event.preventDefault()}><Compass /></button>)}

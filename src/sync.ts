@@ -53,7 +53,7 @@ export function plan(local: Item[], before: Base, rows: Row[]): Plan {
     const movedThere = T !== B;
     // Your profile holds many small cards: changed on both sides, they go together.
     if (here && there && here.kind === "profile" && movedHere && movedThere) {
-      const both = tidyItem({ ...here, data: { ...here.data, ...there.data, cards: mergeCards(here.data.cards as Card[], there.data.cards as Card[]) } })!;
+      const both = tidyItem({ ...here, data: { ...here.data, ...there.data, found: { ...(here.data.found as object), ...(there.data.found as object) }, cards: mergeCards(here.data.cards as Card[], there.data.cards as Card[]) } })!;
       next.take.push(both); next.send.push({ ...both, deleted: false }); next.base[key] = markOf(both);
       continue;
     }

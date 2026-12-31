@@ -10,6 +10,7 @@
 .add{right:max(22px,calc(var(--side) - 78px));bottom:calc(22px + env(safe-area-inset-bottom))}
 .toast{left:calc(var(--rail) + 14px);bottom:calc(24px + env(safe-area-inset-bottom))}
 .visitor{left:var(--rail)}
+.update-bar{left:calc(var(--rail) + 14px);right:14px;bottom:calc(18px + env(safe-area-inset-bottom))}
 .sheet.dive-down{width:min(100%,600px)}
 /* Two in a row where a phone has one */
 .dive-list,.harbours,.crew:not(.placing .crew){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}

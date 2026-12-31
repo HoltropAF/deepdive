@@ -29,7 +29,7 @@ deepdive keeps the rest. You log a dive the way you made it, from the dive shop 
 
 **Is it free?** Yes, both the app and a copy of your own.
 
-**Who can see my dives?** Only you. Without an account they never leave your device, and in your own copy they're in a database that only you manage. There are no adverts and nobody is tracking you.
+**Who can see my dives?** Only you. Without an account they never leave your device, and in your own copy they're in a database that only you manage. There are no adverts and nobody is tracking you. Only the small street map of a trip you plan, and a place you look up yourself, come from OpenStreetMap.
 
 **Does it work on a boat?** Yes. Once you've opened it, it needs no internet at all.
 

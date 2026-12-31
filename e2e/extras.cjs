@@ -48,6 +48,7 @@ module.exports = async function extras(browser, address, ok, errors) {
 
   await nav("Settings");
   await p.getByRole("tab", { name: "Data" }).click();
+  await p.locator(".part summary", { hasText: "Add dives" }).click();
   await p.getByText("Let AI fill in your dives").click();
   await p.getByLabel("The answer of the AI").fill('Done:\n```json\n{"dives":[{"date":"2025-08-14","place":"House reef","group":"Bali","depth":"14 m","animals":["Manta ray"]},{"place":"x"}]}\n```');
   await p.getByText("See what is in it").click();
@@ -55,7 +56,7 @@ module.exports = async function extras(browser, address, ok, errors) {
   await p.getByRole("button", { name: "Add this dive" }).click();
   await p.getByText("1 dive added").waitFor();
 
-  const backup = await saved(() => p.getByText("Download backup").click());
+  const backup = await saved(async () => { await p.locator(".part summary", { hasText: "Backup" }).click(); await p.getByText("Download backup").click(); });
   ok("the photos are in the backup", JSON.parse(fs.readFileSync(backup, "utf8")).photos.length === 2);
   await p.getByRole("tab", { name: "General" }).click();
   for (let tap = 0; tap < 3; tap++) await p.locator(".puffer").click();

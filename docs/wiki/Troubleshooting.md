@@ -4,7 +4,7 @@
 
 Something not doing what you expected? Tap the sentence that sounds like your problem.
 
-One thing before you try anything big: download a backup first, under **Settings**, **Data**. And never clear the browser's site data without one, because that removes everything.
+One thing before you try anything big: download a backup first, under **Settings**, **Data**, **Backup**. And never clear the browser's site data without one, because that removes everything.
 
 ## In the app
 
@@ -20,7 +20,7 @@ Your dives are in one browser, at one web address. Open deepdive in the same bro
 <summary><b>There are dives in it that I never made</b></summary>
 <br>
 
-Those are the example dives. Switch them off in **Settings**, **Data**, **Example dives**. Your own dives stay.
+Those are the example dives. Switch them off in **Settings**, **Data**, **Add dives**. Your own dives stay.
 
 </details>
 
@@ -84,7 +84,7 @@ Look at **Movement** in **Settings**, **Look**. If your phone is set to less mot
 <summary><b>The app looks out of date</b></summary>
 <br>
 
-Tap **Check for updates** at the top of **Settings**. If there is a new version, it says **Update now**. Closing the app and opening it again works as well.<br><br>The icon on your home screen can stay the old one until you install the app again. Make a backup before you do.
+Tap **Check for updates** at the top of **Settings**. If there is a new version, it says **Update to** with its number. The app never updates by itself, so if you chose **Later** before, this is where you find it.<br><br>The icon on your home screen can stay the old one until you install the app again. Make a backup before you do.
 
 </details>
 
