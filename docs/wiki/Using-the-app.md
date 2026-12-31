@@ -15,6 +15,10 @@ This page goes along with you once: from an empty log to a dive with a stamp. Yo
   <br><i>An empty log, the same log with example dives, and Settings</i>
 </p>
 
+On a tablet, a computer or a phone on its side, the menu stands on the left, and a trip shows its dives next to it:
+
+<p align="center"><img src="images/tablet.png" width="86%" alt="Logs on a tablet: the menu on the left, a trip with its dives next to it"></p>
+
 Open [deepdive](https://deepdive-olive.vercel.app) on your phone. That's all: there is nothing to install and no account to make.
 
 Want to see first what it looks like with something in it? Tap **look around with example dives** **(1)**. They are invented and don't end up in a backup. Later you switch them off in **Settings**, **Data**.

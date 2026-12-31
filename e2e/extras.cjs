@@ -110,4 +110,20 @@ module.exports = async function extras(browser, address, ok, errors) {
   await fresh.goto(`${address}?visitor&season=halloween`);
   await fresh.locator(".visitor").dispatchEvent("click");
   ok("the rare visitor is a secret", await fresh.getByText("Secret badge: Big shadow!").isVisible());
+
+  // On a wide screen the menu stands on the left and nothing lies under it or falls off.
+  for (const [width, height] of [[1024, 768], [832, 384]]) {
+    await fresh.setViewportSize({ width, height });
+    await fresh.goto(address);
+    const wrong = [];
+    for (const name of ["Logs", "Library", "Stats", "Settings"]) {
+      await fresh.locator(".bottom-nav").getByText(name).click();
+      await fresh.waitForTimeout(250);
+      if (!await fresh.evaluate(() => {
+        const menu = document.querySelector(".bottom-nav").getBoundingClientRect();
+        return menu.width < 120 && menu.height === innerHeight && document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".page :is(h1,[role=tab])")].every((one) => { const at = one.getBoundingClientRect(); return at.left >= menu.right && at.right <= innerWidth; });
+      })) wrong.push(name);
+    }
+    ok(`a wide screen of ${width} by ${height} has the menu on the left`, wrong.length === 0);
+  }
 };

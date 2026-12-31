@@ -33,7 +33,7 @@ deepdive keeps the rest. You log a dive the way you made it, from the dive shop 
 
 **Does it work on a boat?** Yes. Once you've opened it, it needs no internet at all.
 
-**Does it work on my phone?** On iPhone, on Android and on a computer. It runs in the browser, and you can put it on your home screen so that it opens like any other app.
+**Does it work on my phone?** On iPhone, on Android, on a tablet and on a computer. On a wide screen, or with your phone on its side, the menu moves to the left and there's more in view. It runs in the browser, and you can put it on your home screen so that it opens like any other app.
 
 **I already have a logbook. Do I have to type it all over?** No. If you use ChatGPT, Claude or another AI, [it can write out your old dives](Using-the-app.md#bring-in-an-old-logbook) from screenshots or photos of the pages.
 

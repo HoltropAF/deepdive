@@ -18,7 +18,7 @@ import { GroupRow } from "./GroupSheet";
 import { Training } from "./Training";
 
 function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log; group: Group; dives: Dive[]; startOpen: boolean; open: (dive: Dive) => void; openGroup: (id: string) => void }) {
-  const [shown, setShown] = useState(startOpen);
+  const [shown, setShown] = useState(() => startOpen || matchMedia("(min-width:640px)").matches);
   const best = highlight(dives, log.dives[log.dives.length - 1]);
   const animals = [...new Set([...dives].reverse().flatMap((dive) => dive.animals))];
   return (
@@ -29,8 +29,9 @@ function GroupCard({ log, group, dives, startOpen, open, openGroup }: { log: Log
         </Scene>
       </button>
       <Stairs dives={dives} open={open} />
+      {dives.length > 0 && <div className="group-dives">
       {shown && dives.map((dive, index) => <GroupRow key={dive.id} dive={dive} group={group} index={index} number={log.numbers.get(dive.id)} open={open} />)}
-      {dives.length > 0 && <button type="button" className="group-more" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? "Hide the dives" : "Show the dives"}</button>}
+      <button type="button" className="group-more" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? "Hide the dives" : "Show the dives"}</button></div>}
     </article>
   );
 }
