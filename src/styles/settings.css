@@ -1,10 +1,10 @@
 /* Settings: folder tabs joined to one panel, as in the other apps */
 .settings{padding-inline:28px}
 .version-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:0 2px 6px;font-size:.8rem;color:var(--muted)}
-.version-bar>span{margin-right:auto}.version-bar>button{min-height:40px;font-weight:700;color:var(--strong)}.version-bar>p{flex:1 1 100%}
+.version-bar>span{margin-right:auto}.version-bar>button{min-height:44px;font-weight:700;color:var(--strong)}.version-bar>p{flex:1 1 100%}
 .unseen{display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:#e8604a}
 .folder-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;border-bottom:1px solid var(--edge)}
-.folder-tabs button{position:relative;height:40px;border:1px solid var(--edge);border-bottom:0;border-radius:9px 9px 0 0;background:var(--tab);font-size:.8rem;font-weight:600;color:var(--strong)}
+.folder-tabs button{position:relative;height:40px;border:1px solid var(--edge);border-bottom:0;border-radius:9px 9px 0 0;background:var(--tab);font-size:min(.8rem,3.7vw);font-weight:600;color:var(--strong)}
 .folder-tabs [aria-selected=true]{background:var(--panel);font-weight:800}
 .folder-tabs [aria-selected=true]::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;background:var(--panel)}
 .settings [role=tabpanel]{padding:16px 16px 18px;border:1px solid var(--edge);border-top:0;border-radius:0 0 12px 12px;background:var(--panel)}
@@ -15,7 +15,7 @@
 .setting.file{position:relative;cursor:pointer}.setting.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.setting.file:focus-within{outline:3px solid var(--mid)}
 .theme-row{gap:10px}.theme-row .segmented{flex:1;max-width:250px}
 .segmented{display:flex;gap:3px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--mid) 16%,var(--panel))}
-.segmented button{flex:1;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;border:1px solid transparent;border-radius:11px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.segmented button{flex:1;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;border:1px solid transparent;border-radius:11px;font-size:min(.82rem,4vw);font-weight:600;color:var(--muted)}
 .segmented [aria-checked=true]{background:var(--card);border-color:var(--line);color:var(--strong);font-weight:800}
 .segmented.swatches{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0;background:none}
 .segmented.swatches button{justify-content:flex-start;gap:8px;padding:6px 12px;border-color:var(--line);background:var(--card)}
@@ -34,7 +34,7 @@
 .profile-card img,.initials{width:46px;height:46px}.profile-card small{display:block}.profile-card b{overflow-wrap:anywhere}
 .initials{display:grid;place-items:center;flex:none;border-radius:50%;background:var(--brand);color:var(--on-brand);font:700 1.15rem Gelasio,Georgia,serif}
 .results{margin-top:6px}
-.quick{margin:16px 0 0 15px;display:grid;justify-items:start}.quick a{min-height:34px;display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:600;text-decoration:none}
+.quick{margin:10px 0 0 15px;display:grid;justify-items:start}.quick a{min-height:44px;display:flex;align-items:center;gap:5px;font-size:.88rem;font-weight:600;text-decoration:none}
 .credits{margin-top:16px;text-align:center;font-size:.82rem;line-height:1.4;color:var(--muted)}
 .puffer{position:relative;z-index:2;display:block;width:72px;margin:0 auto 2px;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 .puffer img{display:block;width:100%;transform-origin:50% 84%;transition:scale .18s cubic-bezier(.3,1.6,.6,1)}

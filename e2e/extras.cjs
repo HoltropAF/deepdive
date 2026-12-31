@@ -71,6 +71,16 @@ module.exports = async function extras(browser, address, ok, errors) {
   await p.getByRole("radio", { name: "Night" }).click();
   for (let step = 0; step < 24; step++) await p.mouse.move(40 + step * 13, 500 + (step % 5) * 14);
   ok("the water lights up at night", (await p.locator(".night-lights i").count()) > 5);
+  // Larger letters: the words stay on the watch and every tab stays on the screen.
+  await nav("Stats");
+  await p.getByRole("tab", { name: "Overall", exact: true }).click();
+  await p.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const over = await p.evaluate(() => {
+    const watch = document.querySelector(".watch").getBoundingClientRect(), words = [...document.querySelectorAll(".watch-text :is(small,strong,b)")];
+    return words.some((word) => word.getBoundingClientRect().width > watch.width * 0.66) || [...document.querySelectorAll("[role=tab],.bottom-nav button")].some((one) => one.getBoundingClientRect().right > innerWidth || one.scrollWidth > one.clientWidth + 1);
+  });
+  await p.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  ok("large letters fit too", !over);
   // Moving things take graphics memory. What is out of sight has to rest, and what is done moving has to let go.
   await nav("Library");
   await p.getByRole("tab", { name: "Wildlife", exact: true }).click();

@@ -1,8 +1,8 @@
 /* Wildlife */
 .animal{display:grid;place-items:center;width:58px;height:58px;font:700 1.5rem Gelasio,Georgia,serif;color:var(--on-pale)}
 .animal img{width:100%;height:100%;object-fit:contain;display:block}
-.line-tabs{display:flex;gap:min(22px,5vw);white-space:nowrap;margin:10px 0 14px}
-.line-tabs button{min-height:40px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.line-tabs{display:flex;flex-wrap:wrap;gap:0 min(22px,5vw);white-space:nowrap;margin:8px 0 12px}
+.line-tabs button{min-height:44px;color:color-mix(in srgb,var(--strong) 70%,var(--muted));font-weight:600;border-bottom:3px solid transparent}
 .line-tabs [aria-selected=true]{color:var(--strong);border-color:var(--brand)}
 .often b{font-size:.76rem;overflow-wrap:break-word;max-width:100%}
 .often .animal:not(:has(img)){border-radius:50%;background:var(--pale)}
@@ -42,7 +42,7 @@
 .wildlife .filters~.sub{margin-top:10px}.animal-form form{display:block;min-width:0}.animal-form .form{grid-template-columns:minmax(0,1fr)}.animal-form fieldset{min-width:0}.animal-form .chips.scroll{margin-inline:0;padding-inline:0}.animal-form .actions{margin-top:14px}.spot .plain{margin-top:5px}
 /* Above the water: the sky, one search bar and two toggles of the same make */
 .sunlight{position:absolute;z-index:1;inset:env(safe-area-inset-top) 0 auto;height:700px;overflow:hidden;pointer-events:none}.sunlight svg{position:absolute;right:0;top:0;overflow:visible}.at-night .sunlight{opacity:.6}
-.up-here{position:relative;z-index:3;margin:calc(-22px - env(safe-area-inset-top)) -22px 0;padding:calc(22px + env(safe-area-inset-top)) 22px 56px;background:linear-gradient(var(--air0),var(--air1))}.up-here>:not(.sky){position:relative}
+.up-here{position:relative;z-index:3;margin:calc(-22px - env(safe-area-inset-top)) -22px 0;padding:calc(22px + env(safe-area-inset-top)) 22px 56px;background:linear-gradient(var(--air0) 46%,var(--air1))}.up-here>:not(.sky){position:relative}
 .up-here h1{color:#fff;font-size:2.3rem;line-height:1.2;margin:0 0 12px;text-shadow:0 1px 10px #02141a50}
 .sky{position:absolute;inset:0;pointer-events:none}.orb{position:absolute;right:-34px;top:calc(env(safe-area-inset-top) - 34px);width:160px}.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}.clouds{position:absolute;left:0;right:0;bottom:4px;width:100%;fill:#fff;opacity:.2}
 .waterline{position:absolute;inset:auto 0 -13px;width:100%;height:14px}.waterline .above{fill:var(--air1)}.waterline .edge{fill:none;stroke:#effcff;stroke-opacity:.8;stroke-width:2.500;vector-effect:non-scaling-stroke}
@@ -54,12 +54,12 @@
 .up-here .chosen{margin:9px 0 -4px}
 .elsewhere{display:block;margin:18px 2px -14px;min-height:34px;font-weight:700}.wildlife .empty{color:#fff;padding-top:40px}.wildlife .empty .plain{display:block;margin:12px auto 0}
 /* A fish still to fill in: the animal you want to add */
-.who-else button{position:absolute;top:30px;right:-8px;width:112px;display:grid;justify-items:center;gap:1px;color:#fff;font-size:.8rem;font-weight:600;text-shadow:0 0 3px #02141a,0 0 6px #02141a}.who-else svg{width:80px;fill:#ffffff12;stroke:#e6fbff;stroke-opacity:.8;stroke-width:1.800;stroke-linecap:round;stroke-dasharray:4.500 5}.who-else path+path{stroke-dasharray:none;stroke-width:2.400}
+.who-else button{position:absolute;top:30px;right:-8px;width:112px;display:grid;justify-items:center;gap:1px;color:#fff;font-size:.8rem;font-weight:700;text-shadow:0 0 3px #02141a,0 0 6px #02141a}.who-else svg{width:80px;fill:#ffffff12;stroke:#e6fbff;stroke-opacity:.8;stroke-width:1.800;stroke-linecap:round;stroke-dasharray:4.500 5}.who-else path+path{stroke-dasharray:none;stroke-width:2.400}
 .who-else .alone{position:static;margin:20px auto}
 
 /* The Library: shelves next to the animals */
-.up-here .line-tabs{margin:-6px 0 10px;gap:min(18px,4.4vw)}.up-here .line-tabs button{color:#fff;opacity:.86;text-shadow:0 1px 6px #02141a60}.up-here .line-tabs [aria-selected=true]{color:#fff;opacity:1;border-color:#fff}
-.library .line-tabs{gap:min(18px,4.4vw)}.shelf-top{display:flex;gap:9px;align-items:center;margin-bottom:14px}.shelf-top .search{flex:1;min-width:0;margin:0;padding-right:3px}.library .search .tune{border-color:var(--line);color:var(--strong)}.shelf-top .round{flex:none}.library .chosen{margin:0 0 12px}
+.up-here .line-tabs{margin:-8px 0 8px;gap:0 min(18px,4.4vw)}.up-here .line-tabs button{color:#fff;text-shadow:0 1px 5px #02141a90}.up-here .line-tabs [aria-selected=true]{color:#fff;opacity:1;border-color:#fff}
+.library .line-tabs{gap:0 min(18px,4.4vw)}.shelf-top{display:flex;gap:9px;align-items:center;margin-bottom:14px}.shelf-top .search{flex:1;min-width:0;margin:0;padding-right:3px}.library .search .tune{border-color:var(--line);color:var(--strong)}.shelf-top .round{flex:none}.library .chosen{margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}.tiles button{display:grid;justify-items:center;align-content:start;min-width:0;text-align:center}.tiles svg{width:100%;display:block;filter:drop-shadow(0 6px 10px #02141a55)}.tiles b{margin-top:8px;font:700 1.05rem/1.2 Gelasio,Georgia,serif;color:var(--strong);overflow-wrap:anywhere}.tiles small{color:var(--muted);font-size:.82rem}.tiles .portrait svg{width:min(118px,82%)}
 .tiles.small{grid-template-columns:repeat(3,1fr)}.tiles.small .portrait svg{width:78px}.tiles.small b{font-size:.92rem}
 .sheet.library-card{padding-top:0}.library-card .close{position:sticky;z-index:2;float:right;top:14px;margin:0 -6px 0 0}.library-card>header{position:relative;margin:0 -22px;padding:24px 22px 16px;background:repeating-linear-gradient(transparent 0 36px,#ffffff0b 36px 38px),hsl(var(--h) 50% 25%);color:#fff}.library-card h1{color:#fff;overflow-wrap:anywhere}.library-card>header p{margin:2px 0 0;font-size:.92rem}.art{display:block;width:min(236px,70%);margin:10px auto 0}.art svg{display:block;width:100%;filter:drop-shadow(0 8px 14px #02141a70)}.art.face{width:142px}

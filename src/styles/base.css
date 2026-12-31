@@ -33,7 +33,7 @@ a{color:var(--strong)}
 
 /* The bar at the bottom, with the compass in the middle */
 .bottom-nav{position:fixed;z-index:10;inset:auto 0 0;margin:auto;max-width:480px;display:grid;grid-template-columns:repeat(5,1fr);height:calc(82px + env(safe-area-inset-bottom));padding:8px 8px calc(14px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
-.bottom-nav button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;font-size:.75rem;color:var(--muted)}
+.bottom-nav button{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;font-size:min(.75rem,4.2vw);color:var(--muted)}
 .bottom-nav .selected{color:var(--strong);font-weight:800}
 .bottom-nav .home-button{justify-self:center;width:64px;height:64px;margin-top:-30px;place-items:center;border-radius:50%;border:4px solid var(--bar);background:hsl(var(--h) var(--s) 17%);color:hsl(var(--h) 60% 86%);box-shadow:0 0 0 2px var(--line);-webkit-touch-callout:none;user-select:none;touch-action:manipulation}
 .bottom-nav .home-button.selected{box-shadow:0 0 0 3px var(--brand),0 0 0 6px var(--pale)}
@@ -41,3 +41,7 @@ a{color:var(--strong)}
 @keyframes spin{to{rotate:1080deg}}
 /* A swipe to the side goes to the next tab, so the phone itself only scrolls up and down. Rows that scroll sideways still do. */
 .page{touch-action:pan-y pinch-zoom}
+/* What you see stays small, what you can tap is 44 high. */
+:is(.chip,.segmented button,.tune,.table-head button,.folder-tabs button,.world button,.filtered button){position:relative}
+:is(.chip,.segmented button,.tune,.table-head button,.folder-tabs button,.world button,.filtered button)::before{content:"";position:absolute;inset:50% 0 auto;height:max(100%,44px);translate:0 -50%}
+.social a{position:relative}.social a::before{content:"";position:absolute;inset:-9px -5px}

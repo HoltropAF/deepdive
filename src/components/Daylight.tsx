@@ -35,7 +35,7 @@ const Feast = ({ season }: { season: Season | "" }) => {
 export const Sky = ({ night, boat, season = "" }: { night: boolean; boat: boolean; season?: Season | "" }) => (
   <div className="sky" aria-hidden="true">
     <svg className="orb" viewBox="0 0 160 160">
-      <radialGradient id="sun-glow"><stop stopColor="#fff" stopOpacity=".75" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+      <radialGradient id="sun-glow"><stop stopColor="#fff" stopOpacity=".75" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></radialGradient>
       <circle cx="80" cy="80" r="80" fill="url(#sun-glow)" opacity={night ? 0.45 : 1} />
       {night ? <><circle cx="80" cy="80" r="16" fill="#e9f3fb" /><g fill="#b9cfe2"><circle cx="74.500" cy="75.500" r="3.700" /><circle cx="86" cy="82" r="4.500" /><circle cx="77" cy="88" r="2.400" /><circle cx="84.500" cy="72" r="1.900" /></g></> : <circle cx="80" cy="80" r="17" fill="#fff" />}
     </svg>
