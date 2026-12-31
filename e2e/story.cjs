@@ -16,6 +16,13 @@ module.exports = async function story(browser, address, ok, errors) {
   await p.locator("[data-line=area] input").fill("Curaçao");
   await p.locator("[data-line=area] input").press("Enter");
   await choose("weather", "rain");
+  // A 4 and a 9 are wider than a 1: no digit may be cut off.
+  const cut = [];
+  for (const number of ["44", "49", "9", "100", "28.5"]) {
+    await p.getByLabel("Deepest, m", { exact: true }).fill(number);
+    if (await p.getByLabel("Deepest, m", { exact: true }).evaluate((field) => { const pen = document.createElement("canvas").getContext("2d"); pen.font = getComputedStyle(field).font; return pen.measureText(field.value).width > field.clientWidth; })) cut.push(number);
+  }
+  ok("the big numbers fit in their field", cut.length === 0, cut.join());
   await p.getByLabel("Deepest, m", { exact: true }).fill("14");
   await p.getByLabel("Search, or type any animal").fill("Clownfish");
   await p.locator("textarea").fill("Nemo said hello.");

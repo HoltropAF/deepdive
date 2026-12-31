@@ -49,6 +49,8 @@
 .name-input{position:relative;display:block}.name-menu{position:absolute;z-index:4;left:0;right:0;top:calc(100% + 4px);display:grid;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 8px 22px #02141a40}.name-menu :is(.option,.guess){color:var(--strong)}
 .start .deeper{left:28px;right:28px}
 .numbers{display:flex;flex-wrap:wrap;gap:12px 30px}.number{display:grid;gap:2px;font-size:.92rem}.number span{display:flex;align-items:baseline;gap:7px}.number i{font:700 1.3rem Gelasio,Georgia,serif}
+/* The number itself decides how wide its field is: a 4 is wider than a 1. */
+.number .as-wide{display:inline-grid;font:700 3.2rem/1 Gelasio,Georgia,serif}.number .as-wide::after{content:attr(data-text);visibility:hidden;white-space:pre;padding:0 .06em}.number .as-wide>*,.number .as-wide::after{grid-area:1/1;min-width:0}.dive-down .number .as-wide input{width:0;min-width:100%}
 .dive-down .number input{min-height:54px;padding:0;border:0;border-bottom:2px dashed #ffffff90;border-radius:0;background:none;font:700 3.2rem/1 Gelasio,Georgia,serif;color:#fff}.dive-down .number input:not(:placeholder-shown){border-color:transparent}
 .deeper{position:absolute!important;z-index:3!important;left:78px;right:24px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:3px;min-height:52px;font-size:.9rem;font-weight:600;color:#fff;text-shadow:0 1px 5px #02141a}.deeper i{width:11px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;rotate:45deg}
 section.reef::before,section.reef::after{bottom:108px!important}
