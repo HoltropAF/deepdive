@@ -300,6 +300,7 @@ async function run(address) {
   ok("no calendar until you ask for it", (await fresh.getByRole("tab", { name: "Calendar" }).count()) === 0);
   await fresh.locator("nav").getByText("Settings").click();
   await fresh.getByRole("tab", { name: "Logs" }).click();
+  await fresh.locator(".part summary", { hasText: "Extra views" }).click();
   await fresh.getByRole("switch", { name: "Calendar", exact: true }).click();
   await fresh.locator("nav").getByText("Logs").click();
   await fresh.getByRole("tab", { name: "Calendar" }).click();

@@ -20,9 +20,9 @@ export function Switch({ label, checked, onChange, disabled }: { label: string; 
 }
 
 // A row that shows its current value and opens in place. One is open at a time.
-export function Fold({ title, value, children, className = "", open = false }: { title: string; value?: ReactNode; children: ReactNode; className?: string; open?: boolean }) {
+export function Fold({ title, value, children, className = "", open = false, within = false }: { title: string; value?: ReactNode; children: ReactNode; className?: string; open?: boolean; within?: boolean }) {
   return (
-    <details className={`fold ${className}`} name="fold" open={open || undefined}>
+    <details className={`fold ${className}`} name={within ? "fold-within" : "fold"} open={open || undefined}>
       <summary><b>{title}</b>{value !== undefined && <em>{value}</em>}</summary>
       <div className="fold-body">{children}</div>
     </details>

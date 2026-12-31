@@ -57,7 +57,7 @@ These are all the things you can write down:
 
 After a deep dive you can have more than one stop. Tap **Another stop** and give each its depth and minutes. The line of your dive then shows a step for every stop, on the home screen, in your logbook and in the picture you share.
 
-It doesn't ask everything at first. In **Settings**, **Logs** you choose what the form asks. Turning something off never deletes what you wrote before. Always do a safety stop? Choose there that a new dive starts with it switched on.
+It doesn't ask everything at first. In **Settings**, **Logs**, under **A new dive**, you choose what the form asks. Turning something off never deletes what you wrote before. Always do a safety stop? Choose there that a new dive starts with it switched on.
 
 **Photos.** At most three per dive. They are made smaller, so they fit on your phone.
 

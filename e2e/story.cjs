@@ -86,6 +86,7 @@ module.exports = async function story(browser, address, ok, errors) {
 
   await nav("Settings");
   await p.getByRole("tab", { name: "Logs" }).click();
+  await p.locator(".part summary", { hasText: "Extra views" }).click();
   await p.getByRole("switch", { name: "Dive again" }).click();
   await nav("Logs");
   await p.locator(".dive-card").filter({ hasText: "Coral corner" }).click();

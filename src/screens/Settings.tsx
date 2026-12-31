@@ -51,9 +51,9 @@ function Pref({ of, name, about }: { of: "dutch" | "party" | "stop"; name: strin
   const [on, setOn] = useState(() => pref(of));
   return <div className="setting"><span><b>{name}</b><small>{about}</small></span><Switch label={name} checked={on} onChange={(next) => { setOn(next); setPref(of, next); }} /></div>;
 }
-function PrefList<K extends "start" | "moment">({ of, name, options }: { of: K; name: string; options: ReadonlyArray<readonly [Prefs[K], string]> }) {
+function PrefList<K extends "start" | "moment">({ of, name, options, within }: { of: K; name: string; within?: boolean; options: ReadonlyArray<readonly [Prefs[K], string]> }) {
   const [now, setNow] = useState(() => pref(of));
-  return <Fold title={name} value={options.find(([id]) => id === now)?.[1]}><Segmented className="swatches" label={name} value={now} options={options.map(([value, label]) => ({ value, label }))} onChange={(next) => { setNow(() => next); setPref(of, next); }} /></Fold>;
+  return <Fold within={within} title={name} value={options.find(([id]) => id === now)?.[1]}><Segmented className="swatches" label={name} value={now} options={options.map(([value, label]) => ({ value, label }))} onChange={(next) => { setNow(() => next); setPref(of, next); }} /></Fold>;
 }
 
 function Look() {
@@ -76,14 +76,16 @@ function Look() {
         <p>{lights.find(([id]) => id === light)![2]}.</p>
         <Segmented className="swatches lights" label="Light in the water" value={light} onChange={(next) => { setLight(next); write("dd-light", next); shine(); }} options={lights.map(([value, label]) => ({ value, label, mark: <i className="light-mark" data-light={value} aria-hidden="true" /> }))} />
       </Fold>
-      <div className="setting"><span><b>Movement</b><small>Bubbles, and pages that float in</small></span><Switch label="Movement" checked={motion} onChange={(next) => { setMotion(next); write("dd-motion", next); applyLook(); }} /></div>
-      <div className="setting"><span><b>Seasons</b><small>Something small on special days, like a hat for the puffer</small></span><Switch label="Seasons" checked={seasons} onChange={(next) => { setSeasons(next); write("dd-seasons", next); }} /></div>
-      <Pref of="party" name="Celebrations" about="A small party for a new animal, badge or level. Off tells it in one line" />
-      <h2>When you open it</h2>
       <PrefList of="start" name="Open the app on" options={starts} />
-      <h2>Animals</h2>
-      <PrefList of="moment" name="Wildlife starts" options={moments} />
-      <Pref of="dutch" name="Dutch names" about="On the card of an animal. Searching in Dutch always works" />
+      <Fold className="part" title="Movement" value="Bubbles, parties">
+        <div className="setting"><span><b>Movement</b><small>Bubbles, and pages that float in</small></span><Switch label="Movement" checked={motion} onChange={(next) => { setMotion(next); write("dd-motion", next); applyLook(); }} /></div>
+        <div className="setting"><span><b>Seasons</b><small>Something small on special days, like a hat for the puffer</small></span><Switch label="Seasons" checked={seasons} onChange={(next) => { setSeasons(next); write("dd-seasons", next); }} /></div>
+        <Pref of="party" name="Celebrations" about="A small party for a new animal, badge or level. Off tells it in one line" />
+      </Fold>
+      <Fold className="part" title="Animals" value="Day or night, names">
+        <PrefList within of="moment" name="Wildlife starts" options={moments} />
+        <Pref of="dutch" name="Dutch names" about="On the card of an animal. Searching in Dutch always works" />
+      </Fold>
     </section>
   );
 }
@@ -113,16 +115,20 @@ function LogsPage({ log }: { log: Log }) {
   const [up, setUp] = useState(() => read("dd-trips-up", false));
   return (
     <section>
-      <h2>What you see</h2>
-      <div className="setting"><span><b>Dive again</b><small>Open a dive screen by screen. Off opens your logbook straight away</small></span><Switch label="Dive again" checked={story} onChange={(next) => { setStory(next); write("dd-story", next); }} /></div>
-      <div className="setting"><span><b>Calendar</b><small>A year at a glance, as a third view</small></span><Switch label="Calendar" checked={calendar} onChange={(next) => { setCalendar(next); write("dd-calendar", next); }} /></div>
-      <div className="setting"><span><b>Trips</b><small>How they start. The button in the search bar of Logs switches</small></span><Segmented label="Trips" value={small ? "small" : "large"} options={[{ value: "large", label: "Large" }, { value: "small", label: "Compact" }]} onChange={(next) => { setSmall(next === "small"); startTrips(next === "small"); }} /></div>
-      <div className="setting"><span><b>First in line</b><small>For your trips</small></span><Segmented label="First in line" value={up ? "old" : "new"} options={[{ value: "new", label: "Latest" }, { value: "old", label: "Oldest" }]} onChange={(next) => { setUp(next === "old"); write("dd-trips-up", next === "old"); }} /></div>
-      <h2>A new dive</h2>
-      <Pref of="stop" name="Start with a safety stop" about="Already switched on in a new dive. You can still change it" />
-      <h2>What the form asks</h2>
-      <p className="hint">The dive site and the date are always there. Turning something off never deletes what you wrote before.</p>
-      {fields.map(([id, name]) => <div className="setting tight" key={id}><b>{name}</b><Switch label={name} checked={log.shown.includes(id)} onChange={(on) => log.setShown(on ? [...log.shown, id] : log.shown.filter((one) => one !== id))} /></div>)}
+      <h2>Your logbook</h2>
+      <Fold className="part" title="Trips" value={`${small ? "Compact" : "Large"}, ${up ? "oldest" : "latest"} first`}>
+        <div className="setting"><span><b>Size</b><small>How they start. The button in the search bar of Logs switches</small></span><Segmented label="Size" value={small ? "small" : "large"} options={[{ value: "large", label: "Large" }, { value: "small", label: "Compact" }]} onChange={(next) => { setSmall(next === "small"); startTrips(next === "small"); }} /></div>
+        <div className="setting"><span><b>First in line</b><small>In your list of trips</small></span><Segmented label="First in line" value={up ? "old" : "new"} options={[{ value: "new", label: "Latest" }, { value: "old", label: "Oldest" }]} onChange={(next) => { setUp(next === "old"); write("dd-trips-up", next === "old"); }} /></div>
+      </Fold>
+      <Fold className="part" title="Extra views" value={[story && "Dive again", calendar && "Calendar"].filter(Boolean).join(", ") || "None"}>
+        <div className="setting"><span><b>Dive again</b><small>Open a dive screen by screen. Off opens your logbook straight away</small></span><Switch label="Dive again" checked={story} onChange={(next) => { setStory(next); write("dd-story", next); }} /></div>
+        <div className="setting"><span><b>Calendar</b><small>A year at a glance, as a third view</small></span><Switch label="Calendar" checked={calendar} onChange={(next) => { setCalendar(next); write("dd-calendar", next); }} /></div>
+      </Fold>
+      <Fold className="part" title="A new dive" value={`Asks ${fields.filter(([id]) => log.shown.includes(id)).length} of ${fields.length}`}>
+        <Pref of="stop" name="Start with a safety stop" about="Already switched on in a new dive. You can still change it" />
+        <p className="hint">The dive site and the date are always there. Turning something off never deletes what you wrote before.</p>
+        {fields.map(([id, name]) => <div className="setting tight" key={id}><b>{name}</b><Switch label={name} checked={log.shown.includes(id)} onChange={(on) => log.setShown(on ? [...log.shown, id] : log.shown.filter((one) => one !== id))} /></div>)}
+      </Fold>
     </section>
   );
 }
@@ -239,8 +245,7 @@ export function Settings({ log, sync }: { log: Log; sync: Sync }) {
     const element = goTo.current;
     if (!element) return;
     goTo.current = null;
-    const part = element.closest("details");
-    if (part) part.open = true;
+    for (let part = element.closest("details"); part; part = part.parentElement?.closest("details") || null) part.open = true;
     element.scrollIntoView({ block: "center" });
     (element.matches("button") ? element : element.querySelector<HTMLElement>("input, button, summary"))?.focus({ preventScroll: true });
   });

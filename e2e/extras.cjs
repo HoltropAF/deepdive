@@ -161,7 +161,12 @@ module.exports = async function extras(browser, address, ok, errors) {
   ok("and stays that way while the app is open", (await p.locator(".log-line").count()) > 0);
   await p.getByLabel("Large cards", { exact: true }).click();
   await nav("Settings");
+  await p.getByRole("tab", { name: "General", exact: true }).click();
+  await p.locator(".settings .search input").fill("wildlife starts");
+  await p.locator(".settings").getByRole("button", { name: /Wildlife starts/ }).click();
+  ok("a choice inside a part is found, and both open", await p.getByRole("radio", { name: "By the clock" }).last().isVisible());
   await p.getByRole("tab", { name: "Logs", exact: true }).click();
+  await p.locator(".part summary", { hasText: "Trips" }).click();
   await p.getByRole("radio", { name: "Compact" }).click();
   await p.waitForTimeout(300);
   await p.reload();

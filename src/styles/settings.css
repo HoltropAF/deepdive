@@ -65,4 +65,4 @@ body:has(.toast) .add{bottom:calc(168px + env(safe-area-inset-bottom))}
 .shell:has(.update-bar) :is(.home-buttons,.met-line){translate:0 -70px}.shell:has(.update-bar) .add{translate:0 -76px}
 .bottom-nav button:not(.home-button){position:relative}.bottom-nav .unseen{position:absolute;top:8px;left:calc(50% + 9px);margin:0}
 /* The parts of Data */
-.part .fold-body{gap:0;margin:0 0 12px;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--mid) 9%,var(--card))}.part .setting:last-child{border-bottom:0}.part .setting .danger{flex:none;width:auto;min-height:40px;margin:0;padding:0 16px}
+.part>.fold-body{gap:0;margin:0 0 12px;padding:0 12px;border-radius:14px;background:color-mix(in srgb,var(--mid) 9%,var(--card))}.part :is(.setting,.fold):last-child{border-bottom:0}.part .setting .danger{flex:none;width:auto;min-height:40px;margin:0;padding:0 16px}
