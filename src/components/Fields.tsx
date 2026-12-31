@@ -1,23 +1,9 @@
-// The parts of the forms: choosing with one tap, a number with a step, and a list you pick from or add to.
+// A list you pick from or add to, for the forms.
 import { type ReactNode } from "react";
-import { suits, names, optionsOf, type Drawn } from "../screens/words";
 import { dutchOf, dutchWords } from "../dutch";
 import { factsOf } from "../facts";
 import { alsoCalled, realName } from "../kinds";
 import { Icon } from "./Icon";
-
-// A second tap on what is chosen clears it.
-export function Tiles({ field, value, onChange }: { field: Drawn; value: string; onChange: (value: string) => void }) {
-  return (
-    <fieldset className="tiles-field"><legend>{names[field]}</legend>
-      <div>{optionsOf(field).map((option) => <button type="button" key={option.value} aria-pressed={option.value === value} onClick={() => onChange(option.value === value ? "" : option.value)}><Icon name={option.icon} size={24} />{option.label}</button>)}</div>
-    </fieldset>
-  );
-}
-
-export function SuitChips({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return <fieldset><legend>Suit</legend><div className="chips">{suits.map((suit) => <button type="button" className={`chip ${suit === value ? "on" : ""}`} aria-pressed={suit === value} key={suit} onClick={() => onChange(suit === value ? "" : suit)}>{suit}</button>)}</div></fieldset>;
-}
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 export const has = (list: string[], name: string) => list.some((one) => same(one, name));
@@ -47,8 +33,3 @@ export function Pick({ label, hint, chosen, all, typed, setTyped, onChange, mark
 }
 // What is still typed when you save counts too, so nothing gets lost.
 export const withTyped = (list: string[], typed: string, all: string[]) => { const wanted = typed.trim(); return wanted && !has(list, wanted) ? [...list, find(all, wanted)] : list; };
-
-const other = [["tank", "Tank", "Aluminium, 11 l"], ["weight", "Weights", "6 kg, just right"], ["gear", "Other gear", "Hood, gloves, a torch"]] as const;
-export function GearFields({ value, put }: { value: Record<"suit" | "tank" | "weight" | "gear", string>; put: (key: "suit" | "tank" | "weight" | "gear", value: string) => void }) {
-  return <><SuitChips value={value.suit} onChange={(next) => put("suit", next)} />{other.map(([key, label, hint]) => <label key={key}>{label}<input value={value[key]} onChange={(event) => put(key, event.target.value)} placeholder={hint} /></label>)}</>;
-}

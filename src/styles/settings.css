@@ -11,7 +11,7 @@
 .settings section>h2{margin-bottom:2px}
 .hint{font-size:.82rem;line-height:1.45;color:var(--muted);margin:4px 0 6px}
 .setting b{font-size:.92rem}.setting.tight{min-height:48px;padding-block:2px}.setting:last-child{border-bottom:0}
-.setting.field input{flex:none;width:44%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.setting.field .short{width:84px;text-align:right}
+.setting.field input{flex:none;width:44%;text-align:right}.setting.field .short{width:84px;text-align:right}
 .setting.file{position:relative;cursor:pointer}.setting.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.setting.file:focus-within{outline:3px solid var(--mid)}
 .theme-row{gap:10px}.theme-row .segmented{flex:1;max-width:250px}
 .segmented{display:flex;gap:3px;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--mid) 16%,var(--panel))}

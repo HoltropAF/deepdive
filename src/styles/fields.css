@@ -1,0 +1,16 @@
+/* One look for everything you fill in: a line, with its name small above it. A search bar stays round, and a number in a list stays plain. */
+:root{--soft:color-mix(in srgb,var(--mid) 17%,transparent)}
+:is(.form>label,.form .pair label,.form fieldset,.menu,.sign-in,.find-place,.pop-card.courses,.pop-card.form,.library-card,.setting,.ask,.note) :is(input:not([type=checkbox],[type=file],[type=range]),textarea,select){display:block;width:100%;min-width:0;min-height:40px;margin:0;padding:5px 0 6px;border:0;border-bottom:1.5px solid color-mix(in srgb,var(--mid) 42%,transparent);border-radius:0;background:none;font:inherit;font-size:.92rem;font-weight:400;line-height:1.4;color:var(--ink);transition:border-color .2s}
+:is(.form>label,.form .pair label,.form fieldset,.menu,.sign-in,.find-place,.pop-card.courses,.pop-card.form,.library-card,.setting,.ask,.note) :is(input:not([type=checkbox],[type=file],[type=range]),textarea,select):focus{outline:none;border-color:var(--glow);box-shadow:0 1.5px 0 var(--glow)}
+:is(.form>label,.library-card,.ask,.note) textarea{min-height:66px;max-height:220px;resize:none;field-sizing:content}
+/* The general look above counts heavily, so these say it louder */
+.setting.field input:not([type=file]){width:44%!important;flex:none;text-align:right}.setting.field input.short:not([type=file]){width:72px!important}.setting .day select{width:auto!important;text-align:right}.setting .day option{color:#0d3540}
+.library-card .know input{border:0!important;font-weight:700!important;text-align:right;color:var(--strong)!important}
+.sign-in{display:grid;gap:12px}.pop-card.courses>.own-course{margin:2px 0 6px!important}
+.menu>input{width:calc(100% - 24px)!important;margin:4px 12px 6px!important}
+.find-place input{flex:1}
+.library-card .close{color:var(--strong)}
+/* The lists in a form are small and close together */
+.form:not(.dive-down) .lines-list .line>button,.form:not(.dive-down) .lines-list .cell{min-height:42px}.form:not(.dive-down) .lines-list :is(.line>button>span,.cell>span){font-size:.86rem}.form:not(.dive-down) .lines-list :is(.line b,.cell input,.cell i){font-size:.88rem}.form:not(.dive-down) .lines-list svg{width:19px;height:19px}.menu .option{font-size:.9rem}
+/* An iPhone zooms in on a field with letters smaller than this */
+@supports(-webkit-touch-callout:none){:is(input,textarea,select):not(#_){font-size:16px}}

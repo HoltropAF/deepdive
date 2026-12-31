@@ -1,4 +1,4 @@
 /* The ways to pick your gear */
 @media(prefers-reduced-motion:no-preference){[data-motion=on] .hung{transform-box:fill-box;transform-origin:50% 0;animation:breeze 5s ease-in-out infinite}[data-motion=on] .hung:nth-of-type(2n){animation-delay:-2s}}
 @keyframes breeze{0%,to{rotate:-1.2deg}50%{rotate:1.2deg}}
-.tiles-field>div:has(>:nth-child(6)){display:grid;grid-template-columns:repeat(4,1fr)}
+

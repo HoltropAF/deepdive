@@ -1,24 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { Segmented } from "../components/Choice";
 import { Dialog } from "../components/Dialog";
-import { GearFields, Tiles } from "../components/Fields";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { Popup } from "../components/Popup";
-import { Line, Names } from "../components/Lines";
+import { Line, Options, People, Typed } from "../components/Lines";
 import { agencyNow, agencyOf, type Agency, courseOf, coursesNow, refresherNow } from "../training";
-import { knownNames, plain, world } from "../names";
+import { knownNames, world } from "../names";
 import { cleanGroup, shared, spellDate, today, type Dive, type Group } from "../dives";
 import type { Log } from "../useLog";
+import { optionsOf, suits } from "./words";
 
 export const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const kinds = [{ value: "course", label: "Course", mark: <Icon name="course" size={17} /> }, { value: "trip", label: "Trip", mark: <Icon name="trip" size={17} /> }, { value: "school", label: "School", mark: <Icon name="school" size={17} /> }] satisfies Array<{ value: Group["kind"]; label: string; mark: React.ReactNode }>;
-
-// A field that offers the names you already have while you type.
-function NameInput({ value, known, more, onChange, placeholder }: { value: string; known: string[]; more?: string[]; onChange: (value: string) => void; placeholder?: string }) {
-  const [busy, setBusy] = useState(false);
-  const done = known.some((name) => name === value);
-  return <span className="name-input"><input value={value} placeholder={placeholder} autoComplete="off" onFocus={() => setBusy(true)} onBlur={() => window.setTimeout(() => setBusy(false), 180)} onChange={(event) => { onChange(event.target.value); setBusy(true); }} />{busy && plain(value) && !done && <span className="name-menu"><Names value={value} known={known} more={more} onPick={(name) => { onChange(name || value); setBusy(false); }} /></span>}</span>;
-}
 
 // `from` is the dive you are logging: a new group starts with what it already says.
 export function GroupForm({ log, group, from, name = "", course = "", agency: whose, to, close, saved }: { to?: number; log: Log; group?: Group; course?: string; agency?: Agency; from?: Pick<Dive, (typeof shared)[number]>; name?: string; close: () => void; saved: (id: string) => void }) {
@@ -39,6 +32,8 @@ export function GroupForm({ log, group, from, name = "", course = "", agency: wh
     if (log.saveGroup(next)) saved(next.id);
   };
   const leave = () => (JSON.stringify(start) === JSON.stringify(text) ? close() : setAsking(true));
+  // What you used on other dives is offered while you type.
+  const typing = (key: "school" | "area" | "tank" | "weight" | "gear", icon: IconName, name: string, hint: string, more?: string[]) => <Line id={key} icon={icon} name={name} value={text[key]} open={line} setOpen={setLine}><Typed name={name} hint={hint} value={text[key]} known={key === "school" || key === "area" ? knownNames(log.dives, log.groups, key) : [...new Set(log.dives.map((dive) => dive[key]).filter(Boolean))]} more={more} onChange={(value) => put(key, value)} close={() => setLine("")} keep={() => setLine("")} /></Line>;
   return (
     <div className="backdrop">
       <Dialog as="form" className="sheet form" onClose={leave} onSubmit={submit} aria-label={group ? "Edit group" : "New group"}>
@@ -54,11 +49,16 @@ export function GroupForm({ log, group, from, name = "", course = "", agency: wh
           {which && (which.to || ["other", "specialty"].includes(which.id)) && <label className="line"><span className="cell"><Icon name="dive" size={21} /><span>I can go to</span><input inputMode="decimal" aria-label="I can go to, m" value={text.limit} placeholder={which.to ? String(which.to) : "add"} onChange={(event) => put("limit", event.target.value)} /><i>m</i></span></label>}
           <Line id="number" icon="pen" name="Certificate number" value={text.number} open={line} setOpen={setLine}><input aria-label="Certificate number" value={text.number} maxLength={40} autoComplete="off" placeholder="If you like" onChange={(event) => put("number", event.target.value)} /></Line>
         </div>}
-        <label>School<NameInput known={knownNames(log.dives, log.groups, "school")} value={text.school} onChange={(value) => put("school", value)} placeholder="Who did you dive with?" /></label>
-        <label>Country or area<NameInput known={knownNames(log.dives, log.groups, "area")} more={world} value={text.area} onChange={(value) => put("area", value)} /></label>
-        <Tiles field="entry" value={text.entry} onChange={(value) => put("entry", value)} />
-        <GearFields value={text} put={put} />
-        <label>Buddy<NameInput known={knownNames(log.dives, log.groups, "buddy")} value={text.buddy} onChange={(value) => put("buddy", value)} /></label>
+        <div className="lines-list">
+          {typing("school", "school", "School", "Who did you dive with?")}
+          {typing("area", "globe", "Country or area", "Bali, Indonesia", world)}
+          <Line id="entry" icon="boat" name="Went in from" value={optionsOf("entry").find((one) => one.value === text.entry)?.label || ""} open={line} setOpen={setLine}><Options list={optionsOf("entry")} value={text.entry} onPick={(value) => { put("entry", value); setLine(""); }} /></Line>
+          <Line id="buddy" icon="buddy" name="Buddy" value={text.buddy} open={line} setOpen={setLine}><People value={text.buddy} known={knownNames(log.dives, log.groups, "buddy")} onChange={(value) => put("buddy", value)} close={() => setLine("")} /></Line>
+          <Line id="suit" icon="suit" name="Suit" value={text.suit} open={line} setOpen={setLine}><Options list={suits.map((suit) => ({ value: suit, label: suit }))} value={text.suit} onPick={(value) => { put("suit", value); setLine(""); }} /></Line>
+          {typing("tank", "tank", "Tank", "Aluminium, 11 l")}
+          {typing("weight", "weight", "Weights", "6 kg, just right")}
+          {typing("gear", "plus", "Other gear", "Hood, gloves, a torch")}
+        </div>
         {problem && <p className="problem" role="alert">{problem}</p>}
         <button type="submit" className="primary big">{group ? "Save" : "Make this group"}</button>
       </Dialog>

@@ -1,13 +1,11 @@
 /* The form */
-.form>label,.form .pair label,.form legend{display:grid;gap:5px;margin-top:14px;font-size:.86rem;font-weight:600;color:var(--strong)}
+.form>label,.form .pair label,.form legend{display:grid;gap:5px;margin-top:14px;font-size:.8rem;font-weight:600;color:var(--muted)}
 .form fieldset{margin-top:14px}.form legend{margin:0 0 6px;padding:0}
-.form input,.form textarea{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-size:1rem;font-weight:400;color:var(--ink)}
-.form textarea{min-height:96px;resize:vertical}
 ::placeholder{color:var(--muted);opacity:.85}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .unit{position:relative;display:block}.unit input{padding-right:44px}.unit i{position:absolute;right:13px;top:0;bottom:0;display:grid;place-items:center;font-style:normal;font-weight:400;color:var(--muted);pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 0}.chips:first-of-type{margin:0 0 8px}.chips.scroll{margin:8px -22px 0;padding:0 22px 4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.chip{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:100%;min-height:42px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.86rem;font-weight:600;color:var(--strong)}
+.chip{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:100%;min-height:42px;padding:4px 14px;border:1.5px solid transparent;border-radius:99px;background:var(--soft);font-size:.86rem;font-weight:600;color:var(--strong)}
 .chip .animal{width:30px;height:30px;margin-left:-6px;font-size:.95rem}
 .chip.on{background:var(--pale);border-color:var(--mid);color:var(--on-pale)}
 .tip{margin:16px 0 12px;font-size:.82rem;color:var(--muted)}

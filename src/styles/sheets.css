@@ -15,4 +15,4 @@
 .pop-backdrop{z-index:40;align-items:center;padding:20px}
 .pop-card,.animal-card{width:min(100%,380px);max-height:86dvh;overflow:auto;padding:22px;border-radius:24px;background:var(--page);display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .pop-card{border:1px solid var(--line)}.pop-card h2{font-size:1.3rem}.pop-card .actions{margin-top:6px}
-.sign-in{display:grid;gap:12px}.sign-in input{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit}
+.sign-in{display:grid;gap:12px}

@@ -101,9 +101,15 @@ async function run(address) {
   ok("group needs a name", await p.getByRole("alert").isVisible());
   await p.getByLabel("Name").fill("My course");
   await p.getByText("Course", { exact: true }).click();
-  await p.getByLabel("School").fill("Blue School");
-  await p.getByText("5 mm").click();
-  await p.getByLabel("Weights").fill("6 kg");
+  // The same short list as for a dive: a line opens when you tap it.
+  const line = (id) => p.locator(".form").last().locator(`[data-line=${id}] > button`).click();
+  await line("school");
+  await p.getByRole("textbox", { name: "School" }).fill("Blue School");
+  await p.getByRole("textbox", { name: "School" }).press("Enter");
+  await line("suit");
+  await p.locator(".menu").getByText("5 mm").click();
+  await line("weight");
+  await p.getByRole("textbox", { name: "Weights" }).fill("6 kg");
   await p.getByText("Make this group").click();
   ok("group opens", (await p.locator(".sheet h1").innerText()) == "My course");
   await p.getByText("Add dives you already logged").click();
@@ -141,7 +147,8 @@ async function run(address) {
   );
   await p.getByText("My course, 2 of 2").click();
   await p.getByLabel("Edit group", { exact: true }).click();
-  await p.getByLabel("Buddy").fill("Kim");
+  await line("buddy");
+  await p.getByRole("textbox", { name: "Buddy" }).fill("Kim");
   await p.locator(".form").last().getByText("Save", { exact: true }).click();
   await p.locator(".sheet .in-group").first().click();
   ok("group change reaches its dives", await p.locator(page).getByText("Kim").isVisible());
@@ -215,8 +222,9 @@ async function run(address) {
   const ways = ["shore", "boat", "jetty", "liveaboard", "lake", "pool", "other"];
   for (const way of ways) {
     await p.getByLabel("Edit group").click();
-    const tile = p.locator(".tiles-field button", { hasText: way }).last();
-    if ((await tile.getAttribute("aria-pressed")) !== "true") await tile.click();
+    await line("entry");
+    const choice = p.locator(".form [data-line=entry] .option", { hasText: way }).last();
+    if ((await choice.getAttribute("aria-pressed")) !== "true") await choice.click();
     await p.getByRole("button", { name: /^save/i }).last().click();
     await p.waitForTimeout(450);
     kept.push(await p.locator(".card-rows > div", { hasText: "Went in from" }).locator("em").innerText());

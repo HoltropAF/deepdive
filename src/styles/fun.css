@@ -11,7 +11,7 @@
 .ai-card textarea{width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);resize:vertical}.ai-card [role=alert]{color:var(--danger);font-weight:600}.found{margin:0;padding:0;max-height:38dvh;overflow:auto;list-style:none}.ai-card .primary:disabled,.share-card :disabled{opacity:.5}
 /* Home, on the same day as an earlier dive */
 .memory-title em{justify-self:start;margin-bottom:3px;padding:3px 11px;border-radius:99px;background:#fff0ea;color:#7c2f24;font:700 .8rem/1.4 Inter,"Segoe UI",Roboto,system-ui,sans-serif;text-shadow:none}
-.setting .day{display:flex;gap:6px}.setting .day select{min-height:42px;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.setting .day{display:flex;gap:6px}
 i.animal{font-style:normal}
 
 /* The diver who goes down with you while you log */
