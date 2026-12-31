@@ -178,7 +178,8 @@ async function run(address) {
   await p.locator(".dive-card").filter({ hasText: "Test reef" }).click();
   ok("dive keeps what the group gave", await p.locator(page).getByText("Kim").isVisible());
   await p.keyboard.press("Escape");
-  await p.getByRole("button", { name: "Log a dive" }).click();
+  await p.getByLabel("Add", { exact: true }).click();
+  await p.locator(".plus-menu").getByText("Log a dive").click();
   await p.getByLabel("Dive site").fill("x");
   await p.keyboard.press("Escape");
   ok("asks before leaving", await p.getByText("Leave without saving?").isVisible());
@@ -287,10 +288,14 @@ async function run(address) {
   await fresh.waitForTimeout(400);
   await fresh.getByRole("tab", { name: "All dives" }).click();
   const every = await fresh.locator(".dive-row").count();
-  await fresh.locator(".filters button:enabled").first().click();
+  const tune = fresh.getByLabel(/^Filter and sort/);
+  await tune.click();
+  await fresh.locator(".wild-filter .chip:enabled").first().click();
+  const said = parseInt((await fresh.locator(".wild-filter .primary").innerText()).match(/\d+/)[0], 10);
+  await fresh.locator(".wild-filter .primary").click();
   const some = await fresh.locator(".dive-row").count();
-  ok("a filter shows fewer dives", some > 0 && some < every && (await fresh.locator(".filtered").innerText()).startsWith(`${some} of ${every}`));
-  await fresh.getByRole("button", { name: "Show all" }).click();
+  ok("a filter shows fewer dives", some > 0 && some < every && some === said && (await tune.getAttribute("aria-label")) === "Filter and sort, 1 on");
+  await fresh.locator(".chosen .chip").click();
   ok("and all of them again", (await fresh.locator(".dive-row").count()) === every);
   ok("no calendar until you ask for it", (await fresh.getByRole("tab", { name: "Calendar" }).count()) === 0);
   await fresh.locator("nav").getByText("Settings").click();
@@ -333,7 +338,8 @@ async function run(address) {
   await fresh.getByRole("radio", { name: "Night" }).click();
   ok("the reef gets dark, and the night animals light up", (await fresh.locator(".at-night .awake").count()) > 0 && (await kinds()) === everyone);
   await fresh.locator("nav").getByText("Logs").click();
-  await fresh.locator(".add").click();
+  await fresh.getByLabel("Add", { exact: true }).click();
+  await fresh.locator(".plus-menu").getByText("Log a dive").click();
   await fresh.getByLabel("Search, or type any animal").fill("Nemo");
   await fresh.getByText("Log this dive").click();
   await turn(fresh, "Found");

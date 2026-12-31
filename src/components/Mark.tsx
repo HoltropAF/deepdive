@@ -9,7 +9,7 @@ export const Mark = ({ of }: { of: string }) => {
   return kind === "buoy" ? <span className="animal mark buoy" aria-hidden="true">{name}</span> : <Animal name={of} />;
 };
 
-const spots = [[24, 20], [88, 33], [146, 62], [222, 84], [294, 97], [360, 108]] as const;
+const spots = [[22, 17], [61, 21], [99, 30], [137, 43], [175, 57], [213, 70], [251, 81], [289, 91], [326, 101], [362, 112]] as const;
 // A smooth rope from one buoy to the next.
 const rope = (index: number) => {
   const [before, a, b, after] = [spots[Math.max(0, index - 1)], spots[index], spots[index + 1], spots[Math.min(spots.length - 1, index + 2)]];
@@ -22,7 +22,7 @@ export function Buoys({ level }: { level: ReturnType<typeof levelOf> }) {
       <svg viewBox="0 0 384 130" aria-hidden="true">
         {spots.slice(1).map((_, index) => <path key={index} d={rope(index)} className="buoy-line" />)}
         {spots.slice(1).map((_, index) => index <= at && <path key={index} d={rope(index)} className="buoy-line done" pathLength="1" strokeDasharray={index < at ? undefined : `${part} 1`} />)}
-        {spots.map(([x, y], index) => <g key={index} className={index === at ? "now" : index < at ? "had" : ""}><circle cx={x} cy={y} r={index === at ? 17 : 11} /><text x={x} y={y + (index === at ? 6 : 4)} fontSize={index === at ? 17 : 12}>{index + 1}</text></g>)}
+        {spots.map(([x, y], index) => <g key={index} className={index === at ? "now" : index < at ? "had" : ""}><circle cx={x} cy={y} r={index === at ? 16 : 10} /><text x={x} y={y + (index === at ? 6 : 4)} fontSize={index === at ? 17 : 11}>{index + 1}</text></g>)}
       </svg>
       <div><h2>Level {at + 1}</h2><small>{left ? `${left} more to the next buoy` : `You are at the last of the ${levels.length} buoys`}</small></div>
     </div>

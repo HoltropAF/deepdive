@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { buddiesOf, cleanDive, cleanGroup, fill, merge, met, numbered, spellSpan, strip, times, type Dive } from "./dives";
 import { readBackup } from "./backup";
 import { allSpots, spotOf as whereOf } from "./atlas";
-import { badgesOf, earned, earnedOn, levelOf, medalsOf } from "./badges";
+import { badgesOf, earned, earnedOn, levelOf, levels, medalsOf } from "./badges";
 import { factsOf, isSpecies, taxonOf } from "./facts";
 import { familyOf } from "./families";
 import { change, realName, realNames, setKinds } from "./kinds";
@@ -66,10 +66,16 @@ test("the days of a group", () => {
   expect(spellSpan("2023-05-24", "2023-05-29")).toBe("24 to 29 May 2023");
   expect(spellSpan("2023-05-24", "2023-06-02")).toBe("24 May to 2 Jun 2023");
 });
+test("ten levels, each step bigger, and the first six where they were", () => {
+  expect(levels.slice(0, 6)).toEqual([0, 5, 15, 25, 45, 75]);
+  const steps = levels.slice(1).map((from, index) => from - levels[index]);
+  expect(steps.slice(3).every((step, index) => step > steps[index + 2])).toBe(true);
+  expect([levelOf(119).at, levelOf(120).at, levelOf(600)]).toEqual([5, 6, { at: 9, left: 0, part: 1 }]);
+});
 test("levels go by dives and kinds", () => {
   expect(levelOf(0)).toMatchObject({ at: 0, left: 5 });
   expect(levelOf(36)).toMatchObject({ at: 3, left: 9 });
-  expect(levelOf(500)).toMatchObject({ at: 5, left: 0, part: 1 });
+  expect(levelOf(500)).toMatchObject({ at: 8, left: 100 });
 });
 test("a badge belongs to the dive that earned it", () => {
   const all = badgesOf([dive("b", "2026-08-02", { night: true, animals: ["Octopus"] }), dive("a", "2026-08-01", { place: "The old shipwreck" })]);

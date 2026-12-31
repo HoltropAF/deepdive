@@ -8,6 +8,7 @@
 .bottom-nav .home-button{align-self:center;margin:0}
 .page{padding:calc(34px + env(safe-area-inset-top)) var(--side) calc(96px + env(safe-area-inset-bottom))}
 .add{right:max(22px,calc(var(--side) - 78px));bottom:calc(22px + env(safe-area-inset-bottom))}
+.plus-menu{right:max(22px,calc(var(--side) - 78px));bottom:calc(90px + env(safe-area-inset-bottom))}
 .toast{left:calc(var(--rail) + 14px);bottom:calc(24px + env(safe-area-inset-bottom))}
 .visitor{left:var(--rail)}
 .update-bar{left:calc(var(--rail) + 14px);right:14px;bottom:calc(18px + env(safe-area-inset-bottom))}

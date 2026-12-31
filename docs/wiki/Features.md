@@ -64,15 +64,15 @@ It doesn't ask everything at first. In **Settings**, **Logs** you choose what th
 ## Logs: every dive you made
 
 <p align="center">
-  <img src="images/logs.png" align="top" width="32%" alt="Logs: 1 search, 2 the views, 3 a trip, 4 log a dive">
-  <img src="images/logs-all.png" align="top" width="32%" alt="All dives: 1 quick filters, 2 the columns to sort by">
+  <img src="images/logs.png" align="top" width="32%" alt="Logs: 1 the views, 2 search, filter and large or compact, 3 a trip, 4 add a dive or a trip">
+  <img src="images/logs-all.png" align="top" width="32%" alt="All dives: 1 search and filter, 2 the columns to sort by">
   <img src="images/logs-calendar.png" align="top" width="32%" alt="The calendar with a year of dives">
   <br><i>By trip, in a table, and over the year</i>
 </p>
 
 There are a few ways to look at your dives **(2)**.
 
-**Trips** shows every group as a poster with its stamp, and how deep each dive went. **All dives** is a numbered table. Tap a column **(2)** to sort by date, depth or time, and tap it again to turn it round. The quick filters **(1)** narrow it down: at night, with or without a guide, and how you went in. They only show up when your dives differ. **Calendar** shows a year at a glance. It's off at first; switch it on in **Settings**, **Logs**.
+**Trips** shows every group as a poster with its stamp, and how deep each dive went. **All dives** is a numbered table. Tap a column **(2)** to sort by date, depth or time, and tap it again to turn it round. The small button in the search bar **(1)** filters: at night, with or without a guide, and how you went in. It also says what comes first. **Calendar** shows a year at a glance. It's off at first; switch it on in **Settings**, **Logs**.
 
 Search **(1)** looks through places, buddies, animals and your stories.
 
@@ -106,7 +106,7 @@ The numbers stay in your own log and are never in a picture you share. Rules cha
   <br><i>Before you go, the card to show, and who you could meet</i>
 </p>
 
-Going somewhere to dive? Tap **Plan a trip** in **Trips**, and fill in the days and the place. That's all: the dives come later, once you've made them. If you pick a day in the future in **Log a dive**, it becomes a trip too. You can plan more than one, and Home counts down to the first **(1)**. The rest comes from your own dives.
+Going somewhere to dive? Tap the **+** in **Logs** and choose **Plan a trip**, and fill in the days and the place. That's all: the dives come later, once you've made them. If you pick a day in the future in **Log a dive**, it becomes a trip too. You can plan more than one, and Home counts down to the first **(1)**. The rest comes from your own dives.
 
 - **Your card** **(2)** has your certificate, how many dives you made, how deep, and when the last one was. Tap it for a bright page to show at the dive school, also without internet. The small card in **Training** opens it any time. It's your own overview, so a school can still ask for the official one.
 - **A refresher** **(3)**: whether you need one by then.
@@ -130,7 +130,7 @@ A dive opens [screen by screen](Using-the-app.md#look-back), and leaves out the 
 
 Did you dive before you had this app? Fill in how often under **Settings**, **Profile**, and new dives are numbered on from there.
 
-**Trips** can be large, with a picture and the depth of each dive, or **Compact**, with every trip on one line. Tap a line for its dives.
+**Trips** can be large, with a picture and the depth of each dive, or compact, with every trip on one line. The small button in the search bar switches, and in **Settings**, **Logs** you choose how they start. Tap a line for its dives.
 
 ## Library: everything you collect
 
@@ -244,7 +244,7 @@ It's all worked out from your dives, so there's nothing to keep up.
   <br><i>Your level, one medal, and the secrets</i>
 </p>
 
-Every dive counts for one, and so does every kind of animal. That brings you along six buoys, each a little deeper: your level. Inside a medal is the metal you have, and around it the ring of the next one is already forming.
+Every dive counts for one, and so does every kind of animal. That brings you along ten buoys, each a little deeper: your level. The first six come quickly, and the last four take many more dives: the tenth is at 600. Inside a medal is the metal you have, and around it the ring of the next one is already forming.
 
 There are eleven **medals**, from bronze to diamond, for things like countries, seas, sea turtles and safety stops. There are twelve **badges** for special moments. And there are ten **secrets**. Those only give you a hint.
 

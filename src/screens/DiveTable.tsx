@@ -1,10 +1,10 @@
-// Every dive in one numbered table, with quick filters above it. Tap a column to sort on it, tap it again to turn it round.
+// Every dive in one numbered table, with its filters behind one button. Tap a column to sort on it, tap it again to turn it round.
 import { byDate, spellDate, titleOf, type Dive } from "../dives";
 import type { Log } from "../useLog";
 import { lookOf, nameInGroup } from "./words";
 
 export type Sort = { by: "date" | "depth" | "minutes"; up: boolean };
-const columns: Array<[by: Sort["by"], name: string, down: string, up: string]> = [["date", "Dive", "newest first", "oldest first"], ["depth", "Depth", "deepest first", "shallowest first"], ["minutes", "Time", "longest first", "shortest first"]];
+export const columns: Array<[by: Sort["by"], name: string, down: string, up: string]> = [["date", "Dive", "newest first", "oldest first"], ["depth", "Depth", "deepest first", "shallowest first"], ["minutes", "Time", "longest first", "shortest first"]];
 
 // Dives without the number that is asked for always come last.
 export function sorted(dives: Dive[], { by, up }: Sort) {
@@ -20,25 +20,12 @@ export function nameOf(log: Log, dive: Dive) {
 }
 
 // One choice of every kind at a time: at night, with a guide or without, and where you went in.
-const kinds = ["night", "led", "entry"] as const;
-const shortNames: Record<string, string> = { night: "night", guide: "guide", own: "no guide" };
+export const kinds = ["night", "led", "entry"] as const;
+const shortNames: Record<string, string> = { night: "night", guide: "with a guide", own: "no guide" };
 export type Picked = Partial<Record<(typeof kinds)[number], string>>;
-const valueOf = (dive: Dive, kind: (typeof kinds)[number]) => (kind === "night" ? (dive.night ? "night" : "") : dive[kind]);
+export const valueOf = (dive: Dive, kind: (typeof kinds)[number]) => (kind === "night" ? (dive.night ? "night" : "") : dive[kind]);
+export const nameOfChoice = (value: string) => { const name = shortNames[value] || lookOf("entry", value)?.label || value; return name[0].toUpperCase() + name.slice(1); };
 export const passes = (dive: Dive, picked: Picked) => kinds.every((kind) => !picked[kind] || valueOf(dive, kind) === picked[kind]);
-
-export function Filters({ dives, picked, setPicked }: { dives: Dive[]; picked: Picked; setPicked: (picked: Picked) => void }) {
-  // What is the same for every dive has nothing to filter.
-  const chips = kinds.flatMap((kind) => [...new Set(dives.map((dive) => valueOf(dive, kind)))].filter((value) => value && dives.some((dive) => valueOf(dive, kind) !== value)).map((value) => ({ kind, value, name: shortNames[value] || lookOf("entry", value)?.label || value })));
-  const left = dives.filter((dive) => passes(dive, picked)).length;
-  if (!chips.length && left === dives.length) return null;
-  return <>
-    <div className="chips scroll filters" role="group" aria-label="Show only">{chips.map(({ kind, value, name }) => {
-      const on = picked[kind] === value;
-      return <button type="button" className={`chip ${on ? "on" : ""}`} key={kind + value} aria-pressed={on} disabled={!on && !dives.some((dive) => passes(dive, { ...picked, [kind]: value }))} onClick={() => setPicked({ ...picked, [kind]: on ? undefined : value })}>{name[0].toUpperCase() + name.slice(1)}</button>;
-    })}</div>
-    {left < dives.length && <p className="sub filtered" role="status">{left} of {dives.length} dives <button type="button" onClick={() => setPicked({})}>Show all</button></p>}
-  </>;
-}
 
 export function DiveTable({ log, dives, sort, setSort, open }: { log: Log; dives: Dive[]; sort: Sort; setSort: (sort: Sort) => void; open: (dive: Dive) => void }) {
   const most = sort.by === "date" ? 0 : Math.max(...dives.map((dive) => dive[sort.by as "depth" | "minutes"] || 0));

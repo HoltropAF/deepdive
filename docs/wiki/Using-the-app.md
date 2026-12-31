@@ -87,7 +87,7 @@ With the arrow **(1)** at the top you share a dive as a picture, as a drawing or
 ## Dives that belong together
 
 <p align="center">
-  <img src="images/logs.png" align="top" width="32%" alt="Logs: 1 search, 2 the three views, 3 a trip, 4 log a dive">
+  <img src="images/logs.png" align="top" width="32%" alt="Logs: 1 the three views, 2 search, filter and large or compact, 3 a trip, 4 add a dive or a trip">
   <img src="images/trip.png" align="top" width="32%" alt="A trip: 1 how deep each dive went, 2 Edit, for what is the same for all of them">
   <img src="images/group.png" align="top" width="32%" alt="A new group: a course, a trip or a school">
   <br><i>Your trips, one trip, and making a group</i>

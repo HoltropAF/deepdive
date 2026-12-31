@@ -77,7 +77,8 @@ module.exports = async function training(browser, address, ok, errors) {
   await p.keyboard.press("Escape");
 
   // More than one stop on the way up.
-  await p.getByLabel("Log a dive").click();
+  await p.getByLabel("Add", { exact: true }).click();
+  await p.locator(".plus-menu").getByText("Log a dive").click();
   await p.getByRole("switch", { name: "I made a safety stop" }).click();
   await p.getByLabel("Stop 1, m", { exact: true }).fill("5");
   await p.getByLabel("Stop 1, min").fill("3");

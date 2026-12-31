@@ -9,7 +9,7 @@
 .add{position:fixed;z-index:9;right:max(18px,calc(50% - 222px));bottom:calc(104px + env(safe-area-inset-bottom));display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--brand);color:var(--on-brand);box-shadow:0 6px 18px #0004}
 .search{display:flex;align-items:center;gap:10px;height:46px;margin-top:12px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--muted)}
 .search input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;color:var(--ink)}
-.search:focus-within{outline:3px solid var(--mid)}
+.search:has(input:focus){outline:2px solid var(--mid)}
 .search button{display:grid;place-items:center;width:40px;height:40px}
 /* All dives in one table */
 .dive-table{overflow:hidden;margin-top:14px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
@@ -19,7 +19,7 @@
 .dive-row>i{display:grid;place-items:center;height:32px;margin-right:2px;border-radius:99px;background:var(--pale);color:var(--on-pale);font:700 .95rem Gelasio,Georgia,serif}
 .dive-row b{padding-left:4px;font-size:.95rem;line-height:1.3;font-weight:600;overflow-wrap:anywhere}.dive-row small{display:block;font-weight:400}.dive-row em{font-style:normal;font-size:min(.9rem,5.2vw);text-align:right;white-space:nowrap;color:var(--muted)}.dive-row .on{color:var(--strong);font-weight:800}
 .dive-row>span{position:absolute;left:0;bottom:0;height:3px;border-radius:0 3px 3px 0;background:var(--mid)}
-.filters.chips{gap:6px;margin-top:12px}.filters .chip{min-height:40px;padding:4px 11px}.filters .chip:disabled{opacity:.4}.filtered{margin:10px 2px -4px}.filtered button{min-height:32px;margin-left:8px;font-weight:700;color:var(--strong);text-decoration:underline;text-underline-offset:3px}
+
 /* The calendar */
 .year-pick{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.year-pick h2{text-align:center;font-size:1.5rem;line-height:1.15}.year-pick small{display:block;font:400 .84rem Inter,"Segoe UI",Roboto,system-ui,sans-serif}.year-pick button{width:46px;height:46px;font-size:1.7rem;line-height:1;color:var(--strong)}.year-pick button:disabled{opacity:.25}
 .months{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}.months button{display:grid;align-content:start;gap:4px;min-height:88px;padding:7px 6px 8px;border:1px solid var(--line);border-radius:15px;background:var(--card);text-align:left}.months b{padding-left:3px;font-size:.8rem;font-weight:700;color:var(--strong)}
@@ -43,7 +43,6 @@
 :is(.fresh,.courses,.form:not(.dive-down)) :is(.line,.line>button,.line b,.cell,.cell input,.cell i,.option,.option b,.menu input){color:var(--strong)}:is(.fresh,.form:not(.dive-down)) .lines-list .line{border-color:var(--line)}:is(.fresh,.form:not(.dive-down)) .menu{border-color:var(--line);background:var(--card)}:is(.fresh,.form:not(.dive-down)) .option[aria-pressed=true]{background:var(--brand);color:var(--on-brand,#fff)}
 :is(.fresh,.form:not(.dive-down)) .line>button>i{border-color:var(--strong)}
 /* Compact: every trip and every dive on one line */
-.coming{grid-template-columns:1fr auto}.coming>button{grid-column:1/-1}.coming>.new:not(:last-child){grid-column:1}.coming>.size{grid-column:2;gap:7px;font-size:.84rem;font-weight:600;color:var(--muted)}
 .dive-list.small{gap:0;grid-template-columns:minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card)}.line-card+.line-card{border-top:1px solid var(--line)}
 .log-line{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;padding:5px 13px 5px 9px;text-align:left}.log-line>span:nth-child(2){flex:1;min-width:0}.log-line :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.log-line b{font:700 .98rem/1.3 Gelasio,Georgia,serif;color:var(--strong)}.log-line small{font-size:.78rem}.log-line em{flex:none;font-style:normal;font-size:.86rem;font-weight:600;color:var(--strong)}
 .log-line>i{flex:none;width:8px;height:8px;margin:0 3px 4px 0;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}.log-line[aria-expanded=true]>i{margin:4px 3px 0 0;rotate:225deg}
@@ -52,3 +51,8 @@
 .unsure{display:block;min-height:40px;margin:4px 0;font-size:.86rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:inherit}
 .site-about{margin:0;font-size:.92rem}.site-about div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.site-about dt{flex:none;width:112px;color:var(--muted)}.site-about dd{margin:0;overflow-wrap:anywhere}
 .ai-more .two{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:22px}.ai-more .guesses button{display:flex;align-items:flex-start;gap:12px;width:100%;padding:9px 0;text-align:left}.ai-more .guesses .animal{flex:none;width:66px;height:52px;object-fit:contain;font-size:1.4rem}.ai-more .guesses .animal img{width:100%;height:100%;object-fit:contain}.ai-more .guesses span:not(.animal){min-height:0}
+/* The bar in Logs: search, filter and sort, and how large the trips are */
+.log-search{margin:2px 0 12px}.log-search .search .tune{border-color:var(--line);color:var(--strong)}.log-search~.chosen{margin:0 0 10px}
+/* What the plus asks */
+.plus-back{align-items:stretch;justify-content:stretch}.plus-menu{position:fixed;right:max(18px,calc(50% - 222px));bottom:calc(172px + env(safe-area-inset-bottom));display:grid;justify-items:end;gap:12px;outline:none}.plus-menu>button:not(.add){display:flex;align-items:center;gap:12px;min-height:48px;padding-right:4px;font-size:.95rem;font-weight:700;color:#fff}.plus-menu>button i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--pale);color:var(--on-pale);box-shadow:0 5px 14px #0005}.plus-menu>.add svg{rotate:45deg}
+[data-motion=on] .plus-menu>button:not(.add){animation:menu .2s ease-out}

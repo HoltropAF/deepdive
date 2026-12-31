@@ -6,7 +6,8 @@ import type { Sighting } from "./sightings";
 import { byDate, met, type Dive } from "./dives";
 
 // Every dive is a point, and so is every kind of animal you met. These are the points for each buoy.
-export const levels = [0, 5, 15, 25, 45, 75];
+// The first six come quickly. After that every step is a lot bigger than the one before.
+export const levels = [0, 5, 15, 25, 45, 75, 120, 200, 350, 600];
 export function levelOf(points: number) {
   const at = levels.reduce((best, from, index) => (points >= from ? index : best), 0), next = levels[at + 1];
   return { at, left: next === undefined ? 0 : next - points, part: next === undefined ? 1 : (points - levels[at]) / (next - levels[at]) };

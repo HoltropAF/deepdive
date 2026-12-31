@@ -66,14 +66,15 @@ module.exports = async function before(browser, address, ok, errors) {
   await p.getByRole("tab", { name: "Trips", exact: true }).click();
   ok("a trip that comes stands on top", await p.locator(".coming").getByText("Philippines").isVisible());
   const later = (days) => p.evaluate((many) => new Date(Date.now() + many * 864e5).toISOString().slice(0, 10), days);
-  await p.getByLabel("Log a dive").click();
+  await p.getByLabel("Add", { exact: true }).click();
+  await p.locator(".plus-menu").getByText("Log a dive").click();
   await p.locator("[data-line=date] > button").click();
   await p.getByLabel("Date", { exact: true }).fill(await later(90));
   ok("a day in the future is a plan", await p.getByText("That day is still to come.").isVisible());
   await p.locator(".hint-row .yes").click();
   ok("and takes the day along", !(await go.locator("[data-line=when]").innerText()).includes("add"));
   await p.getByLabel("Close").last().click();
-  ok("two trips to come", (await p.locator(".coming button:not(.new, .size)").count()) === 2);
+  ok("two trips to come", (await p.locator(".coming button").count()) === 2);
 
   // On the way: the first dive makes it a trip in your logs, and the next one goes along.
   await p.evaluate(([from, until]) => { const me = JSON.parse(localStorage.getItem("dd-profile")); me.trips = [{ id: "now", date: from, until, area: "Malta" }]; localStorage.setItem("dd-profile", JSON.stringify(me)); }, [await later(-2), await later(5)]);

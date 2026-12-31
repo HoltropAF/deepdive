@@ -119,7 +119,8 @@ module.exports = async function extras(browser, address, ok, errors) {
   // Not sure which animal? You choose from what the AI thinks, and it is on your dive.
   const paste = async (value) => { if (await p.getByText("or put it in yourself").count()) await p.getByText("or put it in yourself").click(); await p.getByLabel("The answer of the AI").fill(JSON.stringify(value)); await p.getByText("See what is in it").click(); };
   await nav("Logs");
-  await p.getByLabel("Log a dive").click();
+  await p.getByLabel("Add", { exact: true }).click();
+  await p.locator(".plus-menu").getByText("Log a dive").click();
   await p.getByText("Not sure which one it was?").click();
   await paste({ matches: [{ name: "Giant moray", latin: "Gymnothorax javanicus", why: "Long, in a hole", check: "Black spots" }, { name: "Garden eel" }] });
   ok("a few to choose from, with their picture", (await p.locator(".guesses li").count()) === 2 && (await p.locator(".guesses img").count()) === 2);
@@ -153,12 +154,29 @@ module.exports = async function extras(browser, address, ok, errors) {
   await p.getByRole("tab", { name: "Trips", exact: true }).click();
   const high = () => p.locator(".dive-list").first().evaluate((list) => list.offsetHeight);
   const large = await high();
-  await p.getByText("Compact", { exact: true }).click();
+  await p.getByLabel("Compact", { exact: true }).click();
   ok("compact takes much less room", (await high()) < large * 0.75 && (await p.locator(".log-line").evaluateAll((all) => all.every((one) => one.offsetHeight <= 54))));
+  await nav("Stats");
+  await nav("Logs");
+  ok("and stays that way while the app is open", (await p.locator(".log-line").count()) > 0);
+  await p.getByLabel("Large cards", { exact: true }).click();
+  await nav("Settings");
+  await p.getByRole("tab", { name: "Logs", exact: true }).click();
+  await p.getByRole("radio", { name: "Compact" }).click();
+  await p.waitForTimeout(300);
   await p.reload();
   await nav("Logs");
-  ok("and stays that way", (await p.locator(".log-line").count()) > 0);
-  await p.getByText("Large", { exact: true }).click();
+  ok("Settings decides how trips start", (await p.locator(".log-line").count()) > 0);
+  await p.getByLabel(/^Filter and sort/).click();
+  await p.getByRole("radio", { name: "Oldest" }).click();
+  await p.locator(".wild-filter .primary").click();
+  const years = (await p.locator(".year").allInnerTexts()).map((one) => parseInt(one, 10));
+  ok("oldest first turns the trips round", years.every((year, index) => !index || years[index - 1] < year));
+  await p.getByLabel("Add", { exact: true }).click();
+  ok("the plus asks what you want to add", (await p.locator(".plus-menu").getByText("Plan a trip").isVisible()) && (await p.locator(".plus-menu").getByText("Log a dive").isVisible()));
+  await p.locator(".plus-menu").getByText("Plan a trip").click();
+  ok("and plans a trip", await p.locator(".before h1").getByText("Plan a trip").isVisible());
+  await p.keyboard.press("Escape");
 
   // Another browser, with the backup.
   const fresh = await (await browser.newContext({ viewport: { width: 384, height: 832 } })).newPage();
