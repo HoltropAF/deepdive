@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { Line } from "../components/Lines";
+import { PickCourse } from "../components/PickCourse";
 import { Popup } from "../components/Popup";
 import { spellDate, titleOf, today, type Dive } from "../dives";
-import { agenciesNow, aheadOf, coursesNow, FRESH, freshness, mayGo, monthsLater, names, refresherNow, refreshersOf, stopsOf, type Agency, type Stop } from "../training";
+import { agenciesNow, aheadOf, FRESH, freshness, mayGo, monthsLater, names, refresherNow, refreshersOf, stopsOf, type Agency, type Stop } from "../training";
 import { ahead } from "../trip";
 import type { Log } from "../useLog";
 import { ToShow } from "./BeforeYouGo";
@@ -35,7 +36,7 @@ function Fresh({ last, dive, again, going, plan, show, add, close }: { last: str
   );
 }
 
-export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; open: (dive: Dive) => void; openGroup: (id: string) => void; newCourse: (course: string, agency?: Agency) => void; plan: (id?: string) => void }) {
+export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; open: (dive: Dive) => void; openGroup: (id: string) => void; newCourse: (course: string, agency?: Agency, name?: string, to?: number) => void; plan: (id?: string) => void }) {
   const [adding, setAdding] = useState<"" | "card" | "fresh" | "ahead" | "course" | "refresher">("");
   const agencies = agenciesNow();
   // Whose next course you are choosing.
@@ -53,7 +54,7 @@ export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; 
   const dive = log.dives.map((one) => one.date).sort().at(-1), last = [dive, again[0]?.date].filter((one): one is string => Boolean(one)).sort().at(-1), now = last ? freshness(last, today()) : undefined;
   // One line each. A course that is going on says how far you are.
   const words = (stop: Stop) => (stop.course.modules && !stop.done ? `${stop.modules.length} of ${stop.course.modules} modules` : [stop.date && spellDate(stop.date), stop.group && stop.dives.length > 0 && dived(stop.dives.length)].filter(Boolean).join(" · ") || "Not dived yet");
-  const start = (id: string) => { setAdding(""); newCourse(id, whose); };
+  const start = (id: string, called?: string, to?: number) => { setAdding(""); newCourse(id, whose, called, to); };
   return <>
     <div className="training">
       <svg className="waves" viewBox="0 0 384 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7q24-8 48 0t48 0 48 0 48 0 48 0 48 0 48 0 48 0" /></svg>
@@ -78,10 +79,10 @@ export function Training({ log, open, openGroup, newCourse, plan }: { log: Log; 
     {adding === "card" && <ToShow log={log} close={() => setAdding("")} />}
     {adding === "ahead" && <Popup title={agencies.length > 1 ? `What comes next with ${names[whose]}` : "What comes next"} onClose={() => setAdding("")} className="courses">
       {[...(next ? [next] : []), ...later].map(({ course, why }) => <button type="button" className="option" key={course.id} onClick={() => start(course.id)}><Icon name={course.icon} size={21} /><span><b>{course.name}</b><small>{why}</small></span></button>)}
-      <button type="button" className="option" onClick={() => setAdding("course")}><Icon name="plus" size={21} /><span><b>Another course</b><small>A specialty, a try dive, or one you did before</small></span></button>
+      <button type="button" className="option" onClick={() => setAdding("course")}><Icon name="plus" size={21} /><span><b>Another course, or your own</b><small>A specialty, a try dive, or anything you type</small></span></button>
       {!last && <button type="button" className="option" onClick={() => start("refresher")}><Icon name="again" size={21} /><span><b>{name}</b><small>A refresher</small></span></button>}
     </Popup>}
-    {adding === "course" && <Popup title="What did you do?" onClose={() => setAdding("")} className="courses">{coursesNow(whose).map((one) => <button type="button" className="option" key={one.id} onClick={() => start(one.id)}><Icon name={one.icon} size={21} /><span><b>{one.name}</b><small>{one.about}</small></span></button>)}</Popup>}
+    {adding === "course" && <PickCourse agency={whose} many={agencies.length > 1} pick={start} close={() => setAdding("")} />}
     {adding === "refresher" && <Popup title={`${name}: was it on one of your dives?`} onClose={() => setAdding("")} className="courses">
       <button type="button" className="option" onClick={() => { setAdding(""); newCourse("refresher"); }}><Icon name="again" size={21} /><span><b>No, without a dive</b><small>In a pool, or online</small></span></button>
       {log.dives.slice(0, 30).map((dive) => <button type="button" className="option" key={dive.id} onClick={() => { setAdding(""); log.save({ ...dive, module: name }); }}><Icon name="wave" size={21} /><span><b>{titleOf(dive)}</b><small>{spellDate(dive.date)}</small></span></button>)}

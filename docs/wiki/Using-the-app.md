@@ -123,7 +123,7 @@ Next to Wildlife are your dive schools, buddies, places and gear. More about tho
 
 Did you keep your dives in another app, or on paper? An AI can do the typing. You need one that can look at pictures, such as ChatGPT, Claude or Gemini.
 
-1. In **Settings**, **Data**, **Add dives**, tap **Let AI fill in your dives** and copy the instructions **(1)**.
+1. In **Settings**, **Data**, **Add with AI**, tap **Let AI fill in your dives** and copy the instructions **(1)**.
 2. Paste them in your AI, together with screenshots of the other app or photos of the pages **(2)**.
 3. Copy its whole answer and paste it back **(3)**. You see which dives it found before anything is added.
 

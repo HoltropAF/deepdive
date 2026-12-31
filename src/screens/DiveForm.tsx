@@ -20,7 +20,7 @@ import { kinOf, knownNames, meant, plain, world, type Named } from "../names";
 import { isEmpty, kitOf, waterOf, waters } from "../kits";
 import { keepPhotos, usePhotos, type Photo } from "../photos";
 import { moves, type Field } from "../settings";
-import { knownAnimals } from "../wildlife";
+import { everyAnimal } from "../wildlife";
 import type { Log } from "../useLog";
 import { GroupForm, newId } from "./GroupForm";
 import { feelings, gearOf, knownSkills, lookOf, optionsOf, suits, type Drawn } from "./words";
@@ -76,7 +76,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
   const leave = () => (changed ? setAsking("leave") : close());
   // A field you turned off still shows when this dive has something in it.
   const has = (field: Field) => log.shown.includes(field) || (field === "air" ? dive?.airIn !== undefined || dive?.airOut !== undefined : field === "gear" ? Boolean(dive && gearOf(dive)) : field === "animals" ? Boolean(dive?.animals.length) : Boolean(dive?.[field]));
-  const allAnimals = once([...log.animals.map((one) => one.name), ...knownAnimals.filter((name) => !log.animals.some((one) => one.name.toLowerCase() === name.toLowerCase()))]);
+  const allAnimals = once([...log.animals.map((one) => one.name), ...everyAnimal().filter((name) => !log.animals.some((one) => one.name.toLowerCase() === name.toLowerCase()))]);
   const allSkills = once([...knownSkills, ...log.dives.flatMap((one) => one.skills)]);
 
   const submit = async (event: FormEvent) => {
@@ -157,7 +157,7 @@ export function DiveForm({ log, dive, group: into, close, saved, remove, plan }:
             {later && <Hint yes="Plan a trip" onYes={() => plan({ date: text.date, area: text.area })} onNo={() => put("date", today())}>That day is still to come. Your dives come later.</Hint>}
             {typing("area", "globe", "Country or area", "Bali, Indonesia")}
             {line("group", "trip", "Trip or course", group?.name || "", <><Options list={groups.map((one) => ({ value: one.id, label: one.name, icon: one.kind }))} value={text.group} onPick={(id) => { join(id); shut(); }} /><button type="button" className="option" onClick={() => { shut(); setAsking("group"); }}><Icon name="plus" size={20} />New group</button></>)}
-            {trains && line("module", "course", isRefresher(train) ? "Refresher" : "Module", train, <Modules value={train} course={group?.kind === "course" ? courseOf(group) : undefined} agency={group?.kind === "course" ? agencyOf(group) : undefined} had={modulesOf(log.dives.filter((one) => one.group === text.group && one.id !== dive?.id)).map((one) => one.name)} onPick={(name) => { setModule(name || "none"); shut(); }} close={shut} />)}
+            {trains && line("module", "course", isRefresher(train) ? "Refresher" : "Module", train, <Modules value={train} course={group?.kind === "course" ? courseOf(group) : undefined} agency={group?.kind === "course" ? agencyOf(group) : undefined} mine={[...new Set(log.dives.map((one) => one.module || "").filter((name) => name && name !== "none" && !isRefresher(name)))]} had={modulesOf(log.dives.filter((one) => one.group === text.group && one.id !== dive?.id)).map((one) => one.name)} onPick={(name) => { setModule(name || "none"); shut(); }} close={shut} />)}
             {onTrip || (!later && belongs)}
             {typing("school", "school", "School")}
             {has("buddy") && <>{line("buddy", "buddy", "Buddy", text.buddy, <People value={text.buddy} known={known("buddy")} onChange={(value) => put("buddy", value)} close={shut} />)}{doubt("buddy")}</>}

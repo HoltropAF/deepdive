@@ -42,3 +42,4 @@
 /* The quiet lines on paper: in a window or the form of a group they follow the colours of the theme, not those of the water. */
 :is(.fresh,.courses,.form:not(.dive-down)) :is(.line,.line>button,.line b,.cell,.cell input,.cell i,.option,.option b,.menu input){color:var(--strong)}:is(.fresh,.form:not(.dive-down)) .lines-list .line{border-color:var(--line)}:is(.fresh,.form:not(.dive-down)) .menu{border-color:var(--line);background:var(--card)}:is(.fresh,.form:not(.dive-down)) .menu input{border:1px solid var(--line);background:var(--page)}:is(.fresh,.form:not(.dive-down)) .option[aria-pressed=true]{background:var(--brand);color:var(--on-brand,#fff)}
 :is(.fresh,.form:not(.dive-down)) .line>button>i{border-color:var(--strong)}
+.own-course{width:100%;min-height:46px;margin:6px 0 4px;padding:0 15px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink)}

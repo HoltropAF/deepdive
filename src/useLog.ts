@@ -7,7 +7,7 @@ import { exampleDives, exampleGroups } from "./examples";
 import { cleanSighting, sighting, tidy, type Sighting } from "./sightings";
 import { cleanProfile, firstFields, moves, type Field, type Profile } from "./settings";
 import { keeps, protect, read, wipe, write } from "./storage";
-import { setAgency } from "./training";
+import { setAgency, setExtras } from "./training";
 import { change, cleanKind, kindOf, realNames, setKinds, type Kind } from "./kinds";
 import type { Item, Of } from "./sync";
 import { piecesOf } from "./kits";
@@ -179,6 +179,17 @@ export function useLog() {
     say(to === name ? `${name} saved` : `${name} is now ${to}`, () => { if (keepAll({ dives, kinds: before, sightings: seen })) say("As it was before"); });
     return true;
   };
+  // Animals an AI wrote out, once you agreed. Undo takes them away again.
+  const addKinds = (list: Kind[]) => {
+    const before = latestKinds.current, ids = new Set(list.map((one) => one.id));
+    if (!keepAll({ kinds: [...before.filter((one) => !ids.has(one.id)), ...list] })) return false;
+    say(`${list.length} ${list.length === 1 ? "animal" : "animals"} added`, () => { if (keepAll({ kinds: before })) say("As it was before"); });
+    return true;
+  };
+  const dropAbout = (name: string) => {
+    const before = latestKinds.current, id = name.toLowerCase();
+    if (keepAll({ kinds: before.map((one) => { if (one.id !== id) return one; const left = { ...one, changed: Date.now() }; delete left.ai; return left; }) })) say(`${name} is yours again`, () => { if (keepAll({ kinds: before })) say("As it was before"); });
+  };
   // You saw them, on a dive you know or somewhere. `from` is a sighting you now know more about.
   const saw = (names: string[], where: { group: string; dive?: string }, from?: Sighting) => {
     const [dives, seen] = [latest.current, latestSightings.current];
@@ -308,5 +319,6 @@ export function useLog() {
   const everything = [all, groups, kinds, sightings, profile] as const;
   // Whose courses it is about, for everything drawn after this.
   setAgency(profile.agency);
-  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf, saveAnimal, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
+  setExtras(profile.extras);
+  return { everything, snapshot, accept, dives, points: dives.length + profile.before + animals.length, groups, sightings, saw, unsee, addAll, find, party, endParty: () => setParty(null), photosOf, saveAnimal, addKinds, dropAbout, kinds, saveCard, rename, saveGroup, removeGroup, gather, numbers, animals, profile, setProfile, shown, setShown, save, remove, examples, showExamples, dropExamples, backup, backedUp, restore, restored, deleteAll, toast, say, hush };
 }

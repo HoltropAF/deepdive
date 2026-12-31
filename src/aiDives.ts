@@ -13,10 +13,10 @@ const number = (value: unknown) => /-?\d+([.,]\d+)?/.exec(text(value))?.[0] || "
 const list = (value: unknown) => (Array.isArray(value) ? value.map(text) : text(value).split(",")).map((one) => one.trim()).filter(Boolean);
 
 // The JSON in an answer: in its code block if there is one, and else from the first bracket to the last.
-function jsonIn(answer: string): unknown {
+export function jsonIn(answer: string, nothing = "There are no dives in that text. Paste the whole answer of the AI, with its code block."): unknown {
   const block = /```(?:json)?\s*([\s\S]*?)```/i.exec(answer)?.[1] ?? answer;
   const [first, last] = [block.search(/[[{]/), Math.max(block.lastIndexOf("}"), block.lastIndexOf("]"))];
-  if (first < 0 || last <= first) throw new Error("There are no dives in that text. Paste the whole answer of the AI, with its code block.");
+  if (first < 0 || last <= first) throw new Error(nothing);
   try { return JSON.parse(block.slice(first, last + 1)); } catch { throw new Error("That answer is not complete. Ask the AI for the whole code block again."); }
 }
 

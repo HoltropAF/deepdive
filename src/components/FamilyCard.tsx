@@ -1,12 +1,12 @@
 // A family of animals: the ones from the part of the reef you tapped, then the ones that live elsewhere.
 import { familyOf } from "../families";
 import { titles, zoneOf, type Zone } from "../scenes/Reef";
-import { isLight, knownAnimals, pictureOf } from "../wildlife";
+import { isLight, everyAnimal, pictureOf } from "../wildlife";
 import { Popup } from "./Popup";
 
 export function FamilyCard({ name, zone, met, choose, close }: { name: string; zone: Zone; met: Array<{ name: string; dives: number }>; choose: (name: string) => void; close: () => void }) {
   const dives = new Map(met.map((one) => [one.name.toLowerCase(), one.dives]));
-  const everyone = [...met.map((one) => one.name), ...knownAnimals.filter((one) => !dives.has(one.toLowerCase()))].filter((one) => familyOf(one) === name && !isLight(one));
+  const everyone = [...met.map((one) => one.name), ...everyAnimal().filter((one) => !dives.has(one.toLowerCase()))].filter((one) => familyOf(one) === name && !isLight(one));
   const zones = [zone, ...(["open", "reef", "sand"] as const).filter((one) => one !== zone)];
   return (
     <Popup title={name} onClose={close} className="family-card">

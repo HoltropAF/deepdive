@@ -1,6 +1,8 @@
 // The animals the app knows, each with its picture in ./assets/animals. Any other name you type
 // works just as well: it gets its first letter.
 import { familyOf } from "./families";
+import { aboutOwn, ownAnimals } from "./kinds";
+import { svgUrl } from "./svg";
 
 const pictures = import.meta.glob<string>("./assets/animals/*.webp", { eager: true, import: "default", query: "?url" });
 
@@ -18,11 +20,15 @@ export const knownAnimals = known.map(([name]) => name);
 const pictureOfName = new Map(known.flatMap(([name, picture]) => (picture ? [[name.toLowerCase(), pictures[`./assets/animals/${picture}.webp`]] as const] : [])));
 // Whose drawing it is: its own, or that of the first in its family, so "Sea turtle" is never an empty spot.
 export const drawnAs = (name: string): string | undefined => {
-  if (pictureOfName.get(name.toLowerCase())) return name;
+  if (pictureOfName.get(name.toLowerCase()) || aboutOwn(name)?.svg) return name;
   const family = familyOf(name);
   return family ? known.find(([other, picture]) => picture && familyOf(other) === family)?.[0] : undefined;
 };
-export const pictureOf = (name: string) => { const as = drawnAs(name); return as && pictureOfName.get(as.toLowerCase()); };
+const drawn = new Map<string, string>();
+const ownPicture = (name: string) => { const svg = aboutOwn(name)?.svg; if (!svg) return undefined; if (!drawn.has(svg)) drawn.set(svg, svgUrl(svg)); return drawn.get(svg); };
+export const pictureOf = (name: string) => { const as = drawnAs(name); return as && (pictureOfName.get(as.toLowerCase()) || ownPicture(as)); };
+// Also the ones you added yourself.
+export const everyAnimal = () => [...knownAnimals, ...ownAnimals()];
 // Ostracods are too small to see: they are never drawn as animals, only as lights in the dark.
 const listed = new Set(knownAnimals.map((name) => name.toLowerCase()));
 export const isKnown = (name: string) => listed.has(name.toLowerCase());

@@ -99,7 +99,7 @@ module.exports = async function training(browser, address, ok, errors) {
   ok("SSI starts its own line", (await path.locator(".whose").innerText()).startsWith("SSI") && (await path.getByText("Open Water course").count()) === 0);
   ok("a ReActivate stays a ReActivate", (await path.getByText("Scuba Skills Update").count()) === 0);
   await path.locator(".next button").click();
-  await ahead.getByText("Another course").click();
+  await ahead.getByText("Another course, or your own").click();
   ok("SSI has its own names", (await p.locator(".courses").getByText("Diver Stress & Rescue").isVisible()) && (await p.locator(".courses").getByText("Adventure Diver").count()) === 0);
   await p.locator(".courses").getByText("Diver Stress & Rescue").click();
   await p.locator(".form [data-line=number] > button").click();
@@ -126,12 +126,37 @@ module.exports = async function training(browser, address, ok, errors) {
   ok("PADI and SSI stand under each other", (await lines.count()) === 2 && (await lines.first().getByText("Open Water course").isVisible()) && (await lines.last().getByText("Diver Stress & Rescue", { exact: true }).isVisible()) && (await lines.last().getByText("Open Water course").count()) === 0);
   await lines.last().locator(".next button").click();
   await p.getByText("What comes next with SSI").waitFor();
-  await p.locator(".courses").getByText("Another course").click();
+  await p.locator(".courses").getByText("Another course, or your own").click();
   await p.locator(".courses").getByText("Open Water Diver", { exact: true }).click();
   ok("a new course is with the one you chose", (await p.getByRole("radiogroup", { name: "Course of" }).getByRole("radio", { name: "SSI" }).getAttribute("aria-checked")) === "true");
   await p.getByText("Make this group").click();
   await p.keyboard.press("Escape");
   ok("and stands on that line", (await lines.last().locator("li").count()) === 3 && (await lines.first().getByText("Open Water Diver", { exact: true }).count()) === 0);
+  // A course that is in no list: you type it yourself.
+  await lines.first().locator(".next button").click();
+  await p.locator(".courses").getByText("Another course, or your own").click();
+  ok("adding your own is right there", await p.locator(".courses").getByText("Add your own").isVisible());
+  await p.getByLabel("Course", { exact: true }).fill("wreck");
+  ok("typing finds a specialty too", await p.locator(".courses").getByText("Wreck", { exact: true }).isVisible());
+  await p.getByLabel("Course", { exact: true }).fill("Cave survey, level 2");
+  await p.locator(".courses").getByText("Add “Cave survey, level 2”").click();
+  await p.getByLabel("I can go to, m").fill("35");
+  await p.getByText("Make this group").click();
+  await p.keyboard.press("Escape");
+  ok("your own course is on the line, with its depth", (await lines.first().getByText("Cave survey, level 2").isVisible()));
+  // And the same for a module.
+  await lines.first().getByText("Advanced Open Water").click();
+  await p.locator(".modules li:not([data-done]) button").last().click();
+  await p.locator("[data-line=module] > button").click();
+  ok("a module of your own is right there too", await p.locator("[data-line=module] .menu").getByText("Add your own").isVisible());
+  await p.getByLabel("Module", { exact: true }).fill("Ghost net cleaning");
+  await p.locator("[data-line=module] .menu").getByText("Add “Ghost net cleaning”").click();
+  await p.getByText("Log this dive").click();
+  await p.locator(".log-page").getByText("Ghost net cleaning").first().waitFor();
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(300);
+  ok("and it is in the course", await p.locator(".modules").getByText("Ghost net cleaning").isVisible());
+  await p.keyboard.press("Escape");
   await path.getByLabel("Your card to show").click();
   const pass = await p.locator(".to-show .pass").innerText();
   ok("your card has both numbers", pass.includes("P-123") && /S-(456|789)/.test(pass));

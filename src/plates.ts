@@ -2,10 +2,14 @@
 import table from "./plates.json";
 
 // `at` is a point on the drawing, from 0 to 100, to the right and down. Boxes of a range are west, south, east, north.
+import { aboutOwn } from "./kinds";
 export type Mark = { at: [number, number]; name: string; why: string };
 export type Plate = { phylum: string; class: string; order: string; author: string; eats: string; like: string; marks: Mark[]; range: Array<[number, number, number, number]> };
 export const plates = new Map(Object.entries(table as unknown as Record<string, Plate>).map(([name, plate]) => [name.toLowerCase(), plate]));
-export const plateOf = (name: string) => plates.get(name.toLowerCase());
+export const plateOf = (name: string): Plate | undefined => {
+  const own = aboutOwn(name);
+  return plates.get(name.toLowerCase()) || (own && { phylum: own.phylum || "", class: own.class || "", order: own.order || "", author: "", eats: own.eats || "", like: own.like || "", marks: [], range: [] });
+};
 
 // Where the numbers go: around the animal, each in the direction of what it points at, and never too close together.
 export const PLATE = { wide: 340, high: 250, left: 57, top: 6, side: 226 };

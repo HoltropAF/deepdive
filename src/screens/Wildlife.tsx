@@ -16,7 +16,7 @@ import { seasonNow } from "../seasons";
 import { moves } from "../settings";
 import { read, write } from "../storage";
 import { startled } from "../tricks";
-import { knownAnimals } from "../wildlife";
+import { everyAnimal } from "../wildlife";
 import type { Log } from "../useLog";
 
 export function Wildlife({ log, open, tabs, swipe }: { log: Log; open: (dive: Dive) => void; tabs: ReactNode; swipe: ReturnType<typeof useTabSwipe> }) {
@@ -45,7 +45,7 @@ export function Wildlife({ log, open, tabs, swipe }: { log: Log; open: (dive: Di
   const last = (one: (typeof log.animals)[number]) => one.dives.reduce((date, dive) => (dive.date > date ? dive.date : date), "");
   const lined = sort === "often" ? log.animals : [...log.animals].sort((a, b) => (sort === "new" ? last(b).localeCompare(last(a)) : 0) || a.name.localeCompare(b.name));
   const met = lined.map((one) => ({ name: one.name, dives: times(one) }));
-  const yet = knownAnimals.filter((name) => !seen.has(name.toLowerCase())).map((name) => ({ name, dives: 0 }));
+  const yet = everyAnimal().filter((name) => !seen.has(name.toLowerCase())).map((name) => ({ name, dives: 0 }));
   const every = page === "met" ? met : yet;
   // Other names find an animal too, like "whitetip" or "Chelonia".
   const named = every.filter((one) => fits(one.name, query));

@@ -1,5 +1,5 @@
 // The quiet way to fill in a dive: lines, with a menu under each.
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { nobodies, peopleOf } from "../cards";
 import { offers, plain } from "../names";
 import { moves } from "../settings";
@@ -42,16 +42,17 @@ export const Typed = ({ name, value, known, more, hint, onChange, close, keep }:
 </>;
 
 // What you trained: first what the course always has, then the popular ones, and the rest behind one tap.
-export function Modules({ value, course, agency, had, onPick, close }: { value: string; course?: Course; agency?: Agency; had: string[]; onPick: (name: string) => void; close: () => void }) {
+export function Modules({ value, course, agency, had, mine = [], onPick, close }: { mine?: string[]; value: string; course?: Course; agency?: Agency; had: string[]; onPick: (name: string) => void; close: () => void }) {
   const [typed, setTyped] = useState("");
   const [all, setAll] = useState(false);
-  const left = [...new Set([...(value ? [value] : []), ...(course ? [] : [refresherNow().name]), ...modulesNow(agency)])].filter((name) => name === value || !had.some((one) => sameModule(one, name)));
+  const left = [...new Set([...(value ? [value] : []), ...(course ? [] : [refresherNow().name]), ...modulesNow(agency), ...mine])].filter((name) => name === value || !had.some((one) => sameModule(one, name)));
   const list = typed.trim() ? left.filter((name) => plain(name).includes(plain(typed))) : all ? left : left.slice(0, 7);
-  const isNew = typed.trim() && !left.some((name) => plain(name) === plain(typed));
+  const isNew = typed.trim() && !left.some((name) => plain(name) === plain(typed)), field = useRef<HTMLInputElement>(null);
   return <>
-    <input aria-label="Module" value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Type, or pick one" autoComplete="off" onKeyDown={(event) => { if (event.key === "Enter" && typed.trim()) onPick(list[0] || typed.trim()); }} />
+    <input ref={field} aria-label="Module" maxLength={80} value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Type any module, or pick one" autoComplete="off" onKeyDown={(event) => { if (event.key === "Enter" && typed.trim()) onPick(list[0] || typed.trim()); }} />
+    {!typed && <button type="button" className="option new" onClick={() => field.current?.focus()}><Icon name="pen" size={18} />Add your own: type its name</button>}
     <Options list={list.map((name) => ({ value: name, label: course?.fixed?.includes(name) ? `${name}, always part of it` : name }))} value={value} onPick={onPick} />
-    {isNew && <button type="button" className="option new" onClick={() => { onPick(typed.trim()); close(); }}><Icon name="plus" size={18} />New: “{typed.trim()}”</button>}
+    {isNew && <button type="button" className="option new" onClick={() => { onPick(typed.trim()); close(); }}><Icon name="plus" size={18} />Add “{typed.trim()}”</button>}
     {!typed && !all && left.length > 7 && <button type="button" className="option" onClick={() => setAll(true)}><Icon name="plus" size={18} />{left.length - 7} more</button>}
   </>;
 }

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { familyNames, guessFamily } from "../families";
 import { kindOf, ownGroups } from "../kinds";
 import { guessZone, type Zone } from "../scenes/Reef";
-import { knownAnimals } from "../wildlife";
+import { everyAnimal } from "../wildlife";
 import type { Log } from "../useLog";
 import { Animal } from "./Bits";
 import { Segmented } from "./Choice";
@@ -19,7 +19,7 @@ export function AnimalForm({ log, name, close, saved }: { log: Log; name: string
   const [zone, setZone] = useState(kindOf(name)?.zone);
   const [typed, setTyped] = useState("");
   const wanted = to.trim();
-  const others = [...new Set([...log.animals.map((one) => one.name), ...knownAnimals])].filter((one) => one.toLowerCase() !== name.toLowerCase());
+  const others = [...new Set([...log.animals.map((one) => one.name), ...everyAnimal()])].filter((one) => one.toLowerCase() !== name.toLowerCase());
   const twin = others.find((one) => one.toLowerCase() === wanted.toLowerCase());
   const offered = wanted.length > 1 && wanted !== name && !twin ? others.filter((one) => fits(one, wanted)).slice(0, 4) : [];
   const groups = [...new Set([...ownGroups(), ...familyNames])];

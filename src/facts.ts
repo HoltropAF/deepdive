@@ -1,5 +1,6 @@
 // What the card of an animal tells. A name such as "Pufferfish" covers many kinds, so each card is about one that divers often meet.
 // Looked up in December 2026 at FishBase, SeaLifeBase, the IUCN Red List as they quote it, museums and Wikipedia.
+import { aboutOwn } from "./kinds";
 export const states = { LC: "Least concern", NT: "Near threatened", VU: "Vulnerable", EN: "Endangered", CR: "Critically endangered", DD: "Too little is known", NE: "Not assessed yet" } as const;
 // The same in plain words, after what the IUCN Red List means by them.
 export const meanings: Record<keyof typeof states, string> = { LC: "Not at risk of dying out right now", NT: "Not at risk yet, but close to it", VU: "At high risk of dying out in the wild", EN: "At very high risk of dying out in the wild", CR: "At extremely high risk of dying out in the wild", DD: "Nobody knows enough about it to say", NE: "Nobody has worked out yet how it is doing" };
@@ -88,6 +89,11 @@ const table: Record<string, [sort: string, kind: string, latin: string, where: s
 const joined = (text: string) => text.replace(/(\d) (mm|cm|m)\b/g, "$1\u00a0$2");
 const facts = new Map(Object.entries(table).map(([name, [sort, kind, latin, where, size, depth, state, fact]]) => [name.toLowerCase(), { sort, kind, latin, where, size: joined(size), depth: joined(depth), state, fact } satisfies Facts]));
 export const factsOf = (name: string) => facts.get(name.toLowerCase());
+// For its card also what an AI wrote. Badges and numbers only go by what the app looked up.
+export const aboutOf = (name: string): (Facts & { ai?: true }) | undefined => {
+  const own = factsOf(name) ? undefined : aboutOwn(name);
+  return own ? { sort: own.sort || "Animal", kind: own.name, latin: own.latin || "", where: own.where || "", size: own.size || "", depth: own.depth || "", state: (own.state || "NE") as State, fact: own.fact || "", ai: true } : factsOf(name);
+};
 
 // The family in biology, named as FishBase and SeaLifeBase do; other lists differ for a few, such as parrotfish. Cards about a whole order or class (sea stars, crabs) have none.
 const biology: Record<string, string[]> = {
@@ -144,6 +150,6 @@ const biology: Record<string, string[]> = {
   Labridae: ["Ornate wrasse"],
 };
 const biologyOf = new Map(Object.entries(biology).flatMap(([family, names]) => names.map((name) => [name.toLowerCase(), family])));
-export const taxonOf = (name: string) => biologyOf.get(name.toLowerCase());
+export const taxonOf = (name: string) => biologyOf.get(name.toLowerCase()) || aboutOwn(name)?.family;
 // Only the names of a genus and a species are written in italics.
 export const isSpecies = ({ kind, latin }: Facts) => !/^About/.test(kind) && !/idae$/.test(latin);

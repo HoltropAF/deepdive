@@ -1,5 +1,6 @@
 // Where and when to look for an animal, for its card. Looked up in December 2026 at FishBase, SeaLifeBase, museums,
 // Animal Diversity Web, Wikipedia and dive guides. Where the sources had no clear answer about the time of day, it is left out.
+import { aboutOwn } from "./kinds";
 export type Spot = { spot: string; when?: string };
 
 const table: Record<string, [spot: string, when?: string]> = {
@@ -87,4 +88,4 @@ const moments = new Map(Object.entries(active).flatMap(([moment, names]) => name
 export const activeOf = (name: string) => moments.get(name.toLowerCase());
 
 const spots = new Map(Object.entries(table).map(([name, [spot, when]]) => [name.toLowerCase(), { spot, when } satisfies Spot]));
-export const spotOf = (name: string) => spots.get(name.toLowerCase());
+export const spotOf = (name: string): Spot | undefined => { const own = aboutOwn(name); return spots.get(name.toLowerCase()) || (own?.spot ? { spot: own.spot, when: own.when } : undefined); };

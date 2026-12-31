@@ -93,7 +93,7 @@ Search **(1)** looks through places, buddies, animals and your stories.
 
 **Keeping it fresh** opens when you tap the card. It counts how long ago your last dive or refresher was, and says from when a new refresher is a good idea. Fill in when you go diving, and it tells you whether you need one by then. Under **Refreshers** is the list, and you can add one: on one of your dives, or without a dive, in a pool or online. If ReActivate is in the note of a dive, the app finds it by itself. Your certificate stays valid; half a year and a year are only what schools often go by.
 
-You choose **PADI**, **SSI** or **Both** in **Settings**, **Profile**, and your diver numbers are there too. Each has its own line, with its own courses and what they ask. With both, they stand under each other, and your card shows both. Is a course on the wrong line? Change it under **Edit group**.
+You choose **PADI**, **SSI** or **Both** in **Settings**, **Profile**, and your diver numbers are there too. Each has its own line, with its own courses and what they ask. With both, they stand under each other, and your card shows both. Is a course or a module not in the list? Tap **Add your own** and type its name. Is a course on the wrong line? Change it under **Edit group**.
 
 The numbers stay in your own log and are never in a picture you share. Rules change and schools differ, so the depth and the modules are a help, not a rule: you can change the depth, and your instructor knows best.
 
@@ -259,7 +259,15 @@ None of them asks you to go deeper or stay longer. That's on purpose.
 
 Under **Look** you choose light, dark, or the same as your phone, and one of six colours: Reef, Ocean, Coral, Kelp, Dusk and Solarized. With **Light in the water** you choose what the water behind the pages goes by: every page its own, a little deeper with every tab, or the time of day. Does all the movement bother you? Switch **Movement** off, and everything is calm. deepdive also listens to the setting of your phone.
 
-**Profile** holds your name, your diver number, your birthday and the dives you made before. Your highest certificate comes from **Training**. **Data** has three parts to open: **Backup**, **Add dives** and **This device**. **General** has a search bar for all settings. **What's new**, at the top, tells what changed. When a new version is ready, a small bar asks whether you want it now or later. The app never updates by itself.
+**Profile** holds your name, your diver number, your birthday and the dives you made before. Your highest certificate comes from **Training**. **Data** has three parts to open: **Backup**, **Add with AI** and **This device**. **General** has a search bar for all settings. **What's new**, at the top, tells what changed. When a new version is ready, a small bar asks whether you want it now or later. The app never updates by itself.
+
+**Add with AI** gives you a text for your own AI, such as Claude, ChatGPT or Gemini, and reads its answer. The app itself sends nothing.
+
+- **Let AI fill in your dives**: from screenshots or your paper logbook.
+- **New animals**: with their biology, where to look for them, and a drawing. The ones you typed yourself are already filled in.
+- **New courses and modules**: for Training, also the advanced ones.
+
+An AI can be wrong, so you see everything first and tick what is right. The card of such an animal says **Made with AI**, and it doesn't count for badges about rare animals. Not happy with it? On its card you take away what the AI wrote.
 
 <details>
 <summary><b>Special days</b></summary>

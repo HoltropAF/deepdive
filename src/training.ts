@@ -54,12 +54,25 @@ export const courseIds = [...new Set(Object.values(lists).flatMap((one) => one.c
 // Yours is PADI, SSI or both, from Settings. Each keeps its own courses. With both, PADI comes first.
 let now: Agency = "padi", both = false;
 export const setAgency = (next?: Agency | "both") => { both = next === "both"; now = next === "ssi" ? "ssi" : "padi"; };
+// Courses and modules you added yourself, with what they are about.
+export type Extra = { name: string; about?: string; agency?: Agency; course?: true; to?: number };
+let extras: Extra[] = [];
+export const setExtras = (next: Extra[] = []) => { extras = next; };
+export const extrasNow = (agency: Agency) => extras.filter((one) => !one.agency || one.agency === agency);
+export function cleanExtras(raw: unknown): Extra[] {
+  const words = (value: unknown, most: number) => (typeof value === "string" ? value.trim().slice(0, most) : "");
+  const list = (Array.isArray(raw) ? raw : []).flatMap((one): Extra[] => {
+    const name = words(one?.name, 80), about = words(one?.about, 160), to = Number(one?.to);
+    return name ? [{ name, ...(about && { about }), ...((one.agency === "padi" || one.agency === "ssi") && { agency: one.agency }), ...(one.course === true && { course: true as const }), ...(to > 0 && to <= 200 && { to: Math.round(to) }) }] : [];
+  });
+  return list.filter((one, index) => list.findIndex((other) => other.name.toLowerCase() === one.name.toLowerCase() && other.agency === one.agency) === index).slice(0, 200);
+}
 export const agenciesNow = (): Agency[] => (both ? ["padi", "ssi"] : [now]);
 export const names: Record<Agency, string> = { padi: "PADI", ssi: "SSI" };
 export const agencyNow = () => now;
 export const coursesNow = (agency = now) => lists[agency].courses.filter((one) => one.id !== "refresher");
 export const refresherNow = (agency = now) => lists[agency].courses.find((one) => one.id === "refresher")!;
-export const modulesNow = (agency?: Agency) => (agency ? [agency] : agenciesNow()).flatMap((one) => lists[one].modules).filter((name, index, all) => all.findIndex((other) => sameModule(other, name)) === index);
+export const modulesNow = (agency?: Agency) => (agency ? [agency] : agenciesNow()).flatMap((one) => [...lists[one].modules, ...extrasNow(one).filter((extra) => !extra.course).map((extra) => extra.name)]).filter((name, index, all) => all.findIndex((other) => sameModule(other, name)) === index);
 const byId = (id: string, agency = now) => lists[agency].courses.find((one) => one.id === id);
 
 // What a course is called says what it is, for the ones you made before there was a list.

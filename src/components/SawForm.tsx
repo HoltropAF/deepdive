@@ -3,7 +3,7 @@ import { useState } from "react";
 import { spellDate, titleOf } from "../dives";
 import type { Sighting } from "../sightings";
 import type { Log } from "../useLog";
-import { knownAnimals } from "../wildlife";
+import { everyAnimal } from "../wildlife";
 import { Animal } from "./Bits";
 import { Pick, withTyped } from "./Fields";
 import { Popup } from "./Popup";
@@ -14,7 +14,7 @@ export function SawForm({ log, name, group, from, close }: { log: Log; name?: st
   const [typed, setTyped] = useState("");
   const [trip, setTrip] = useState(from?.group || group || "");
   const [exact, setExact] = useState(false);
-  const all = [...new Set([...log.animals.map((one) => one.name), ...knownAnimals])];
+  const all = [...new Set([...log.animals.map((one) => one.name), ...everyAnimal()])];
   const chosen = name ? [name] : withTyped(animals, typed, all);
   const has = (list: string[]) => name !== undefined && list.some((one) => one.toLowerCase() === name.toLowerCase());
   const dives = log.dives.filter((dive) => !dive.example && !has(dive.animals));

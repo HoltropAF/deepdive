@@ -53,7 +53,7 @@ pnpm e2e
 | `src/dives.ts` | What a dive and a group are, and how anything is cleaned into one. A dive leaves a field empty to follow its group (`fill`, `strip`) |
 | `src/storage.ts`, `src/photos.ts` | Browser storage, and photos in IndexedDB. A dive or a buddy only knows the names of its photos |
 | `src/sync.ts`, `src/remote.ts`, `src/useSync.ts` | The rules, the Supabase calls, and when to sync |
-| `src/backup.ts`, `src/aiDives.ts` | The backup file, and the prompt and reader for dives from an AI |
+| `src/backup.ts`, `src/aiDives.ts`, `src/aiMore.ts` | The backup file, and the prompts and readers for dives, animals and courses from an AI. `src/svg.ts` cleans their drawings |
 | `src/wildlife.ts`, `facts.ts`, `spots.ts`, `plates.json` | The animals: which there are, their facts, where to spot them, and the plates |
 | `src/families.ts`, `kinds.ts`, `sightings.ts` | Groups of animals, what you decide about your own ones, and sightings without a dive |
 | `src/cards.ts`, `src/library.ts`, `src/names.ts` | Your notes about schools, buddies, places and gear (kept with the profile), the shelves of the Library, and names: spelling, typos, and dives of the same week |

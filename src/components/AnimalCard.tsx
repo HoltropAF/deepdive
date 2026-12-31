@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { spellDate, titleOf, type Dive } from "../dives";
-import { factsOf, isSpecies, meanings, states, taxonOf } from "../facts";
+import { aboutOf, isSpecies, meanings, states, taxonOf } from "../facts";
 import { alsoCalled } from "../kinds";
 import { familyOf } from "../families";
 import { PLATE, plateOf, pointers } from "../plates";
@@ -28,7 +28,7 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
   const dives = log.animals.find((one) => one.name.toLowerCase() === name.toLowerCase())?.dives || [];
   const loose = log.animals.find((one) => one.name.toLowerCase() === name.toLowerCase())?.loose || [];
   const [placing, setPlacing] = useState<{ from?: Sighting }>();
-  const facts = factsOf(name);
+  const facts = aboutOf(name);
   const [page, setPage] = useState<Page>(facts ? "looks" : "mine");
   // Touch it here too.
   const [played, setPlayed] = useState(0);
@@ -48,7 +48,7 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
   const danger = facts && <section className="rare" data-state={facts.state}>
     <h3>Red List status</h3>
     <p className="scale" aria-hidden="true">{scale.map((one) => <i key={one} className={one === facts.state ? "on" : ""}>{one}</i>)}</p>
-    <p><b>{states[facts.state]}</b> <small>{meanings[facts.state]}.{facts.state !== "NE" && " IUCN Red List, December 2026."}</small></p>
+    <p><b>{states[facts.state]}</b> <small>{meanings[facts.state]}.{facts.ai ? " Written by an AI: look it up at iucnredlist.org." : facts.state !== "NE" && " IUCN Red List, December 2026."}</small></p>
   </section>;
   return createPortal(
     <div className="backdrop pop-backdrop" onClick={close}>
@@ -64,6 +64,7 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
             {met && <span className="met"><b>MET</b>{many} {many === 1 ? "dive" : "dives"}</span>}
           </div>
           {facts && <p className="how-big">{facts.size}</p>}
+          {facts?.ai && <p className="by-ai">Made with AI</p>}
           {drawnAs(name) && drawnAs(name) !== name && <p className="how-big">Drawn as a relative, the {drawnAs(name)!.toLowerCase()}</p>}
         </header>
         {tabs.length > 1 && <div className="line-tabs" role="tablist" aria-label={name}>{tabs.map(([id, title]) => <button type="button" role="tab" key={id} aria-selected={id === page} onClick={() => setPage(id)}>{title}{id === "mine" && many > 0 && <small> {many}</small>}</button>)}</div>}
@@ -72,14 +73,14 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
             {marks.length > 0 && <ol className="marks">{marks.map((mark) => <li key={mark.name}><b>{mark.name}</b>{mark.why}</li>)}</ol>}
             {plate?.like && <p className="like"><b>Easy to mix up with</b>{plate.like.split(/\(([A-Z][a-z]+(?: [a-z]+)?)\)/).map((part, index) => (index % 2 ? <i key={part}>{part}</i> : part))}</p>}
             {where}
-            <div className="figures"><Depth facts={facts} dives={dives} />{plate && <div className="figure"><b>{facts.where}</b><RangeMap range={plate.range} dives={dives} log={log} /><small>{dives.length > 0 ? <><i /> your dives</> : "roughly where it lives"}</small></div>}</div>
-            {danger}
+            <div className="figures"><Depth facts={facts} dives={dives} />{plate && plate.range.length > 0 && <div className="figure"><b>{facts.where}</b><RangeMap range={plate.range} dives={dives} log={log} /><small>{dives.length > 0 ? <><i /> your dives</> : "roughly where it lives"}</small></div>}</div>
+            {(!facts.ai || plateOf(name) && log.kinds.some((kind) => kind.id === name.toLowerCase() && kind.ai?.state)) && danger}
           </>}
           {page === "biology" && facts && <>
             <p className="fact">{facts.fact}</p>
             {ranks.length > 0 && <section className="ranks"><h3>Classification</h3><dl>{ranks.map(([rank, value], index) => <div key={rank} style={{ paddingLeft: index * 9 }}><dt>{rank}</dt><dd>{value}</dd></div>)}</dl></section>}
             <div className="figures"><Size name={name} facts={facts} /><div className="figure habits"><dl>{([["Kind of animal", facts.sort], ["Eats", plate?.eats], ["Active", { day: "By day", night: "At night" }[activeOf(name)!] || "Not clear"], ["Depth", facts.depth]] as const).map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></div></div>
-            <p className="tip">Looked up in 2026, mostly at FishBase, SeaLifeBase and museums. The map is a rough sketch. See a mistake? Report it under Settings.</p>
+            {facts.ai ? <p className="tip">Written by an AI, and checked by you. DeepDive did not look this up, so it doesn’t count for badges.</p> : <p className="tip">Looked up in 2026, mostly at FishBase, SeaLifeBase and museums. The map is a rough sketch. See a mistake? Report it under Settings.</p>}
           </>}
           {page === "mine" && <>
             {met ? <>
@@ -88,7 +89,7 @@ export function AnimalCard({ name, log, close, open }: { name: string; log: Log;
               {dives.length > 0 && <p className="sub">First met on {spellDate(dives[0].date)}{dives.some((dive) => dive.depth) && dives.length > 1 && `, between ${Math.min(...dives.flatMap((dive) => dive.depth ?? []))} and ${Math.max(...dives.flatMap((dive) => dive.depth ?? []))} m deep`}.</p>}
             </> : <p>You haven’t met it yet. It gets its stamp when you do.</p>}
             {others.length > 0 && <p className="lives"><small>You also called it</small>{others.join(", ")}</p>}
-            {!isKnown(name) && <section className="spot"><h3>One of your own</h3><p>Is it another name for something you already have, or does it belong in a group?</p><button type="button" className="plain" onClick={() => setEditing(true)}>Edit name or group</button></section>}
+            {!isKnown(name) && <section className="spot"><h3>One of your own</h3><p>Is it another name for something you already have, or does it belong in a group?</p><button type="button" className="plain" onClick={() => setEditing(true)}>Edit name or group</button>{facts?.ai && <button type="button" className="plain" onClick={() => { log.dropAbout(name); setPage("mine"); }}>Take away what the AI wrote</button>}</section>}
             <button type="button" className="plain" onClick={() => setPlacing({})}>{met ? "I saw it another time" : "I saw this one"}</button>
           </>}
         </div>

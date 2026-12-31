@@ -20,7 +20,7 @@ Your dives are in one browser, at one web address. Open deepdive in the same bro
 <summary><b>There are dives in it that I never made</b></summary>
 <br>
 
-Those are the example dives. Switch them off in **Settings**, **Data**, **Add dives**. Your own dives stay.
+Those are the example dives. Switch them off in **Settings**, **Data**, **This device**. Your own dives stay.
 
 </details>
 
